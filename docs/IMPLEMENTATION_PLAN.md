@@ -51,9 +51,9 @@ Other open questions in section 13 of the spec are needed from milestone 4 onwar
 2. [x] Pin `@pixi/3d` to an exact version.
 3. [x] Add Vitest and a headless `test` script.
 4. [x] Create the `src/engine/` and `src/stories/` folders from the spec. Move the starter scene into `src/engine/render/`, leaving `src/main.ts` as a small bootstrap.
-5. [ ] Add a boundary test that fails if:
+5. [x] Add a boundary test that fails if:
    - the engine imports from `stories/`
-   - `sim`, `npc`, `events`, `loader` or `nav` import PixiJS, or use `Math.random`, `Date` or `performance.now`
+   - `sim`, `npc`, `events`, `loader` or `nav` import PixiJS or rendering code, or use unseeded randomness, the wall clock (`Date`, `performance`) or timers
    - `@pixi/3d` is imported outside `engine/render/`
 6. [ ] **Languages:** try `@fluent/bundle`, then add `en`, `de` and `cy` message files, a saved language setting (browser language first, English fallback) and the translation test. A temporary key cycles languages until the settings menu exists.
 7. [ ] **Replace the HTML heading with PixiJS.** The starter breaks the canvas-only constraint.
