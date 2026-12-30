@@ -27,7 +27,7 @@ A Vite + TypeScript starter with PixiJS 8 and `@pixi/3d`: a lit, rotating cube w
 
 ## How we'll work
 
-- **One milestone at a time,** following its numbered steps. At the end, `npm run build` and `npm test` pass, the boxes are ticked, and work stops for review before the next milestone begins.
+- **One milestone at a time,** following its numbered steps. At the end, `npm run build` and `npm test` pass and the boxes are ticked. Work then continues into the next milestone without stopping. Copilot asks only when it needs a decision, a command only you can run (such as `git push`), or approval for anything risky to the system.
 - **Small commits:** one per step, so any step can be reviewed or undone.
 - **Simulation first.** Milestones 0 and 1 have almost nothing to look at. This is deliberate: the simulation is the core of the game and is tested headless.
 - **Try before building on.** Unproven libraries (`@fluent/bundle` in milestone 0, `@pixi/3d` in milestone 2) are tried on their own first. If one has a blocker, stop and decide together.
