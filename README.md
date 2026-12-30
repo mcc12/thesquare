@@ -16,4 +16,6 @@ Drag to orbit around the cube and use the mouse wheel to zoom.
 
 - `npm run dev` starts the development server.
 - `npm run build` type-checks and creates a production build.
+- `npm test` runs the tests once, without a browser.
+- `npm run test:watch` reruns the tests as files change.
 - `npm run preview` serves the production build locally.
