@@ -1,0 +1,19 @@
+# The Square
+
+A minimal 3D starter using [PixiJS](https://pixijs.com/) and the native
+[`@pixi/3d`](https://www.npmjs.com/package/@pixi/3d) package.
+
+## Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+Drag to orbit around the cube and use the mouse wheel to zoom.
+
+## Commands
+
+- `npm run dev` starts the development server.
+- `npm run build` type-checks and creates a production build.
+- `npm run preview` serves the production build locally.

@@ -1,0 +1,272 @@
+# The Square: Technical Spec
+
+Status: draft for review. Story content lives in one file per level: [Sixpenny Block 1](STORY_SIXPENNY_BLOCK_LEVEL_1.md) and [Sixpenny Block 2](STORY_SIXPENNY_BLOCK_LEVEL_2.md). New locations follow the pattern `STORY_<BLOCK>_LEVEL_<N>.md`.
+
+## 1. Why
+
+A detective mystery set in a Prohibition-era American city, told as a series of stories. The first takes place on the Sixpenny Block. In each, the same stretch of time repeats until the player thwarts the criminals. The player wins by **learning** the block: who goes where, when, and why, then stepping in at the right moment.
+
+Design pillars, in priority order:
+
+1. **The block runs without you.** NPCs follow their own lives whether or not the player is watching.
+2. **Predictable until disturbed.** The same inputs give the same loop. Knowledge is only valuable if it stays true.
+3. **Interference has consequences.** Delaying, warning or robbing someone changes what they do next, and what others do because of it.
+4. **Fair mysteries.** Every solution can be found through in-game clues, with more than one path to each key fact.
+
+## 2. Decisions
+
+| Topic | Decision |
+| --- | --- |
+| Camera | Angled, rotatable diorama view of the block |
+| Movement | Click-to-move and WASD |
+| Loop length | 10 real minutes, longer if the player delays the criminals; a wait control skips ahead |
+| Reuse | Level loader, NPC controller and event system are shared by all stories |
+| Carried between loops | Knowledge only (the detective's notebook) |
+| The loop | Supernatural; the detective knows it is happening |
+| Art | Low-poly, noir monochrome with accent colors |
+
+## 3. Constraints
+
+### Technical
+- TypeScript (strict), Vite, PixiJS 8 and `@pixi/3d`. No backend.
+- `@pixi/3d` is at 0.x. Expect breaking changes: pin the version and keep its imports inside `src/engine/render/`.
+- Desktop browsers first. The starter currently requests WebGL; WebGPU can be evaluated later.
+- Target 60 fps on integrated graphics with about 20 characters on screen.
+- **Purely canvas.** One PixiJS canvas holds everything: the 3D scene and all 2D elements (HUD, menus, notebook, dialogue, captions, prompts, debug overlay). No HTML or CSS UI; the page only hosts the canvas. The starter's HTML heading must be moved into PixiJS or removed.
+  - Text wrapping, scrolling, buttons, focus and layout are handled in PixiJS. Evaluate `@pixi/ui` and `@pixi/layout` before writing our own.
+  - UI must handle resizing and high-DPI screens, and load fonts before drawing text.
+  - The browser gives no accessibility for canvas content, so text size, contrast and keyboard navigation are our job.
+
+- **Three languages:** English, German and Welsh, switchable in game (section 10).
+
+### Art
+- **Low-poly** for everything in 3D: buildings, props, items and characters, including character creation parts.
+- Noir monochrome with authored accent colors (section 10). Skin and hair stay distinct, and no character is visually marked as important.
+
+### Design
+- One level is one block, about 8 buildings, 3 to 5 enterable interiors and about 16 named NPCs: 8 in the story and 8 background residents.
+- Each location has at most two levels. The first sets up the second.
+- Nothing but knowledge survives a reset. Items can be carried within a loop but are lost at reset. No stats or unlocks.
+- No solution may depend on luck or twitch reflexes.
+- No loop may become unrecoverable in a confusing way. If it is lost, the player can end it early ("wind the watch").
+- Every important scheduled event must be observable by the player from somewhere.
+
+### Content
+- Stories are data. Adding an NPC, level or whole story, or changing a timetable, must not require engine changes.
+- Period-accurate within reason: no anachronistic technology.
+
+## 4. Architecture
+
+The key rule: **the simulation knows nothing about rendering.** It runs headless in tests, and the renderer only reads its state.
+
+```
+src/
+  engine/       reusable by every story; knows no story names
+    sim/        clock, world facts (no Pixi imports)
+    npc/        NPC controller: scheduler, tasks, perception, reactions
+    events/     event bus and triggers
+    loader/     loads and validates story and level packages
+    nav/        walkable grid and pathfinding
+    render/     @pixi/3d scene, models, animation, camera
+    input/      mouse, keyboard, mapped to player intents
+    ui/         HUD, notebook, dialogue (2D PixiJS)
+    persist/    saves and settings
+  stories/
+    <story-id>/ manifest, levels, characters, schedules, events, dialogue, clues
+```
+
+`sim/`, `npc/`, `events/`, `loader/` and `nav/` run without PixiJS. Data flow each tick: input intents → simulation step → events → renderer, UI and notebook react.
+
+### 4.1 Reusable systems
+
+**Dependency rule:** the engine never imports from `stories/`. Stories are data that refer to engine behavior by ID. A story needing something new registers a named action, condition or effect, without editing the core systems.
+
+- **Level loader.** Reads a story manifest and level package: map, characters, schedules, events, interactions, dialogue, clues, loop settings and win conditions. It validates references and reports authoring errors before play.
+- **NPC controller.** Runs any NPC from its data (section 6). Criminals are NPCs with extra rules, not special classes.
+- **Event system.** One typed, deterministic, ordered queue for everything that happens. Level data declares triggers as *when this event, if these conditions, apply these effects*. Events drive schedules, reactions, clues, dialogue and the end of the loop.
+
+The created detective is saved once and shared by all stories. Notebook and progress are saved per story and level. A tiny second test level proves nothing is tied to Level 1.
+
+### 4.2 Carry-over between levels
+
+- A level declares the **outcome flags** it exports, such as `salAlive`. Keep them few: three yes/no flags for the first block.
+- When a level is won, the player confirms the outcome or winds the watch to retry. Confirmed flags are saved and are not world state.
+- A level also exports **callback facts** from the accepted loop, such as how the criminal was caught or who the detective helped. They change dialogue only, so they can be plentiful without multiplying gameplay states.
+- Level data tags notebook entries that carry over. Those the player observed, plus pinned entries, appear in the next level under "Previous case".
+- The next level uses flags as conditions on characters, schedules, clues and dialogue. It is one level package with variants, not one copy per combination.
+- Tests check that every combination can be produced by Level 1 and that Level 2 is winnable from each.
+
+## 5. Time and the loop
+
+- The simulation uses a **fixed timestep** of 10 ticks per real second, independent of frame rate. Rendering interpolates between ticks.
+- An undisturbed loop is 6,000 ticks (10 minutes). In Level 1 it represents one in-world hour, so 1 game minute = 10 real seconds. Duration and time scale are level data.
+- **Wait:** the player can skip ahead. The simulation runs every tick, only faster, so results are identical to waiting in real time. It stops at a chosen time, on player input, or when someone addresses or confronts the detective. Observations made while waiting are still recorded.
+- **Delays extend the loop.** The loop ends a set aftermath period after the crime resolves (Level 1: 4 game minutes), not at a fixed time. If the player's actions cause a chain of events that delays the criminals, the crime and the reset move later.
+  - Criminal plan steps are triggered by earlier steps finishing ("10 minutes after the swap"). Unrelated routines keep their clock times.
+  - Proposed: each level sets a hard limit (Level 1: 15 real minutes) so the criminals cannot be stalled forever. At the limit the loop resets.
+- All randomness comes from a seeded generator owned by the simulation. No `Math.random()` or wall-clock reads in `sim/`.
+- Iteration order of agents and events is fixed.
+- **Reset** discards the world state and rebuilds it from level data. Nothing is "rewound", so state cannot leak between loops.
+- The notebook lives outside the world state.
+- **Dialogue pauses time**: while the detective is in a conversation, no ticks run, so NPCs, timers and animations hold while the UI stays responsive. Proposed: the notebook and pause menu do the same.
+- Conversations between NPCs run in game time and can be overheard. Any time cost of talking to the detective must be an explicit effect of the dialogue, such as making an NPC late.
+- Loop duration counts unpaused time only.
+
+## 6. NPC scheduling and task system
+
+This is the core of the game.
+
+### 6.1 Layers
+
+| Layer | Purpose | Example |
+| --- | --- | --- |
+| Schedule | Authored timetable: what should happen when | 11:10, park the truck in the alley |
+| Goals | Why they are doing it; drives replanning | Deliver all barrels before 11:30 |
+| Tasks | Interruptible units of work in a priority queue | Carry barrel to cellar |
+| Actions | Primitives the body performs | Walk, wait, use, say, pick up |
+| Reactions | Rules that add tasks in response to perception | Hears a shot, so flee |
+
+This is deliberately **not** open-ended planning (such as GOAP). Authored schedules with explicit fallbacks are predictable, debuggable and writable by a designer. Revisit only if content demands it.
+
+### 6.2 Core types (sketch)
+
+```ts
+interface Task {
+  id: string;
+  priority: number;              // routine 10, errand 30, reaction 60, danger 90
+  earliestStart?: GameTime;
+  deadline?: GameTime;
+  preconditions: Condition[];    // checked against world facts
+  steps: Action[];
+  onInterrupt: 'resume' | 'restart' | 'abandon';
+  onFail?: TaskId;               // authored fallback
+}
+
+interface Agent {
+  id: string;
+  schedule: ScheduleEntry[];     // starts at a clock time, or after an event
+  goals: Goal[];
+  tasks: TaskQueue;
+  beliefs: FactStore;            // what this NPC thinks is true
+  reactions: ReactionRule[];
+}
+```
+
+### 6.3 Per-tick behavior
+
+1. The scheduler releases tasks whose start time has arrived.
+2. Perception delivers events each agent can see or hear.
+3. Reaction rules may push new tasks.
+4. The highest-priority eligible task runs. A higher one preempts it.
+5. A blocked or failed task retries, falls back through `onFail`, or is abandoned.
+6. A goal at risk of missing its deadline may raise priority or select an alternative task.
+
+### 6.4 Rules that keep it sane
+
+- **Beliefs differ from facts.** NPCs act on what they know. A moved object is only missed when someone looks for it.
+- **Reservations.** Chairs, phones, doors and props are claimed by one agent at a time, preventing overlaps and deadlocks.
+- **Lateness propagates.** Meetings are tasks that wait for both parties, with a timeout and fallback.
+- **Traceability.** Every task switch records its cause, so "why is he here?" always has an answer.
+
+### 6.5 Criminal interference
+
+Criminals use the same system with extra reaction rules: if suspicious, if the plan is delayed, or if the player is seen somewhere sensitive, switch to an authored contingency. Each contingency must leave its own clues. A per-NPC **suspicion** value controls escalation: ignore, confront, avoid, or change the plan.
+
+### 6.6 Background residents
+
+Residents pursue goals unrelated to the story, to make the block feel alive and to make the player sift for what matters.
+
+- They are ordinary NPCs: same controller, schedules, reactions, dialogue and interactions.
+- Nothing visible marks an NPC as important: no icons, special prompts, models or notebook styling.
+- Some hold useful items or information; others are pure noise or red herrings.
+- They can affect the story only by ordinary means, such as being a witness or standing in a doorway. The undisturbed baseline must still play out the same.
+- Fairness: no solution depends solely on a resident unless clues lead to them.
+
+## 7. World and interaction model
+
+- World state is a set of typed facts (`barrel_3.location = cellar`, `doyle.suspicion = 2`).
+- Objects and NPCs expose interactions with conditions, duration and effects.
+- Items can be bought, traded, borrowed or taken from NPCs, with consequences: an owner who misses one reacts.
+- Items never carry over; each must be obtained again in every loop where it is needed.
+- Getting an item is always a deliberate choice: the player picks that option. Nothing is handed over or picked up automatically.
+- Because dialogue pauses time, each acquisition has an explicit game-time cost (fetching, haggling, a small favor), shown before the player commits.
+- Dialogue options can require notebook knowledge. This is how knowledge becomes power.
+- **Win conditions test world state, never a scripted route.** For example: no victims, criminal detained, evidence held by the law. Methods combine freely.
+- Perception uses rooms and line of sight. Sound carries to adjacent areas.
+
+## 8. The notebook
+
+- Records observed facts: sightings with times, overheard lines, clues and deductions.
+- Records relevant and irrelevant observations alike. The player can filter by person, pin entries and cross them off.
+- Builds a timeline per NPC showing only what the player has witnessed.
+- Persists across loops in `localStorage`, versioned so content updates can migrate it.
+- Deductions unlock when their supporting clues are all held.
+
+## 9. Navigation, camera and input
+
+- Walkable grid per floor with A* pathfinding; stairs and doors link areas. NPCs use simple local avoidance and never hard-block a doorway.
+- Orbit camera with limited pitch and zoom, following the detective. The starter's free orbit will be replaced or constrained.
+- Buildings between camera and detective fade or cut away. Interiors show when entered.
+- WASD is relative to camera yaw and cancels any click path. Click an object or NPC to walk over and interact. Gamepad is out of scope for the prototype.
+
+## 10. Art, UI and audio
+
+- Low-poly glTF models with mostly grayscale materials. Accents are authored per material, for example red for danger, amber for light and clues. This avoids relying on a post-processing filter to remove color.
+- Grey-box first; no final art until the loop is fun.
+- HUD, drawn in PixiJS over the 3D view: pocket-watch clock, interaction prompt, notebook, dialogue. Clicks on UI must not pass through to the world.
+- Audio carries information: distant truck engines, a phone ringing, the radio as a time cue. Provide captions for all gameplay-relevant sounds.
+
+### Character creation
+
+A screen shown when starting a new game, drawn entirely in PixiJS, with a live, rotatable 3D preview of the detective.
+
+- **Name:** typed on the canvas, with a length limit, a default for blank entries and only characters the font can draw.
+- **Pronouns:** feminine, masculine and neutral presets (in English she/her, he/him, they/them) plus custom entry. Chosen separately from appearance.
+- **Appearance:** modular parts, proposed as body type, skin tone, face, hair, outfit, hat and accent color. Any option combines with any pronouns.
+- **Text:** dialogue and UI use the detective's name and pronouns through per-language message rules (see Languages). In English, custom entry collects each form (`they`, `them`, `their`, `theirs`, `themself`) and whether verbs are singular or plural.
+- **Art:** all parts share one skeleton so animations are reused. Skin and hair must stay distinct in the noir palette.
+- **Saving:** stored with the save, outside world state, so it survives loop resets. It is cosmetic and never changes the simulation.
+
+### Languages
+
+English, German and Welsh, for all UI, dialogue, notebook entries, captions, prompts, item names and the title screen disclaimer.
+
+- **Language control:** on the title screen and pause menu, switchable at any time without restarting. The first run follows the browser's language, falling back to English. The choice is saved.
+- **No hard-coded text.** Code, level data and saves hold message IDs and parameters, so the notebook re-renders in the new language and the simulation is identical in all three.
+- **Files:** one set per language, in `engine/ui/locales/{en,de,cy}/` and `stories/<story-id>/locales/{en,de,cy}/`.
+- **Format:** must support plural rules (Welsh has six plural categories) and selection by gender and pronoun. Evaluate Fluent (`@fluent/bundle`) before writing our own.
+- **Grammar:** each language has its own rules. German needs case and gendered nouns (*Detektiv*, *Detektivin*); Welsh needs initial mutations, some of which depend on gender. Never build sentences by joining fragments.
+- **Layout and fonts:** German text often runs longer than English, so UI must wrap and grow. Fonts and name entry need ä, ö, ü, ß, ŵ, ŷ and the other accented vowels.
+- **Writing:** clues must not rely on English wordplay. Signs or writing in the world that carry clues need translated captions.
+- **Quality:** fluent speakers should review German and Welsh before release.
+
+## 11. Testing and debugging
+
+- Add Vitest. Run full loops headless, faster than real time.
+- **Determinism test:** two identical runs produce identical event logs.
+- **Baseline test:** with no player input, the crime happens on schedule.
+- **Delay test:** delaying a criminal step moves the crime and reset later, within the limit.
+- **Reuse test:** a second test level loads and runs without engine changes.
+- **Solution tests:** a scripted input sequence for each solution reaches the win state.
+- **Translation test:** every message ID exists in all three languages and renders with each pronoun preset.
+- Debug overlay: time scale, jump to time (by re-simulating), NPC task queues, paths, beliefs.
+
+## 12. Milestones
+
+Milestones and tasks are tracked in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
+
+## 13. Risks and open questions
+
+**Risks**
+- Interference combinations grow quickly. Mitigate with a few strong contingencies and headless tests.
+- Replaying 10-minute loops can get tedious. The wait control must be quick and easy to reach.
+- Too much noise in a loop could bury the real clues. Add residents gradually and playtest.
+- Over-abstracting before a second story exists. Build only what Level 1 and the test level need.
+- `@pixi/3d` maturity (skinned animation, picking, shadows) needs a spike during milestone 2.
+
+**Open questions**
+- Is there a fail state beyond the reset, such as arrest ending the loop early?
+- Can the player replay a finished level to change its outcome?
+- Can the detective be edited after a new game starts?
+- Which neutral and custom pronoun forms should German and Welsh offer? German has no settled neutral pronoun.
+- Should there be manual save slots?

@@ -1,0 +1,155 @@
+# The Square: Implementation Plan
+
+The order of work. Design and reasoning are in [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md); story content is in [Sixpenny Block 1](STORY_SIXPENNY_BLOCK_LEVEL_1.md) and [Sixpenny Block 2](STORY_SIXPENNY_BLOCK_LEVEL_2.md).
+
+## Constraints for every milestone
+
+The full list is in section 3 of the spec.
+
+- Canvas only: all 2D and 3D is drawn with PixiJS.
+- All player-facing text comes from translation files (English, German, Welsh).
+- Low-poly art, noir monochrome with accent colors. Grey-box placeholders come first.
+
+## Pattern for every future level
+
+Follow the structure of the Sixpenny Block story files.
+
+- Winning has two goals: **stop the threat** and **catch the criminal with evidence**.
+- Each goal has several methods (about five), and any method for one combines with any method for the other.
+- Win conditions check world state, never the route taken.
+- Each method lists its requirements, its catch and, for catching the criminal, its evidence.
+- Every method is discoverable through clues and has its own headless test.
+- In a second level, the listed methods work in every carried-over state. Survivor bonuses add options but are never required.
+
+## Current state
+
+A Vite + TypeScript starter with PixiJS 8 and `@pixi/3d`: a lit, rotating cube with an orbit camera. No game code or tests yet.
+
+## How we'll work
+
+- **One milestone at a time,** following its numbered steps. At the end, `npm run build` and `npm test` pass, the boxes are ticked, and work stops for review before the next milestone begins.
+- **Small commits:** one per step, so any step can be reviewed or undone.
+- **Simulation first.** Milestones 0 and 1 have almost nothing to look at. This is deliberate: the simulation is the core of the game and is tested headless.
+- **Try before building on.** Unproven libraries (`@fluent/bundle` in milestone 0, `@pixi/3d` in milestone 2) are tried on their own first. If one has a blocker, stop and decide together.
+- **Three languages from the start.** Every new string gets English, German and Welsh at the same time. German and Welsh are marked as drafts until reviewed.
+- **Docs stay true.** When a decision changes, update the spec or story file in the same commit.
+- **Detailed steps are written when a milestone starts,** using what earlier ones taught. Milestones 0 and 1 are detailed below.
+
+## Decisions
+
+| Decision | Choice |
+| --- | --- |
+| Version control | Git, hosted in a private GitHub repository |
+| Browser smoke test | Playwright, so Copilot can check the canvas actually renders |
+| Level data format | TypeScript data files: type-checked while writing, with no logic in them, and still validated by the loader |
+
+Other open questions in section 13 of the spec are needed from milestone 4 onwards.
+
+## Milestone 0: Foundations
+
+1. [ ] Put the project under git in a private GitHub repository, and commit the starter and docs.
+2. [ ] Pin `@pixi/3d` to an exact version.
+3. [ ] Add Vitest and a headless `test` script.
+4. [ ] Create the `src/engine/` and `src/stories/` folders from the spec. Move the starter scene into `src/engine/render/`, leaving `src/main.ts` as a small bootstrap.
+5. [ ] Add a boundary test that fails if:
+   - the engine imports from `stories/`
+   - `sim`, `npc`, `events`, `loader` or `nav` import PixiJS, or use `Math.random`, `Date` or `performance.now`
+   - `@pixi/3d` is imported outside `engine/render/`
+6. [ ] **Languages:** try `@fluent/bundle`, then add `en`, `de` and `cy` message files, a saved language setting (browser language first, English fallback) and the translation test. A temporary key cycles languages until the settings menu exists.
+7. [ ] **Replace the HTML heading with PixiJS.** The starter breaks the canvas-only constraint.
+   - Remove the `.hud` block from `index.html`, keeping `#app` as the canvas host.
+   - Remove the `.hud` rules from `src/style.css`, keeping only full-page canvas styling.
+   - Bundle a font that covers German and Welsh characters, and load it before drawing text.
+   - Draw the title and controls hint with PixiJS `Text`, from the message files, in a UI container above the `View3D`.
+   - Set `resolution` and `autoDensity` in `app.init` so text is sharp on high-DPI screens.
+   - Keep the text placed correctly when the window resizes.
+8. [ ] Browser smoke test: the page loads with no console errors, and a screenshot is saved for review.
+
+**Done when:** all visible content is inside the canvas, the title switches between all three languages, and `build` and `test` pass.
+
+## Milestone 1: Simulation core (headless)
+
+Each step comes with its own unit tests. Until navigation exists (milestone 2), movement is a timed trip between named places. Perception and reactions wait for milestone 3.
+
+1. [ ] Game time in ticks, converted using the level's time scale
+2. [ ] Fixed-tick clock: pause, a cap on ticks per frame, and a fast "run N ticks" for tests and the wait control
+3. [ ] Seeded random generator whose state can be saved
+4. [ ] World fact store with change notifications
+5. [ ] Reusable event system: typed events, a queue ordered by tick then sequence, data-defined triggers (when, if, then), conditions and effects registered by ID, and an event log
+6. [ ] Reusable NPC controller: clock and event-relative schedules, a priority task queue with preemption, interrupt and fallback rules, reservations, and a recorded cause for every task switch
+7. [ ] Reusable level loader: story package format, validation with clear errors, and flag-based variants
+8. [ ] Loop controller: crime resolution, aftermath, hard limit, win checks on world state, and reset by rebuilding from data
+9. [ ] Test level in `src/stories/test-block/`, separate from Level 1: 3 NPCs and a short criminal chain that can be delayed
+10. [ ] Tests: determinism, baseline, delay, reuse and a scripted win
+
+**Done when:** a test runs two full loops of the test level with identical event logs, a delayed event extends the loop, and a full loop runs headless in under a second.
+
+## Milestone 2: Grey-box block
+
+- [ ] Spike: `@pixi/3d` model loading, skinned animation, swappable character parts, picking and shadows
+- [ ] Block layout with placeholder geometry
+- [ ] Walkable grid and A* pathfinding
+- [ ] Click-to-move and camera-relative WASD
+- [ ] Constrained follow camera and building cutaway
+
+**Done when:** the detective can walk the whole block by either control method.
+
+## Milestone 3: Living NPCs
+
+- [ ] Eddie, Doyle and Lou follow their timetables
+- [ ] Perception, reactions and reservations
+- [ ] Debug overlay (in PixiJS): time scale, task queues, paths
+
+**Done when:** interrupting an NPC changes their day and they recover sensibly.
+
+## Milestone 4: Loop, notebook and dialogue
+
+- [ ] Canvas UI kit: panel, button, wrapped and scrolling text that fits German lengths (evaluate `@pixi/ui`, `@pixi/layout`)
+- [ ] Character creation screen with placeholder parts:
+  - name entry, preset and custom pronouns, appearance options
+  - live 3D preview
+  - saved, with name and pronoun placeholders working in dialogue
+- [ ] Pocket-watch clock and interaction prompts
+- [ ] Dialogue that pauses the simulation
+- [ ] Wait control that skips ahead without changing outcomes
+- [ ] Notebook with observations, saved between loops
+- [ ] Watch reset (midnight, or later if delayed) and "wind the watch"
+- [ ] UI input that does not pass through to the world
+
+**Done when:** something learned in one loop unlocks a dialogue option in the next.
+
+## Milestone 5: Vertical slice
+
+- [ ] Remaining story NPCs and interiors
+- [ ] Items: deliberate acquisition with a game-time cost, use, lose at reset
+- [ ] Two or three background residents, to test sifting early
+- [ ] Baseline crime at 11:56
+- [ ] One winning combination (convince Sal to empty the room, plus Turn Doyle) with its clues
+- [ ] Headless solution test
+
+**Done when:** a new player can discover and complete that path.
+
+## Milestone 6: Content and polish
+
+- [ ] Remaining solution methods (with a headless test each), criminal contingencies and character threads
+- [ ] All background residents, with their schedules, items and red herrings
+- [ ] Notebook filtering, pinning and crossing off
+- [ ] Performance test with about 20 characters
+- [ ] Low-poly noir art (including final character creation parts), animation, audio and captions
+- [ ] Title screen, drawn in PixiJS, with a disclaimer saying:
+  - the project was an experiment with GitHub Copilot's capabilities
+  - it was completely vibe coded
+- [ ] Complete German and Welsh translations, reviewed by fluent speakers
+- [ ] Settings (including the language control), keyboard navigation and performance pass
+
+## Milestone 7: Level 2
+
+- [ ] Level 1 perils for Sal, Vivian and Eddie
+- [ ] "Let the night end" choice, saved outcome flags and callback facts
+- [ ] "Previous case" notebook section
+- [ ] Level 2 dialogue that refers back to Level 1
+- [ ] Level 2 content with its flag variants
+- [ ] Endings
+- [ ] Headless tests across all 8 starting states
+
+**Done when:** every Level 1 outcome leads to a winnable Level 2.
