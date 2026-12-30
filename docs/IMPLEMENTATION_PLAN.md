@@ -7,6 +7,7 @@ The order of work. Design and reasoning are in [TECHNICAL_SPEC.md](TECHNICAL_SPE
 The full list is in section 3 of the spec.
 
 - Canvas only: all 2D and 3D is drawn with PixiJS.
+- Desktop and mobile: everything works with mouse and keyboard and with touch, in portrait and landscape.
 - All player-facing text comes from translation files (English, German, Welsh).
 - Low-poly art, noir monochrome with accent colors. Grey-box placeholders come first.
 
@@ -23,7 +24,7 @@ Follow the structure of the Sixpenny Block story files.
 
 ## Current state
 
-Milestone 0 (foundations) is done: the `engine/` and `stories/` folders with boundary tests, English, German and Welsh messages through Fluent, and a canvas-only placeholder (the starter cube, with its title drawn in PixiJS). Vitest covers unit tests; Playwright checks the page in a real browser. Milestone 1 is next.
+Milestone 0 (foundations) is nearly done: the `engine/` and `stories/` folders with boundary tests, English, German and Welsh messages through Fluent, and a canvas-only placeholder (the starter cube, with its title drawn in PixiJS). Vitest covers unit tests; Playwright checks the page in a real browser. Phone support (step 9) remains, then milestone 1.
 
 ## How we'll work
 
@@ -64,8 +65,9 @@ Other open questions in section 13 of the spec are needed from milestone 4 onwar
    - Set `resolution` and `autoDensity` in `app.init` so text is sharp on high-DPI screens.
    - Keep the text placed correctly when the window resizes.
 8. [x] Browser smoke test (`npm run test:e2e`, Playwright): the page loads with no console errors, nothing is drawn outside the canvas, languages switch and are remembered, and screenshots are saved for review.
+9. [ ] **Phones:** run the browser tests on emulated phones with touch, in portrait and landscape. Tapping the placeholder title switches language (the touch equivalent of <kbd>L</kbd>), and the hint names the player's input.
 
-**Done when:** all visible content is inside the canvas, the title switches between all three languages, and `build` and `test` pass.
+**Done when:** all visible content is inside the canvas, the title switches between all three languages on desktop and phones, and `build` and `test` pass.
 
 ## Milestone 1: Simulation core (headless)
 
@@ -90,9 +92,10 @@ Each step comes with its own unit tests. Until navigation exists (milestone 2), 
 - [ ] Block layout with placeholder geometry
 - [ ] Walkable grid and A* pathfinding
 - [ ] Click-to-move and camera-relative WASD
+- [ ] Touch: tap to move or interact, one-finger drag to rotate, pinch to zoom, with taps told apart from drags
 - [ ] Constrained follow camera and building cutaway
 
-**Done when:** the detective can walk the whole block by either control method.
+**Done when:** the detective can walk the whole block with mouse, keyboard or touch, on desktop and on a phone.
 
 ## Milestone 3: Living NPCs
 
@@ -104,17 +107,18 @@ Each step comes with its own unit tests. Until navigation exists (milestone 2), 
 
 ## Milestone 4: Loop, notebook and dialogue
 
-- [ ] Canvas UI kit: panel, button, wrapped and scrolling text that fits German lengths (evaluate `@pixi/ui`, `@pixi/layout`)
+- [ ] Canvas UI kit: panel, button, wrapped and scrolling text that fits German lengths (evaluate `@pixi/ui`, `@pixi/layout`). Touch targets of at least 44 CSS pixels, layouts for portrait and landscape, and phone safe areas.
 - [ ] Character creation screen with placeholder parts:
-  - name entry, preset and custom pronouns, appearance options
-  - live 3D preview
+  - name entry through a hidden, off-screen text field so phones show their keyboard
+  - preset and custom pronouns, appearance options
+  - live 3D preview, rotatable by drag or touch
   - saved, with name and pronoun placeholders working in dialogue
 - [ ] Pocket-watch clock and interaction prompts
 - [ ] Dialogue that pauses the simulation
 - [ ] Wait control that skips ahead without changing outcomes
 - [ ] Notebook with observations, saved between loops
 - [ ] Watch reset (midnight, or later if delayed) and "wind the watch"
-- [ ] UI input that does not pass through to the world
+- [ ] UI input (mouse, keyboard and touch) that does not pass through to the world
 
 **Done when:** something learned in one loop unlocks a dialogue option in the next.
 
@@ -134,7 +138,7 @@ Each step comes with its own unit tests. Until navigation exists (milestone 2), 
 - [ ] Remaining solution methods (with a headless test each), criminal contingencies and character threads
 - [ ] All background residents, with their schedules, items and red herrings
 - [ ] Notebook filtering, pinning and crossing off
-- [ ] Performance test with about 20 characters
+- [ ] Performance test with about 20 characters, on desktop and a real mid-range phone
 - [ ] Low-poly noir art (including final character creation parts), animation, audio and captions
 - [ ] Title screen, drawn in PixiJS, with a disclaimer saying:
   - the project was an experiment with GitHub Copilot's capabilities

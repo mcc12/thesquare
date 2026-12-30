@@ -18,7 +18,8 @@ Design pillars, in priority order:
 | Topic | Decision |
 | --- | --- |
 | Camera | Angled, rotatable diorama view of the block |
-| Movement | Click-to-move and WASD |
+| Movement | Click or tap to move, plus WASD on keyboards |
+| Devices | Desktop and mobile browsers: mouse and keyboard, or touch, in portrait or landscape |
 | Loop length | 10 real minutes, longer if the player delays the criminals; a wait control skips ahead |
 | Reuse | Level loader, NPC controller and event system are shared by all stories |
 | Carried between loops | Knowledge only (the detective's notebook) |
@@ -30,12 +31,14 @@ Design pillars, in priority order:
 ### Technical
 - TypeScript (strict), Vite, PixiJS 8 and `@pixi/3d`. No backend.
 - `@pixi/3d` is at 0.x. Expect breaking changes: pin the version and keep its imports inside `src/engine/render/`.
-- Desktop browsers first. The starter currently requests WebGL; WebGPU can be evaluated later.
-- Target 60 fps on integrated graphics with about 20 characters on screen.
+- **Desktop and mobile browsers.** The game is responsive: every feature works with mouse and keyboard and with touch alone, in portrait and landscape. The starter currently requests WebGL; WebGPU can be evaluated later.
+- Target 60 fps on integrated graphics and at least 30 fps on a mid-range phone, with about 20 characters on screen.
 - **Purely canvas.** One PixiJS canvas holds everything: the 3D scene and all 2D elements (HUD, menus, notebook, dialogue, captions, prompts, debug overlay). No HTML or CSS UI; the page only hosts the canvas. CSS is used only to size the canvas and register fonts with `@font-face`.
   - Text wrapping, scrolling, buttons, focus and layout are handled in PixiJS. Evaluate `@pixi/ui` and `@pixi/layout` before writing our own.
-  - UI must handle resizing and high-DPI screens, and load fonts before drawing text.
+  - UI must handle resizing, high-DPI screens, both orientations and phone safe areas (notches, home bars), and load fonts before drawing text.
+  - Touch targets are at least 44 CSS pixels. Every keyboard shortcut has an on-screen equivalent, and prompts name the player's input ("Click" or "Tap").
   - The browser gives no accessibility for canvas content, so text size, contrast and keyboard navigation are our job.
+  - **One exception, for typing:** a canvas can't open a phone's on-screen keyboard. While the player types (the detective's name, custom pronouns), an invisible, off-screen text field holds focus so phones show their keyboard. The typed text is drawn on the canvas; nothing in HTML is visible.
 
 - **Three languages:** English, German and Welsh, switchable in game (section 10).
 
@@ -68,7 +71,7 @@ src/
     loader/     loads and validates story and level packages
     nav/        walkable grid and pathfinding
     render/     @pixi/3d scene, models, animation, camera
-    input/      mouse, keyboard, mapped to player intents
+    input/      mouse, keyboard and touch, mapped to player intents
     ui/         HUD, notebook, dialogue (2D PixiJS)
     persist/    saves and settings
   stories/
@@ -208,19 +211,21 @@ Residents pursue goals unrelated to the story, to make the block feel alive and 
 - Orbit camera with limited pitch and zoom, following the detective. The starter's free orbit will be replaced or constrained.
 - Buildings between camera and detective fade or cut away. Interiors show when entered.
 - WASD is relative to camera yaw and cancels any click path. Click an object or NPC to walk over and interact. Gamepad is out of scope for the prototype.
+- **Touch:** tap the ground to walk there, or an object or NPC to walk over and interact. Drag with one finger to rotate the camera and pinch to zoom. There is no on-screen joystick; tap-to-move replaces WASD. A tap must be told apart from the start of a drag.
+- Input devices map to the same player intents (move to, interact, rotate camera, zoom), so the simulation never knows which device was used.
 
 ## 10. Art, UI and audio
 
 - Low-poly glTF models with mostly grayscale materials. Accents are authored per material, for example red for danger, amber for light and clues. This avoids relying on a post-processing filter to remove color.
 - Grey-box first; no final art until the loop is fun.
-- HUD, drawn in PixiJS over the 3D view: pocket-watch clock, interaction prompt, notebook, dialogue. Clicks on UI must not pass through to the world.
+- HUD, drawn in PixiJS over the 3D view: pocket-watch clock, interaction prompt, notebook, dialogue. Clicks and taps on UI must not pass through to the world. On phones, panels such as the notebook and dialogue fill more of the screen and rearrange for portrait.
 - Audio carries information: distant truck engines, a phone ringing, the radio as a time cue. Provide captions for all gameplay-relevant sounds.
 
 ### Character creation
 
 A screen shown when starting a new game, drawn entirely in PixiJS, with a live, rotatable 3D preview of the detective.
 
-- **Name:** typed on the canvas, with a length limit, a default for blank entries and only characters the font can draw.
+- **Name:** drawn on the canvas, with a length limit, a default for blank entries and only characters the font can draw. Typing goes through the hidden text field (section 3), so phones show their keyboard.
 - **Pronouns:** feminine, masculine and neutral presets (in English she/her, he/him, they/them) plus custom entry. Chosen separately from appearance.
 - **Appearance:** modular parts, proposed as body type, skin tone, face, hair, outfit, hat and accent color. Any option combines with any pronouns.
 - **Text:** dialogue and UI use the detective's name and pronouns through per-language message rules (see Languages). In English, custom entry collects each form (`they`, `them`, `their`, `theirs`, `themself`) and whether verbs are singular or plural.
@@ -249,6 +254,7 @@ English, German and Welsh, for all UI, dialogue, notebook entries, captions, pro
 - **Reuse test:** a second test level loads and runs without engine changes.
 - **Solution tests:** a scripted input sequence for each solution reaches the win state.
 - **Translation test:** every message ID exists in all three languages and renders with each pronoun preset.
+- **Browser tests (Playwright):** run on desktop and on emulated phones with touch, in portrait and landscape.
 - Debug overlay: time scale, jump to time (by re-simulating), NPC task queues, paths, beliefs.
 
 ## 12. Milestones
@@ -263,6 +269,7 @@ Milestones and tasks are tracked in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN
 - Too much noise in a loop could bury the real clues. Add residents gradually and playtest.
 - Over-abstracting before a second story exists. Build only what Level 1 and the test level need.
 - `@pixi/3d` maturity (skinned animation, picking, shadows) needs a spike during milestone 2.
+- Phones have weaker GPUs and small screens. Keep geometry and lights cheap, test on a real mid-range phone, and check that dialogue and the notebook stay readable in portrait.
 
 **Open questions**
 - Is there a fail state beyond the reset, such as arrest ending the loop early?
