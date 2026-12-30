@@ -32,7 +32,7 @@ Design pillars, in priority order:
 - `@pixi/3d` is at 0.x. Expect breaking changes: pin the version and keep its imports inside `src/engine/render/`.
 - Desktop browsers first. The starter currently requests WebGL; WebGPU can be evaluated later.
 - Target 60 fps on integrated graphics with about 20 characters on screen.
-- **Purely canvas.** One PixiJS canvas holds everything: the 3D scene and all 2D elements (HUD, menus, notebook, dialogue, captions, prompts, debug overlay). No HTML or CSS UI; the page only hosts the canvas. The starter's HTML heading must be moved into PixiJS or removed.
+- **Purely canvas.** One PixiJS canvas holds everything: the 3D scene and all 2D elements (HUD, menus, notebook, dialogue, captions, prompts, debug overlay). No HTML or CSS UI; the page only hosts the canvas. CSS is used only to size the canvas and register fonts with `@font-face`.
   - Text wrapping, scrolling, buttons, focus and layout are handled in PixiJS. Evaluate `@pixi/ui` and `@pixi/layout` before writing our own.
   - UI must handle resizing and high-DPI screens, and load fonts before drawing text.
   - The browser gives no accessibility for canvas content, so text size, contrast and keyboard navigation are our job.
@@ -236,7 +236,7 @@ English, German and Welsh, for all UI, dialogue, notebook entries, captions, pro
 - **Files:** one set per language, in `engine/ui/locales/{en,de,cy}/` and `stories/<story-id>/locales/{en,de,cy}/`.
 - **Format:** Fluent (`@fluent/bundle`), which handles plural rules (Welsh has six plural categories) and selection by gender and pronoun. Bidi isolation marks are turned off because canvas fonts draw them as boxes. Each language folder is loaded with Vite's `import.meta.glob`.
 - **Grammar:** each language has its own rules. German needs case and gendered nouns (*Detektiv*, *Detektivin*); Welsh needs initial mutations, some of which depend on gender. Never build sentences by joining fragments.
-- **Layout and fonts:** German text often runs longer than English, so UI must wrap and grow. Fonts and name entry need ä, ö, ü, ß, ŵ, ŷ and the other accented vowels.
+- **Layout and fonts:** German text often runs longer than English, so UI must wrap and grow. Fonts and name entry need ä, ö, ü, ß, ẞ, ŵ, ŷ and the other accented vowels. UI text uses Libre Baskerville (SIL Open Font License) from Fontsource, loaded before the first frame; the milestone 6 art pass may add a display face.
 - **Writing:** clues must not rely on English wordplay. Signs or writing in the world that carry clues need translated captions.
 - **Quality:** fluent speakers should review German and Welsh before release.
 

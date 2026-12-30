@@ -2,9 +2,11 @@ import { Application } from 'pixi.js';
 
 import { browserStore, loadSettings, saveSettings } from './engine/persist/settings';
 import { createPlaceholderScene } from './engine/render/placeholderScene';
+import { loadUiFonts } from './engine/ui/fonts';
 import { engineMessages } from './engine/ui/i18n/engineMessages';
 import { detectLanguage, nextLanguage } from './engine/ui/i18n/languages';
 import { Localizer } from './engine/ui/i18n/localizer';
+import { createPlaceholderHud } from './engine/ui/placeholderHud';
 
 import './style.css';
 
@@ -22,16 +24,22 @@ const localizer = new Localizer(engineMessages, {
 
 const app = new Application();
 
-await app.init({
-  antialias: true,
-  background: '#090b14',
-  preference: 'webgl',
-  resizeTo: window,
-});
+await Promise.all([
+  loadUiFonts(),
+  app.init({
+    antialias: true,
+    autoDensity: true,
+    background: '#090b14',
+    preference: 'webgl',
+    resizeTo: window,
+    resolution: window.devicePixelRatio,
+  }),
+]);
 
 host.prepend(app.canvas);
 
 createPlaceholderScene(app);
+createPlaceholderHud(app, localizer);
 
 function applyLanguage(): void {
   document.documentElement.lang = localizer.language;
