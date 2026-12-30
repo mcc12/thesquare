@@ -10,7 +10,8 @@ npm install
 npm run dev
 ```
 
-Drag to orbit around the cube and use the mouse wheel to zoom.
+Drag to orbit around the cube and use the mouse wheel to zoom. Press <kbd>L</kbd>
+to switch between English, German and Welsh; the choice is saved.
 
 ## Commands
 

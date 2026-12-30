@@ -234,7 +234,7 @@ English, German and Welsh, for all UI, dialogue, notebook entries, captions, pro
 - **Language control:** on the title screen and pause menu, switchable at any time without restarting. The first run follows the browser's language, falling back to English. The choice is saved.
 - **No hard-coded text.** Code, level data and saves hold message IDs and parameters, so the notebook re-renders in the new language and the simulation is identical in all three.
 - **Files:** one set per language, in `engine/ui/locales/{en,de,cy}/` and `stories/<story-id>/locales/{en,de,cy}/`.
-- **Format:** must support plural rules (Welsh has six plural categories) and selection by gender and pronoun. Evaluate Fluent (`@fluent/bundle`) before writing our own.
+- **Format:** Fluent (`@fluent/bundle`), which handles plural rules (Welsh has six plural categories) and selection by gender and pronoun. Bidi isolation marks are turned off because canvas fonts draw them as boxes. Each language folder is loaded with Vite's `import.meta.glob`.
 - **Grammar:** each language has its own rules. German needs case and gendered nouns (*Detektiv*, *Detektivin*); Welsh needs initial mutations, some of which depend on gender. Never build sentences by joining fragments.
 - **Layout and fonts:** German text often runs longer than English, so UI must wrap and grow. Fonts and name entry need ä, ö, ü, ß, ŵ, ŷ and the other accented vowels.
 - **Writing:** clues must not rely on English wordplay. Signs or writing in the world that carry clues need translated captions.

@@ -55,7 +55,7 @@ Other open questions in section 13 of the spec are needed from milestone 4 onwar
    - the engine imports from `stories/`
    - `sim`, `npc`, `events`, `loader` or `nav` import PixiJS or rendering code, or use unseeded randomness, the wall clock (`Date`, `performance`) or timers
    - `@pixi/3d` is imported outside `engine/render/`
-6. [ ] **Languages:** try `@fluent/bundle`, then add `en`, `de` and `cy` message files, a saved language setting (browser language first, English fallback) and the translation test. A temporary key cycles languages until the settings menu exists.
+6. [x] **Languages:** try `@fluent/bundle`, then add `en`, `de` and `cy` message files, a saved language setting (browser language first, English fallback) and the translation test. A temporary key (<kbd>L</kbd>) cycles languages until the settings menu exists.
 7. [ ] **Replace the HTML heading with PixiJS.** The starter breaks the canvas-only constraint.
    - Remove the `.hud` block from `index.html`, keeping `#app` as the canvas host.
    - Remove the `.hud` rules from `src/style.css`, keeping only full-page canvas styling.
