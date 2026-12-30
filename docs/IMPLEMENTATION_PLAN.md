@@ -74,7 +74,7 @@ Other open questions in section 13 of the spec are needed from milestone 4 onwar
 Each step comes with its own unit tests. Until navigation exists (milestone 2), movement is a timed trip between named places. Perception and reactions wait for milestone 3.
 
 1. [x] Game time in ticks, converted using the level's time scale
-2. [ ] Fixed-tick clock: pause, a cap on ticks per frame, and a fast "run N ticks" for tests and the wait control
+2. [x] Fixed-tick clock: pause, a cap on ticks per frame, and a fast "run N ticks" for tests and the wait control
 3. [ ] Seeded random generator whose state can be saved
 4. [ ] World fact store with change notifications
 5. [ ] Reusable event system: typed events, a queue ordered by tick then sequence, data-defined triggers (when, if, then), conditions and effects registered by ID, and an event log
