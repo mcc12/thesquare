@@ -36,8 +36,9 @@ const roots = [...new Set(files.map((file) => file.root))];
 /** Arguments every message must format with. Add new arguments here as messages gain them. */
 const pronounPresets = ['feminine', 'masculine', 'neutral'];
 const counts = [0, 1, 2, 3, 6, 7];
+const inputs = ['mouse', 'touch'];
 const sampleArgs = pronounPresets.flatMap((pronoun) =>
-  counts.map((count) => ({ pronoun, count, name: 'Ŵyn Ffŷrd-Müßig' })),
+  counts.flatMap((count) => inputs.map((input) => ({ pronoun, count, input, name: 'Ŵyn Ffŷrd-Müßig' }))),
 );
 
 /** Message, term and attribute IDs in a file, such as `title`, `title.aria-label` and `-brand`. */

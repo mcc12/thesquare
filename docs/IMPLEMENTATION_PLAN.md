@@ -24,7 +24,7 @@ Follow the structure of the Sixpenny Block story files.
 
 ## Current state
 
-Milestone 0 (foundations) is nearly done: the `engine/` and `stories/` folders with boundary tests, English, German and Welsh messages through Fluent, and a canvas-only placeholder (the starter cube, with its title drawn in PixiJS). Vitest covers unit tests; Playwright checks the page in a real browser. Phone support (step 9) remains, then milestone 1.
+Milestone 0 (foundations) is done: the `engine/` and `stories/` folders with boundary tests, English, German and Welsh messages through Fluent, and a canvas-only placeholder (the starter cube, with its title drawn in PixiJS). Vitest covers unit tests; Playwright checks the page in a real browser on a desktop and an emulated phone in portrait and landscape. Next is milestone 1.
 
 ## How we'll work
 
@@ -65,7 +65,7 @@ Other open questions in section 13 of the spec are needed from milestone 4 onwar
    - Set `resolution` and `autoDensity` in `app.init` so text is sharp on high-DPI screens.
    - Keep the text placed correctly when the window resizes.
 8. [x] Browser smoke test (`npm run test:e2e`, Playwright): the page loads with no console errors, nothing is drawn outside the canvas, languages switch and are remembered, and screenshots are saved for review.
-9. [ ] **Phones:** run the browser tests on emulated phones with touch, in portrait and landscape. Tapping the placeholder title switches language (the touch equivalent of <kbd>L</kbd>), and the hint names the player's input.
+9. [x] **Phones:** run the browser tests on emulated phones with touch, in portrait and landscape. Tapping the placeholder title switches language (the touch equivalent of <kbd>L</kbd>), and the hint names the player's input.
 
 **Done when:** all visible content is inside the canvas, the title switches between all three languages on desktop and phones, and `build` and `test` pass.
 

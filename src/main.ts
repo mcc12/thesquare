@@ -1,5 +1,6 @@
 import { Application } from 'pixi.js';
 
+import { InputKindTracker } from './engine/input/inputKind';
 import { browserStore, loadSettings, saveSettings } from './engine/persist/settings';
 import { createPlaceholderScene } from './engine/render/placeholderScene';
 import { loadUiFonts } from './engine/ui/fonts';
@@ -22,6 +23,7 @@ const localizer = new Localizer(engineMessages, {
   language: settings.language ?? detectLanguage(navigator.languages),
 });
 
+const input = new InputKindTracker();
 const app = new Application();
 
 await Promise.all([
@@ -39,12 +41,12 @@ await Promise.all([
 host.prepend(app.canvas);
 
 createPlaceholderScene(app);
-createPlaceholderHud(app, localizer);
+createPlaceholderHud(app, localizer, input);
 
 function applyLanguage(): void {
   document.documentElement.lang = localizer.language;
   document.title = localizer.format('app-title');
-  app.canvas.setAttribute('aria-label', localizer.format('canvas-label'));
+  app.canvas.setAttribute('aria-label', localizer.format('canvas-label', { input: input.kind }));
 }
 
 applyLanguage();
@@ -53,6 +55,7 @@ localizer.onChange((language) => {
   saveSettings(store, settings);
   applyLanguage();
 });
+input.onChange(applyLanguage);
 
 // Temporary until the settings menu exists (milestone 6).
 window.addEventListener('keydown', (event) => {
