@@ -23,7 +23,7 @@ Follow the structure of the Sixpenny Block story files.
 
 ## Current state
 
-A Vite + TypeScript starter with PixiJS 8 and `@pixi/3d`: a lit, rotating cube with an orbit camera. No game code or tests yet.
+Milestone 0 (foundations) is done: the `engine/` and `stories/` folders with boundary tests, English, German and Welsh messages through Fluent, and a canvas-only placeholder (the starter cube, with its title drawn in PixiJS). Vitest covers unit tests; Playwright checks the page in a real browser. Milestone 1 is next.
 
 ## How we'll work
 
@@ -63,7 +63,7 @@ Other open questions in section 13 of the spec are needed from milestone 4 onwar
    - Draw the title and controls hint with PixiJS `Text`, from the message files, in a UI container above the `View3D`.
    - Set `resolution` and `autoDensity` in `app.init` so text is sharp on high-DPI screens.
    - Keep the text placed correctly when the window resizes.
-8. [ ] Browser smoke test: the page loads with no console errors, and a screenshot is saved for review.
+8. [x] Browser smoke test (`npm run test:e2e`, Playwright): the page loads with no console errors, nothing is drawn outside the canvas, languages switch and are remembered, and screenshots are saved for review.
 
 **Done when:** all visible content is inside the canvas, the title switches between all three languages, and `build` and `test` pass.
 

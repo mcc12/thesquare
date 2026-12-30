@@ -19,4 +19,8 @@ to switch between English, German and Welsh; the choice is saved.
 - `npm run build` type-checks and creates a production build.
 - `npm test` runs the tests once, without a browser.
 - `npm run test:watch` reruns the tests as files change.
+- `npm run test:e2e` builds the game and checks it in headless Chromium: no console
+  errors, nothing drawn outside the canvas, and language switching. Screenshots are
+  saved in `test-results/` for review. The first time, run
+  `npx playwright install chromium`.
 - `npm run preview` serves the production build locally.
