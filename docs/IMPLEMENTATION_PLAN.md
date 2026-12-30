@@ -47,8 +47,8 @@ Other open questions in section 13 of the spec are needed from milestone 4 onwar
 
 ## Milestone 0: Foundations
 
-1. [ ] Put the project under git in a private GitHub repository, and commit the starter and docs.
-2. [ ] Pin `@pixi/3d` to an exact version.
+1. [x] Put the project under git in a private GitHub repository, and commit the starter and docs.
+2. [x] Pin `@pixi/3d` to an exact version.
 3. [ ] Add Vitest and a headless `test` script.
 4. [ ] Create the `src/engine/` and `src/stories/` folders from the spec. Move the starter scene into `src/engine/render/`, leaving `src/main.ts` as a small bootstrap.
 5. [ ] Add a boundary test that fails if:
