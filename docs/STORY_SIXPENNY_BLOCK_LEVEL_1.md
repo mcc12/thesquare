@@ -93,7 +93,7 @@ People with lives of their own and no part in the plot. Some carry useful things
 | Walt Henderson | Amateur photographer | 11:05 to 11:40 shoots the street from several corners | **Flash camera** for photo proof | Lurks and hides from Doyle |
 | Nora Quinn | Switchboard operator coming off shift | 11:20 arrives; 11:30 diner; 11:50 bed | How to place a call that sounds long-distance | Whispers about "the boss" (hers) |
 | "Professor" Amos Bell | Drinker hunting for the speakeasy | Wanders all hour; 11:35 at the alley | **Hip flask** to trade; now and then saw something real | Confident, mostly false stories |
-| Ruth Abernathy | Walking her dog, Biscuit | Circuits the block every 15 minutes | Biscuit barks at Lou; **dog treats** | Gossips about everyone |
+| Ruth Abernathy | Walking her dog, Biscuit | Circuits the block every 15 minutes, waiting at the newsstand in between | Biscuit barks at Lou; **dog treats** | Gossips about everyone |
 | Otto Brandt | Night janitor | 11:00 pawn shop; 11:15 tenement; 11:40 newsstand | **Ring of keys** | Lets himself into back doors |
 | Hattie Greene | Seamstress delivering a dress | 11:10 tenement; 11:30 waits for Vivian; 11:45 leaves | Knows Vivian's travel plans | Asks after a man who owes her money |
 

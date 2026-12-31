@@ -596,9 +596,12 @@ export const cast: readonly LevelNpc[] = [
         ],
         { priority: reaction },
       ),
-      arrive: task([{ do: 'enter', at: 'street-west' }, ...walk('newsstand', 'street-east')]),
+      // Each round ends back at the newsstand, so she doesn't stand waiting in the road.
+      arrive: task([{ do: 'enter', at: 'street-west' }, ...walk('newsstand', 'street-east', 'newsstand')]),
       ...Object.fromEntries(
-        ruthRounds.slice(1).map((_, index) => [`round-${index + 1}`, task(walk('fire-box', 'street-west', 'newsstand', 'street-east'))]),
+        ruthRounds
+          .slice(1)
+          .map((_, index) => [`round-${index + 1}`, task(walk('fire-box', 'street-west', 'newsstand', 'street-east', 'newsstand'))]),
       ),
     },
     schedule: ruthRounds.map((at, index) => ({ task: index ? `round-${index}` : 'arrive', at })),
