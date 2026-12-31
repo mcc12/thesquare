@@ -128,7 +128,7 @@ A level is plain data (`LevelDefinition` in `engine/loader/types.ts`): `id`, `se
 - Iteration order of agents and events is fixed.
 - **Reset** discards the world state and rebuilds it from level data. Nothing is "rewound", so state cannot leak between loops.
 - The notebook lives outside the world state.
-- **Dialogue pauses time**: while the detective is in a conversation, no ticks run, so NPCs, timers and animations hold while the UI stays responsive. Proposed: the notebook and pause menu do the same.
+- **Dialogue pauses time**: while the detective is in a conversation, no ticks run, so NPCs, timers and animations hold while the UI stays responsive. The notebook and pause menu do the same.
 - Conversations between NPCs run in game time and can be overheard. Any time cost of talking to the detective must be an explicit effect of the dialogue, such as making an NPC late.
 - Loop duration counts unpaused time only.
 
@@ -240,8 +240,15 @@ These hold for every story, so authors can predict what NPCs do.
 - Records observed facts: sightings with times, overheard lines, clues and deductions.
 - Records relevant and irrelevant observations alike. The player can filter by person, pin entries and cross them off.
 - Builds a timeline per NPC showing only what the player has witnessed.
-- Persists across loops in `localStorage`, versioned so content updates can migrate it.
+- Persists across loops, and between visits through save slots, versioned so content updates can migrate it.
 - Deductions unlock when their supporting clues are all held.
+
+### Saves
+
+- Several manual save slots in `localStorage`. Each holds its own detective, notebook and progress (loop count and confirmed level flags), and shows the detective's name, level and loop number.
+- A separate automatic save is written at each loop reset, so closing the tab never loses more than the current loop.
+- Saves hold what the detective knows, not the middle of a loop: loading starts a fresh loop.
+- Saves hold message IDs and parameters, are versioned, and are kept apart from settings such as language.
 
 ## 9. Navigation, camera and input
 
@@ -276,10 +283,10 @@ These hold for every story, so authors can predict what NPCs do.
 
 ### Character creation
 
-A screen shown when starting a new game, drawn entirely in PixiJS, with a live, rotatable 3D preview of the detective.
+A screen shown when starting a new game, drawn entirely in PixiJS, with a live, rotatable 3D preview of the detective. Name, pronouns and appearance can be changed later from the pause menu.
 
 - **Name:** drawn on the canvas, with a length limit, a default for blank entries and only characters the font can draw. Typing goes through the hidden text field (section 3), so phones show their keyboard.
-- **Pronouns:** feminine, masculine and neutral presets (in English she/her, he/him, they/them) plus custom entry. Chosen separately from appearance.
+- **Pronouns:** feminine, masculine and neutral presets plus custom entry, chosen separately from appearance. English uses she/her, he/him and they/them; Welsh uses *hi*, *fe/fo* and *nhw*. German has no settled neutral pronoun, so German neutral lines are written to avoid pronouns. Custom forms are entered for the language in use; other languages use the neutral forms.
 - **Appearance:** modular parts, proposed as body type, skin tone, face, hair, outfit, hat and accent color. Any option combines with any pronouns.
 - **Text:** dialogue and UI use the detective's name and pronouns through per-language message rules (see Languages). In English, custom entry collects each form (`they`, `them`, `their`, `theirs`, `themself`) and whether verbs are singular or plural.
 - **Art:** all parts share one skeleton so animations are reused. Skin and hair must stay distinct in the noir palette.
@@ -327,7 +334,4 @@ Milestones and tasks are tracked in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN
 **Open questions**
 - Is there a fail state beyond the reset, such as arrest ending the loop early?
 - Can the player replay a finished level to change its outcome?
-- Can the detective be edited after a new game starts?
-- Which neutral and custom pronoun forms should German and Welsh offer? German has no settled neutral pronoun.
-- Should there be manual save slots?
 - When a building the detective isn't in is cut down, should the people inside be drawn? Hiding them keeps what goes on indoors a secret until the player goes in.

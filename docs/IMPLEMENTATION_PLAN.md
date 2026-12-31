@@ -126,18 +126,14 @@ Eddie, Doyle and Lou walk the block on their own timetables, notice things and r
 
 ## Milestone 4: Loop, notebook and dialogue
 
-- [ ] Canvas UI kit: panel, button, wrapped and scrolling text that fits German lengths (evaluate `@pixi/ui`, `@pixi/layout`). Touch targets of at least 44 CSS pixels, layouts for portrait and landscape, and phone safe areas.
-- [ ] Character creation screen with placeholder parts:
-  - name entry through a hidden, off-screen text field so phones show their keyboard
-  - preset and custom pronouns, appearance options
-  - live 3D preview, rotatable by drag or touch
-  - saved, with name and pronoun placeholders working in dialogue
-- [ ] Pocket-watch clock and interaction prompts
-- [ ] Dialogue that pauses the simulation
-- [ ] Wait control that skips ahead without changing outcomes
-- [ ] Notebook with observations, saved between loops
-- [ ] Watch reset (midnight, or later if delayed) and "wind the watch"
-- [ ] UI input (mouse, keyboard and touch) that does not pass through to the world
+1. [ ] **Canvas UI kit:** panel, button, wrapped and scrolling text that fits German lengths. Touch targets of at least 44 CSS pixels, layouts for portrait and landscape, and phone safe areas. Input on UI never reaches the world. Evaluate `@pixi/ui` and `@pixi/layout` first.
+2. [ ] **Saves:** versioned save data (detective, notebook, progress) in manual slots plus an automatic save at each reset. Headless tests.
+3. [ ] **Notebook model:** what the detective sees and hears, with the time and loop, recorded from perception outside world state. Headless tests.
+4. [ ] **Watch and reset:** pocket-watch clock, the reset at the end of a loop with "wind the watch", and a wait control that skips ahead without changing outcomes.
+5. [ ] **Pause menu and notebook screen:** both stop time; language control and save slots; the notebook listed by time and person.
+6. [ ] **Dialogue:** interaction prompts, data-defined conversations that stop time, options unlocked by notebook knowledge, and their effects and game-time costs.
+7. [ ] **Title and character creation:** new game or load; name entry through a hidden, off-screen text field so phones show their keyboard; preset and custom pronouns; appearance options; live 3D preview rotatable by drag or touch; editable later; name and pronoun placeholders working in dialogue.
+8. [ ] **Browser tests:** something learned in one loop unlocks a dialogue option in the next, on desktop and phone.
 
 **Done when:** something learned in one loop unlocks a dialogue option in the next.
 
