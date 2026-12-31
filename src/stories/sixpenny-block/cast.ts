@@ -39,6 +39,14 @@ export const cast: readonly LevelNpc[] = [
         { do: 'wait', minutes: 4 },
       ]),
       'wait-at-diner': task([{ do: 'go', to: 'diner-booth' }], { priority: routine }),
+      // Once the detective has warned him someone is after the truck.
+      'guard-truck': task(
+        [
+          { do: 'go', to: 'truck' },
+          { do: 'wait', minutes: 10 },
+        ],
+        { priority: reaction },
+      ),
     },
     schedule: [
       { task: 'deliver', at: '23:09' },

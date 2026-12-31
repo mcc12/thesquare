@@ -67,11 +67,18 @@ load-title = Llwytho'r gêm hon?
 load-body = Mae heno'n dod i ben yma. Bydd unrhyw beth heb ei gadw yn cael ei golli.
 load = Llwytho
 
+## Talking
+## $person is a name, $label is something the detective can say and $minutes is how long saying it takes.
+
+talk-to = Siarad: { $person }
+goodbye = Hwyl fawr
+option-cost = { $label } · { $minutes } mun
+
 ## Placeholder scene
 
 # The name of this language, in this language.
 language-name = Cymraeg
 controls-hint = { $input ->
-        [touch] Tapiwch i gerdded · Llusgwch i edrych o gwmpas · Pinsiwch i chwyddo · Tapiwch yr oriawr i aros · Llyfr nodiadau ac oedi ar y dde uchaf
-       *[mouse] Cliciwch i gerdded · WASD neu'r saethau · Llusgwch i edrych o gwmpas · Sgroliwch i chwyddo · T i aros · N am nodiadau · Esc i oedi
+        [touch] Tapiwch i gerdded · Tapiwch rywun i siarad · Llusgwch i edrych o gwmpas · Pinsiwch i chwyddo · Tapiwch yr oriawr i aros · Llyfr nodiadau ac oedi ar y dde uchaf
+       *[mouse] Cliciwch i gerdded · WASD neu'r saethau · Cliciwch rywun neu E i siarad · Llusgwch i edrych o gwmpas · Sgroliwch i chwyddo · T i aros · N am nodiadau · Esc i oedi
     }

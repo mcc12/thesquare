@@ -165,7 +165,7 @@ describe('validateLevel', () => {
     };
 
     expect(validateLevel(broken, rules)).toEqual([
-      'extra: unknown field; expected id, seed, time, loop, flags, map, places, travel, facts, factVariants, npcs, triggers, clues or deductions',
+      'extra: unknown field; expected id, seed, time, loop, flags, map, places, travel, facts, factVariants, npcs, triggers, conversations, clues or deductions',
       'seed: must be a number or text',
       'time.start: must be a 24-hour time such as "23:05"',
       'time.ticksPerMinute: must be a whole number',
@@ -252,6 +252,39 @@ describe('validateLevel', () => {
       'deductions.bell-heard.needs: needs at least one clue',
       'deductions.a.needs: can never be reached',
       'deductions.b.needs: can never be reached',
+    ]);
+  });
+
+  it('checks conversations: who they are with, their nodes, and what options need', () => {
+    const level = {
+      ...base(),
+      conversations: [
+        {
+          id: 'grocer',
+          with: 'grocer',
+          start: 'hello',
+          nodes: {
+            hello: {
+              line: 'grocer-hello',
+              options: [
+                { text: 'say-bell', needs: ['bell-heard'], minutes: -1, next: 'bye' },
+                { text: 'say-smell', needs: ['smell'], next: 'nowhere' },
+              ],
+            },
+            bye: { line: 'grocer-bye' },
+          },
+        },
+        { id: 'ghost', with: 'ghost', start: 'none', nodes: {} },
+      ],
+      clues: [{ id: 'bell-heard', text: 'clue-bell' }],
+    };
+
+    expect(validateLevel(level, rules)).toEqual([
+      'conversations.grocer.nodes.hello.options[0].minutes: must be from 0 to ∞',
+      'conversations.grocer.nodes.hello.options[1].needs[0]: no clue or deduction "smell"',
+      'conversations.grocer.nodes.hello.options[1].next: no node "nowhere"',
+      'conversations.ghost.with: no npc "ghost"',
+      'conversations.ghost.start: no node "none"',
     ]);
   });
 

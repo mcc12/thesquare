@@ -122,4 +122,9 @@ export class World {
   test(conditions: readonly ConditionSpec[], cause = 'check'): boolean {
     return this.rules.test(conditions, this.context(cause));
   }
+
+  /** Like `test`, but without using up randomness: for what the screen shows, which may ask at any time. */
+  peek(conditions: readonly ConditionSpec[], cause = 'check'): boolean {
+    return this.rules.test(conditions, { ...this.context(cause), random: Random.fromState(this.random.state()) });
+  }
 }

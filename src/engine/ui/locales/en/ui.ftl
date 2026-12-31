@@ -65,11 +65,18 @@ load-title = Load this game?
 load-body = Tonight ends here. Anything not saved is lost.
 load = Load
 
+## Talking
+## $person is a name, $label is something the detective can say and $minutes is how long saying it takes.
+
+talk-to = Talk to { $person }
+goodbye = Goodbye
+option-cost = { $label } · { $minutes } min
+
 ## Placeholder scene
 
 # The name of this language, in this language.
 language-name = English
 controls-hint = { $input ->
-        [touch] Tap to walk · Drag to look around · Pinch to zoom · Tap the watch to wait · Notebook and pause at the top right
-       *[mouse] Click to walk · WASD or arrows · Drag to look around · Scroll to zoom · T to wait · N for notes · Esc to pause
+        [touch] Tap to walk · Tap someone to talk · Drag to look around · Pinch to zoom · Tap the watch to wait · Notebook and pause at the top right
+       *[mouse] Click to walk · WASD or arrows · Click someone or E to talk · Drag to look around · Scroll to zoom · T to wait · N for notes · Esc to pause
     }

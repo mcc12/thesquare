@@ -13,6 +13,8 @@ export interface TestHook {
   npcPosition(id: string): { x: number; z: number } | null;
   /** The tasks an NPC has switched to this loop, in order, with null for going idle. */
   npcTasks(id: string): (string | null)[];
+  /** Where an NPC's head is on screen, or null while they aren't drawn, so tests can tap them. */
+  headOf(id: string): { x: number; y: number } | null;
   /** The game's clock time, such as "23:12". */
   clock(): string;
   /** Sends the detective to a map marker. */
@@ -41,11 +43,16 @@ export interface TestHookOptions {
   /** Runs one tick as the game does, saving and showing the reset screen when the loop ends. */
   readonly step: () => void;
   readonly heading: () => Direction;
+  readonly headOf: (id: string) => { x: number; y: number } | null;
   readonly stage: Container;
 }
 
-export function installTestHook({ loop, notebook, step, heading, stage }: TestHookOptions): void {
+export function installTestHook({ loop, notebook, step, heading, headOf, stage }: TestHookOptions): void {
   window.testHook = {
+    headOf(id) {
+      const head = headOf(id);
+      return head && { x: head.x, y: head.y };
+    },
     buttonCentre(label) {
       const find = (node: Container): Container | null => {
         if (!node.visible) return null;

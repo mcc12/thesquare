@@ -1,5 +1,7 @@
 import { Application } from 'pixi.js';
 
+import { Approach } from './engine/dialogue/approach';
+import { Conversation, conversationWith, talkableNpc } from './engine/dialogue/conversation';
 import { attachControls } from './engine/input/controls';
 import { InputKindTracker } from './engine/input/inputKind';
 import { WalkKeys } from './engine/input/walkKeys';
@@ -17,6 +19,7 @@ import { LoopController } from './engine/sim/loop';
 import { formatClock, minutesToTicks, secondsToTicks, tickToClock } from './engine/sim/time';
 import { Waiting, waitTimes } from './engine/sim/wait';
 import { createCaptions } from './engine/ui/captions';
+import { openDialogue } from './engine/ui/dialogueScreen';
 import { loadUiFonts } from './engine/ui/fonts';
 import { engineMessages } from './engine/ui/i18n/engineMessages';
 import { detectLanguage, languages } from './engine/ui/i18n/languages';
@@ -29,6 +32,7 @@ import { createNotebookScreen } from './engine/ui/notebookScreen';
 import { openPauseMenu } from './engine/ui/pauseMenu';
 import { createPlaceholderHud } from './engine/ui/placeholderHud';
 import type { SaveSlots } from './engine/ui/saveScreens';
+import { createTalkPrompt } from './engine/ui/talkPrompt';
 import { createWatch } from './engine/ui/watch';
 import { level1 } from './stories/sixpenny-block/level1';
 import { manifest } from './stories/sixpenny-block/manifest';
@@ -118,13 +122,47 @@ const scene = await createBlockScene(app, loop.level.map!, loop.level.npcs);
 const captions = createCaptions(app);
 const keys = new WalkKeys();
 const insets = createSafeAreaReader();
+const approach = new Approach();
 attachControls(app, scene.view, keys, () => screens.isOpen, (screen) => {
   waiting.stop();
+  const npc = scene.npcAt(screen);
+  if (npc) {
+    approach.start(npc);
+    return;
+  }
+  approach.cancel();
   const target = scene.walkTargetAt(screen);
   if (target) loop.world.input({ type: 'walk-to', target });
 });
 createPlaceholderHud(app, localizer, input, insets);
+const talkPrompt = createTalkPrompt(app, insets, () => talkToNearest());
 const screens = createScreens(app, insets);
+/** Opens a conversation with someone close by. Time only passes for what options cost. */
+const talkTo = (npc: string): void => {
+  if (screens.isOpen || loop.outcome) return;
+  const definition = conversationWith(loop.level, loop.world, npc);
+  if (!definition) return;
+  waiting.stop();
+  approach.cancel();
+  keys.clear();
+  const number = loop.loopNumber;
+  const conversation = new Conversation(definition, {
+    level: loop.level,
+    world: loop.world,
+    notebook,
+    recorder,
+    loop: number,
+    pass: (ticks) => {
+      for (let tick = 0; tick < ticks && !loop.outcome && loop.loopNumber === number; tick++) stepGame();
+      return !loop.outcome && loop.loopNumber === number;
+    },
+  });
+  openDialogue(screens, localizer, conversation);
+};
+const talkToNearest = (): void => {
+  const npc = talkableNpc(loop.level, loop.world);
+  if (npc) talkTo(npc);
+};
 const openNotebook = createNotebookScreen(screens, localizer, notebook, loop.level.time);
 const saveSlots: SaveSlots = {
   read: (slot) => readSlot(store, slot),
@@ -158,9 +196,12 @@ screens.onChange((open) => {
   pauseButton.visible = !open;
   notebookButton.visible = !open;
   watch.view.visible = !open;
+  scene.hold(open);
   if (open) {
     keys.clear();
     waiting.stop();
+    approach.cancel();
+    talkPrompt.show(null);
   }
 });
 localizer.onChange(() => screens.refresh());
@@ -174,6 +215,8 @@ window.addEventListener('keydown', (event) => {
     toggleWait();
   } else if (event.code === 'KeyN') {
     openNotebook();
+  } else if (event.code === 'KeyE') {
+    talkToNearest();
   }
 });
 // Development builds only; the production bundle leaves it out.
@@ -183,6 +226,7 @@ app.ticker.add((ticker) => {
   const intent = keys.intent(scene.heading(), loop.world);
   if (intent) {
     waiting.stop();
+    approach.cancel();
     loop.world.input(intent);
   }
   // Time stands still behind a menu or conversation.
@@ -190,12 +234,19 @@ app.ticker.add((ticker) => {
     if (waiting.active) waiting.advance(ticker.deltaMS);
     else clock.advance(ticker.deltaMS * (debug?.speed ?? 1));
   }
+  if (!screens.isOpen && approach.active) {
+    const npc = approach.update(loop.level, loop.world);
+    if (npc) talkTo(npc);
+  }
   watch.show(loop.level.time, loop.world.elapsed, waiting.active);
   scene.update(loop.world, clock.alpha, ticker);
   debug?.update();
+  const nearby = screens.isOpen || waiting.active ? null : talkableNpc(loop.level, loop.world);
+  talkPrompt.show(nearby && localizer.format('talk-to', { person: localizer.format(`person-${nearby}`) }));
   const { events, elapsed } = loop.world;
   captions.show(
-    recentLines(events.log, detectiveId, elapsed, captionTicks).flatMap(({ from, line }) => {
+    // While a screen is up, what was said is on it.
+    (screens.isOpen ? [] : recentLines(events.log, detectiveId, elapsed, captionTicks)).flatMap(({ from, line }) => {
       const head = scene.headOf(from);
       return head ? [{ key: from, text: localizer.format(line), ...head }] : [];
     }),
@@ -203,7 +254,9 @@ app.ticker.add((ticker) => {
 });
 // Added last, so it sits above everything else.
 debug = debugModule?.createDebugOverlay({ app, loop, clock, toScreen: scene.toScreen });
-if (import.meta.env.MODE === 'e2e') installTestHook({ loop, notebook, step: stepGame, heading: scene.heading, stage: app.stage });
+if (import.meta.env.MODE === 'e2e') {
+  installTestHook({ loop, notebook, step: stepGame, heading: scene.heading, headOf: scene.headOf, stage: app.stage });
+}
 
 function applyLanguage(): void {
   document.documentElement.lang = localizer.language;

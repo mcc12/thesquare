@@ -119,6 +119,8 @@ interface Npc {
   readonly releases: Release[];
   /** Tasks cancelled this loop, whose schedule entries are skipped. */
   readonly cancelled: Set<string>;
+  /** Until this tick they stay where they are, busy with the detective. */
+  heldUntil: Tick;
 }
 
 type StepResult = 'done' | 'waiting' | { readonly failed: string };
@@ -174,6 +176,7 @@ export class NpcSystem<C extends NpcRuleContext> implements NpcCommands {
         queue: [],
         releases: [],
         cancelled: new Set(),
+        heldUntil: 0,
       };
       this.npcs.set(definition.id, npc);
       if (options.grid && definition.place !== null) {
@@ -202,6 +205,7 @@ export class NpcSystem<C extends NpcRuleContext> implements NpcCommands {
       npc.budget = this.stride;
       this.releaseDue(npc);
       this.expireDeadlines(npc);
+      if (tick < npc.heldUntil) continue;
       this.selectTask(npc);
       if (npc.active) {
         this.advance(npc, npc.active);
@@ -218,6 +222,12 @@ export class NpcSystem<C extends NpcRuleContext> implements NpcCommands {
 
   addTask(npcId: string, task: string, cause: string): boolean {
     return this.enqueue(this.npc(npcId), task, cause);
+  }
+
+  /** Keeps someone where they are until `until`, without starting or going on with tasks. */
+  hold(npcId: string, until: Tick): void {
+    const npc = this.npc(npcId);
+    npc.heldUntil = Math.max(npc.heldUntil, until);
   }
 
   /** Also skips the task's schedule entries for the rest of the loop. A rule can still add it again. */

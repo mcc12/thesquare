@@ -1,3 +1,4 @@
+import { validateConversation } from '../dialogue/validate';
 import {
   checkPattern,
   createValidator,
@@ -35,6 +36,7 @@ const levelFields = [
   'factVariants',
   'npcs',
   'triggers',
+  'conversations',
   'clues',
   'deductions',
 ];
@@ -74,7 +76,7 @@ function validateVariantShape(level: Fields, check: Validator): string[] {
     expectIfFlags(npc, nested);
     expectObjects(npc, nested, 'schedule', (entry, inner) => expectIfFlags(entry, inner));
   });
-  for (const list of ['triggers', 'clues', 'deductions']) {
+  for (const list of ['triggers', 'conversations', 'clues', 'deductions']) {
     expectObjects(level, check, list, (item, nested) => expectIfFlags(item, nested), { optional: true });
   }
   expectObject(level, check, 'facts', { optional: true });
@@ -116,10 +118,12 @@ function validateChosen(level: Fields, uses: readonly string[], rules: RuleRegis
   const places = Array.isArray(level.places) ? level.places : [];
   const npcs = Array.isArray(level.npcs) ? level.npcs : [];
   const triggers = Array.isArray(level.triggers) ? level.triggers : [];
+  const conversations = Array.isArray(level.conversations) ? level.conversations : [];
   const clues = Array.isArray(level.clues) ? level.clues : [];
   const deductions = Array.isArray(level.deductions) ? level.deductions : [];
   const npcPath = pathFor('npcs', npcs);
   const triggerPath = pathFor('triggers', triggers);
+  const conversationPath = pathFor('conversations', conversations);
 
   const silent = createValidator(rules, () => true, () => {});
   const known = new Map<string, Set<string>>([
@@ -128,6 +132,7 @@ function validateChosen(level: Fields, uses: readonly string[], rules: RuleRegis
     ['npc', uniqueIds(npcs, silent, npcPath)],
     ['flag', new Set(uses)],
     ['clue', uniqueIds(clues, silent, pathFor('clues', clues))],
+    ['note', uniqueIds([...clues, ...deductions], silent, (index) => `notes[${index}]`)],
     [
       'task',
       new Set(
@@ -249,6 +254,13 @@ function validateChosen(level: Fields, uses: readonly string[], rules: RuleRegis
   triggers.forEach((trigger, index) => {
     if (isFields(trigger)) {
       validateTrigger(trigger, check.at(triggerPath(index)));
+    }
+  });
+
+  uniqueIds(conversations, check, conversationPath);
+  conversations.forEach((conversation, index) => {
+    if (isFields(conversation)) {
+      validateConversation(conversation, check.at(conversationPath(index)));
     }
   });
 

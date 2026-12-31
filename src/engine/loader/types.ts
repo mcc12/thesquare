@@ -1,3 +1,4 @@
+import type { ConversationDefinition } from '../dialogue/types';
 import type { EventPattern } from '../events/events';
 import type { ConditionSpec, RuleRegistry } from '../events/rules';
 import type { TriggerDefinition } from '../events/triggers';
@@ -53,7 +54,8 @@ export interface ClueDefinition {
 
 /**
  * One level of a story, as data (technical spec section 4.1). Places, NPCs, schedule entries,
- * triggers, clues and deductions may depend on flags from the previous level through `ifFlags`.
+ * triggers, conversations, clues and deductions may depend on flags from the previous level
+ * through `ifFlags`.
  */
 export interface LevelDefinition {
   readonly id: string;
@@ -76,6 +78,7 @@ export interface LevelDefinition {
   readonly factVariants?: readonly { readonly ifFlags: FlagValues; readonly facts: Facts }[];
   readonly npcs: readonly LevelNpc[];
   readonly triggers?: readonly (TriggerDefinition & Variant)[];
+  readonly conversations?: readonly (ConversationDefinition & Variant)[];
   readonly clues?: readonly (ClueDefinition & Variant)[];
   /** Made by the notebook once every clue or deduction in `needs` is held. */
   readonly deductions?: readonly (Deduction & Variant)[];
@@ -96,6 +99,7 @@ export interface ResolvedLevel {
   readonly facts: Facts;
   readonly npcs: readonly NpcDefinition[];
   readonly triggers: readonly TriggerDefinition[];
+  readonly conversations: readonly ConversationDefinition[];
   readonly clues: readonly ClueDefinition[];
   readonly deductions: readonly Deduction[];
 }

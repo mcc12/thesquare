@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { Approach } from '../../engine/dialogue/approach';
+import { canTalk, Conversation, conversationWith } from '../../engine/dialogue/conversation';
 import { createRuleRegistry, loadLevel, loadLevelOrThrow } from '../../engine/loader/load';
 import { cellAt } from '../../engine/nav/map';
 import { NavGrid } from '../../engine/nav/path';
@@ -217,10 +219,77 @@ describe('the Sixpenny Block', () => {
     expect(notebook.knows('lou-bomb')).toBe(true);
   });
 
+  it('lets a detective who saw the swap warn Eddie, so he stays with his truck and Lou waits', () => {
+    const level = loadLevelOrThrow(level1, { rules });
+    const notebook = new Notebook(level.time.ticksPerMinute);
+    const recorder = new NotebookRecorder(notebook, level);
+    const watch = (world: World, marker: string, until: string, loop: number): void => {
+      world.input({ type: 'walk-to', target: world.detective!.grid.spot(marker)! });
+      while (world.clock !== until) {
+        world.step();
+        recorder.record(world, loop);
+      }
+    };
+    watch(new World(level, rules), 'alley-mouth', '23:20', 1);
+
+    const world = new World(level, rules);
+    watch(world, 'truck-side', '23:10', 2);
+    const definition = conversationWith(level, world, 'eddie')!;
+    const conversation = new Conversation(definition, { level, world, notebook, recorder, loop: 2, pass: () => true });
+    const warn = conversation.choices().find((option) => option.text === 'say-warn-eddie')!;
+    conversation.choose(warn);
+    world.input({ type: 'walk-to', target: world.detective!.grid.spot('diner-counter')! });
+    const planted = () => world.events.log.find((event) => event.type === 'bomb-planted');
+    runTo(world, '23:30', () => planted() !== undefined);
+
+    expect(conversation.line).toBe('eddie-warned');
+    expect(tickToClock(level.time, planted()!.tick) > '23:14').toBe(true);
+  });
+
+  it('offers only what the detective knows, and passes the time an option costs with Eddie held there', () => {
+    const level = loadLevelOrThrow(level1, { rules });
+    const notebook = new Notebook(level.time.ticksPerMinute);
+    const recorder = new NotebookRecorder(notebook, level);
+    const world = new World(level, rules);
+    runTo(world, '23:15');
+    const pass = (ticks: number): boolean => {
+      for (let tick = 0; tick < ticks; tick++) world.step();
+      return true;
+    };
+    const conversation = new Conversation(conversationWith(level, world, 'eddie')!, { level, world, notebook, recorder, loop: 1, pass });
+    const offered = conversation.choices().map((option) => option.text);
+    conversation.choose(conversation.choices().find((option) => option.text === 'say-coffee-eddie')!);
+    runTo(world, '23:18');
+
+    expect(offered).toEqual(['say-ask-barrels', 'say-coffee-eddie']);
+    expect(notebook.entries.filter((entry) => entry.kind === 'heard').map((entry) => entry.line)).toContain('eddie-coffee-chat');
+    // Without the delay he would be back at his truck by now.
+    expect(world.facts.get('eddie.place')).toBe('diner');
+  });
+
+  it('walks the detective up to someone they tapped', () => {
+    const level = loadLevelOrThrow(level1, { rules });
+    const world = sentTo('alley-mouth', '23:00');
+    runTo(world, '23:10');
+    const approach = new Approach();
+    approach.start('eddie');
+    let reached: string | null = null;
+    while (!reached && approach.active && world.clock !== '23:12') {
+      reached = approach.update(level, world);
+      world.step();
+    }
+
+    expect(reached).toBe('eddie');
+    expect(canTalk(level, world, 'eddie')).toBe(true);
+  });
+
   it('has every line the cast says, every clue and every name in all three languages', () => {
     const level = loadLevelOrThrow(level1, { rules });
     const lines = level.npcs.flatMap((npc) =>
       Object.values(npc.tasks).flatMap((task) => task.steps.flatMap((step) => (step.do === 'say' ? [step.line] : []))),
+    );
+    const talk = level.conversations.flatMap((conversation) =>
+      Object.values(conversation.nodes).flatMap((node) => [node.line, ...(node.options ?? []).map((option) => option.text)]),
     );
     const texts = [...level.clues, ...level.deductions].map((note) => note.text);
     const names = [
@@ -232,7 +301,7 @@ describe('the Sixpenny Block', () => {
     const localizer = new Localizer(messages, { onError: (error) => errors.push(error.message) });
     for (const language of languages) {
       localizer.setLanguage(language);
-      for (const id of [...lines, ...texts, ...names]) localizer.format(id);
+      for (const id of [...lines, ...talk, ...texts, ...names]) localizer.format(id);
     }
 
     expect(lines.length).toBeGreaterThan(0);

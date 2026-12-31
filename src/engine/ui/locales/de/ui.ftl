@@ -67,11 +67,18 @@ load-title = Diesen Spielstand laden?
 load-body = Diese Nacht endet hier. Nicht Gespeichertes geht verloren.
 load = Laden
 
+## Talking
+## $person is a name, $label is something the detective can say and $minutes is how long saying it takes.
+
+talk-to = Mit { $person } reden
+goodbye = Auf Wiedersehen
+option-cost = { $label } · { $minutes } Min.
+
 ## Placeholder scene
 
 # The name of this language, in this language.
 language-name = Deutsch
 controls-hint = { $input ->
-        [touch] Antippen zum Gehen · Ziehen zum Umsehen · Mit zwei Fingern zoomen · Uhr antippen zum Warten · Notizbuch und Pause oben rechts
-       *[mouse] Klicken zum Gehen · WASD oder Pfeiltasten · Ziehen zum Umsehen · Scrollen zum Zoomen · T: Warten · N: Notizen · Esc: Pause
+        [touch] Antippen zum Gehen · Jemanden antippen zum Reden · Ziehen zum Umsehen · Mit zwei Fingern zoomen · Uhr antippen zum Warten · Notizbuch und Pause oben rechts
+       *[mouse] Klicken zum Gehen · WASD oder Pfeiltasten · Jemanden anklicken oder E: Reden · Ziehen zum Umsehen · Scrollen zum Zoomen · T: Warten · N: Notizen · Esc: Pause
     }

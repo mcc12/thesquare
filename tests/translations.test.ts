@@ -47,6 +47,8 @@ const textArgs = {
   person: 'Lou',
   place: 'Alley',
   line: 'Evening.',
+  label: 'Buy you a coffee.',
+  minutes: 3,
 };
 const sampleArgs = pronounPresets.flatMap((pronoun) =>
   counts.flatMap((count) => inputs.map((input) => ({ pronoun, count, input, ...textArgs }))),

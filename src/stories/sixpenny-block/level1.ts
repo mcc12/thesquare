@@ -1,5 +1,6 @@
 import { defineLevel } from '../../engine/loader/load';
 import { cast } from './cast';
+import { dialogue } from './dialogue';
 import { map } from './map';
 
 /**
@@ -43,8 +44,16 @@ export const level1 = defineLevel({
     { id: 'vivian-room' },
   ],
   travel: { defaultMinutes: 2 },
-  facts: { 'bomb.stopped': false, 'lou.caught': false, 'lou.suspicion': 0 },
+  facts: {
+    'bomb.stopped': false,
+    'lou.caught': false,
+    'lou.suspicion': 0,
+    'lou.questioned': false,
+    'eddie.warned': false,
+    'doyle.doubts': false,
+  },
   npcs: cast,
+  conversations: dialogue,
   // How the crime pushes back (story notes, "When the criminals push back").
   triggers: [
     {

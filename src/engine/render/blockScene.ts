@@ -31,6 +31,10 @@ export interface BlockScene {
   heading(): Direction;
   /** Where an NPC's head is on screen, or null if they are not being drawn. */
   headOf(npc: string): { x: number; y: number } | null;
+  /** The NPC drawn under this screen position, if any. */
+  npcAt(screen: { x: number; y: number }): string | null;
+  /** Freezes everyone's animations, as time stands still. */
+  hold(held: boolean): void;
   /** Where a spot in metres is on screen, or null if it is behind the camera. */
   toScreen(point: { x: number; y: number; z: number }): { x: number; y: number } | null;
 }
@@ -89,6 +93,16 @@ export async function createBlockScene(
   });
   const grid = new NavGrid(map);
   const toScreen = ({ x, y, z }: { x: number; y: number; z: number }) => view.worldToScreen(new Vector3(x, y, z), new Point());
+  /** The screen positions of someone's feet and head, or null if they are not being drawn. */
+  const onScreen = (npc: string): { feet: { x: number; y: number }; head: { x: number; y: number } } | null => {
+    const figure = npcs.get(npc)?.model;
+    if (!figure?.visible) return null;
+    const { x, y, z } = figure.position;
+    const feet = toScreen({ x, y: y - blockSizes.lift, z });
+    const head = toScreen({ x, y: y + headHeight - blockSizes.lift, z });
+    return feet && head && { feet, head };
+  };
+  let held = false;
 
   return {
     view,
@@ -100,11 +114,25 @@ export async function createBlockScene(
       return hit && walkTargetAt(grid, hit, direction);
     },
     heading: camera.heading,
-    headOf(npc) {
-      const figure = npcs.get(npc)?.model;
-      if (!figure?.visible) return null;
-      const { x, y, z } = figure.position;
-      return toScreen({ x, y: y + headHeight - blockSizes.lift, z });
+    headOf: (npc) => onScreen(npc)?.head ?? null,
+    npcAt(screen) {
+      let nearest: { id: string; distance: number } | null = null;
+      for (const id of npcs.keys()) {
+        const shown = onScreen(id);
+        if (!shown) continue;
+        const { feet, head } = shown;
+        // Generous enough for a fingertip even when someone is small on screen.
+        const reach = Math.max(22, Math.hypot(head.x - feet.x, head.y - feet.y) / 4);
+        const distance = distanceToSegment(screen, feet, head);
+        if (distance <= reach && (!nearest || distance < nearest.distance)) nearest = { id, distance };
+      }
+      return nearest?.id ?? null;
+    },
+    hold(value) {
+      held = value;
+      for (const { model } of [figure, ...npcs.values()]) {
+        if (model.player) model.player.autoUpdate = !value;
+      }
     },
     toScreen,
     update(world, alpha, ticker) {
@@ -113,13 +141,14 @@ export async function createBlockScene(
         camera.update(ticker);
         return;
       }
-      const placed = figure.place(detective, alpha, model.ladders, ticker.deltaMS);
+      const elapsed = held ? 0 : ticker.deltaMS;
+      const placed = figure.place(detective, alpha, model.ladders, elapsed);
       glow.position.set(placed.x, placed.y + 2.4, placed.z);
 
       for (const [id, npc] of npcs) {
         const body = world.npcs.body(id);
         npc.model.visible = !!body && isDrawn(map, body.place, detective.place);
-        if (body) npc.place(body, alpha, model.ladders, ticker.deltaMS);
+        if (body) npc.place(body, alpha, model.ladders, elapsed);
       }
 
       camera.follow(placed);
@@ -129,4 +158,12 @@ export async function createBlockScene(
       meshes.show(cut);
     },
   };
+}
+
+function distanceToSegment(p: { x: number; y: number }, a: { x: number; y: number }, b: { x: number; y: number }): number {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const length = dx * dx + dy * dy;
+  const t = length ? Math.min(1, Math.max(0, ((p.x - a.x) * dx + (p.y - a.y) * dy) / length)) : 0;
+  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
 }

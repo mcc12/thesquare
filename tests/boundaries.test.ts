@@ -9,7 +9,7 @@ import { importSpecifiers, nondeterministicUses } from './support/sourceRules';
 const srcDir = fileURLToPath(new URL('../src/', import.meta.url));
 
 /** Engine systems that must run headless and deterministically (spec sections 4 and 5). */
-const headlessSystems = ['sim', 'npc', 'events', 'loader', 'nav', 'notebook'];
+const headlessSystems = ['sim', 'npc', 'events', 'loader', 'nav', 'notebook', 'dialogue'];
 
 interface SourceFile {
   /** Path relative to `src/`, with forward slashes. */
