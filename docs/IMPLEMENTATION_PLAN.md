@@ -24,12 +24,13 @@ Follow the structure of the Sixpenny Block story files.
 
 ## Current state
 
-Milestones 0 and 1 are done.
+Milestones 0 to 2 are done.
 
-- **Foundations:** the `engine/` and `stories/` folders with boundary tests, English, German and Welsh messages through Fluent, and a canvas-only placeholder (the starter cube, with its title drawn in PixiJS). Vitest covers unit tests; Playwright checks the page in a real browser on a desktop and an emulated phone in portrait and landscape.
+- **Foundations:** the `engine/` and `stories/` folders with boundary tests, English, German and Welsh messages through Fluent, and a canvas-only HUD drawn in PixiJS. Vitest covers unit tests; Playwright checks the page in a real browser on a desktop and an emulated phone in portrait and landscape.
 - **Simulation core (headless):** ticks and a fixed clock, a seeded random generator, the fact store, the event system with data-defined triggers, the NPC controller, the level loader with flag variants, and the loop controller. A small test level in `stories/test-block/` plays a full loop in milliseconds, with tests for determinism, delays, reuse and a scripted win.
+- **Grey-box block:** the Sixpenny Block as text maps, A* navigation, and a detective who walks it by click, tap or keys. The camera follows and the walls in the way are cut down. Speed on a real phone is still untested.
 
-Next is milestone 2.
+Next is milestone 3.
 
 ## How we'll work
 
@@ -104,7 +105,7 @@ The detective walks the Sixpenny Block in 3D. Their movement is part of the simu
 7. [x] **Click, tap and keys:** clicking or tapping the ground walks there, and a tap is told apart from a drag by how far the pointer moved. WASD and the arrow keys walk relative to the camera and cancel a path. Taps on the HUD never reach the world. Every device produces the same intents. The hint explains the controls for the player's input, in all three languages.
 8. [x] **Camera:** follows the detective with limited pitch and distance and no panning. Dragging with the mouse or one finger rotates it; the wheel or a pinch zooms.
 9. [x] **Cutaway:** the roof and upper floors of the building the detective is in are hidden, and walls between the camera and the detective are cut down, along with anything else in the way.
-10. [ ] **Browser tests:** on a desktop and on phones in both orientations, clicks, taps and keys move the detective, a drag rotates the camera without moving them, a pinch zooms, and screenshots are saved for review.
+10. [x] **Browser tests:** on a desktop and on phones in both orientations, clicks, taps and keys move the detective, a drag rotates the camera without moving them, a pinch zooms, and screenshots are saved for review.
 
 **Done when:** the detective can walk the whole block with mouse, keyboard or touch, on desktop and on a phone.
 

@@ -1,38 +1,7 @@
-import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import { placeholderHudLayout } from '../src/engine/ui/placeholderLayout';
-
-/** Collects console errors and uncaught exceptions from the page. */
-function watchErrors(page: Page): string[] {
-  const errors: string[] = [];
-  page.on('console', (message) => {
-    if (message.type() === 'error') {
-      errors.push(message.text());
-    }
-  });
-  page.on('pageerror', (error) => errors.push(error.message));
-  return errors;
-}
-
-/** Opens the game and waits until the canvas is labelled, which happens after the first scene is built. */
-async function openGame(page: Page): Promise<void> {
-  await page.goto('/');
-  await expect(page.locator('canvas')).toHaveAttribute('aria-label', /.+/);
-  await waitForFrames(page);
-}
-
-async function waitForFrames(page: Page): Promise<void> {
-  await page.evaluate(
-    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
-  );
-}
-
-/** Saves a screenshot to the test's output folder and attaches it to the report. */
-async function saveScreenshot(page: Page, testInfo: TestInfo, name: string): Promise<void> {
-  const path = testInfo.outputPath(`${name}.png`);
-  await page.screenshot({ path });
-  await testInfo.attach(name, { path, contentType: 'image/png' });
-}
+import { openGame, saveScreenshot, waitForFrames, watchErrors } from './support';
 
 /** Clicks or taps just inside the title, which sits one margin in from the top-left corner. */
 async function pressTitle(page: Page, isMobile: boolean): Promise<void> {

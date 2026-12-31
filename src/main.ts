@@ -15,6 +15,7 @@ import { Localizer } from './engine/ui/i18n/localizer';
 import { createPlaceholderHud } from './engine/ui/placeholderHud';
 import { level1 } from './stories/sixpenny-block/level1';
 import { manifest } from './stories/sixpenny-block/manifest';
+import { installTestHook } from './testHook';
 
 import './style.css';
 
@@ -69,6 +70,7 @@ app.ticker.add((ticker) => {
   scene.update(loop.world, clock.alpha, ticker);
 });
 createPlaceholderHud(app, localizer, input);
+if (import.meta.env.MODE === 'e2e') installTestHook(loop, scene.heading);
 
 function applyLanguage(): void {
   document.documentElement.lang = localizer.language;
