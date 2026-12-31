@@ -1,8 +1,9 @@
 import { Container3D, Geometry3D, Material3D, Mesh3D, PointLight } from '@pixi/3d';
 
 import type { BlockMap } from '../nav/map';
+import { ticksPerSecond } from '../sim/time';
 import type { World } from '../sim/world';
-import { blockSizes, meshArrays, type Box } from './blockModel';
+import { blockSizes, meshArrays, type Box, type Vec3 } from './blockModel';
 import { props, type PropKind, type PropMaterial, type PropPart } from './props';
 import { isDrawn } from './visibility';
 
@@ -24,6 +25,13 @@ export interface SceneryDefinition {
   readonly building?: string;
   /** Whether it is there now; always, if not given. */
   readonly show?: (world: World) => boolean;
+  /** How far along x it is from where it stands, in metres, for something pulling up. */
+  readonly slide?: (world: World, alpha: number) => number;
+  /**
+   * Drives it along x from `at`, coming round from `to` back to `from`, and stopping for anyone
+   * in the way. Speed is in metres a second of game time.
+   */
+  readonly cruise?: { readonly from: number; readonly to: number; readonly speed: number };
 }
 
 type MaterialOptions = NonNullable<ConstructorParameters<typeof Material3D>[0]>;
@@ -55,9 +63,13 @@ const glowing = new Set<PropMaterial>(['fire', 'flame', 'amber', 'neon-red', 'ne
 const heel = 0.7;
 
 export interface Scenery {
-  /** `cut` names the buildings currently cut away. */
-  update(world: World, alpha: number, elapsedMs: number, cut: ReadonlySet<string>): void;
+  /** `cut` names the buildings currently cut away; `people` are where everyone on the block stands. */
+  update(world: World, alpha: number, elapsedMs: number, cut: ReadonlySet<string>, people: readonly Vec3[]): void;
 }
+
+/** How far ahead of its middle a driver looks, and how far to either side. */
+const lookAhead = 5;
+const laneReach = 1.2;
 
 /** A box turned about its origin in quarter turns, then moved. */
 function placedBox({ min, max }: Box, turn: number, x: number, y: number, z: number): Box {
@@ -97,7 +109,8 @@ export function createScenery(root: Container3D, map: BlockMap, scenery: readonl
 
   // Dressing that never moves or changes shares a mesh per room and material, to keep draw calls low.
   const shared = new Map<string, Batch>();
-  const fixed = (definition: SceneryDefinition) => definition.at !== undefined && definition.show === undefined;
+  const fixed = (definition: SceneryDefinition) =>
+    definition.at !== undefined && definition.show === undefined && definition.cruise === undefined;
   for (const definition of scenery.filter(fixed)) {
     const { level, x, z } = definition.at!;
     const { x: dx = 0, y: dy = 0, z: dz = 0 } = definition.offset ?? {};
@@ -131,8 +144,12 @@ export function createScenery(root: Container3D, map: BlockMap, scenery: readonl
         marker.level * map.storeyHeight + blockSizes.lift + y,
         (marker.row + 0.5) * map.cellSize + z,
       );
+    } else if (definition.at) {
+      const { level, x, z } = definition.at;
+      group.position.set(x, level * map.storeyHeight + blockSizes.lift, z);
     }
-    return { definition, group, light };
+    group.rotation.y = ((definition.turn ?? 0) * Math.PI) / 2;
+    return { definition, group, light, home: group.position.x, driven: { world: null as World | null, at: 0 } };
   });
 
   /** Indoor dressing shows as the people there would, and not above the floor the detective is on. */
@@ -144,13 +161,13 @@ export function createScenery(root: Container3D, map: BlockMap, scenery: readonl
 
   let time = 0;
   return {
-    update(world, alpha, elapsedMs, cut) {
+    update(world, alpha, elapsedMs, cut, people) {
       time += elapsedMs / 1000;
       const viewer = world.detective?.place;
       for (const { area, building, mesh } of still) {
         mesh.visible = building ? !cut.has(building) : !area || !viewer || inSight(area, viewer);
       }
-      for (const { definition, group, light } of placed) {
+      for (const { definition, group, light, home, driven } of placed) {
         const body = definition.follow === undefined ? null : world.npcs.body(definition.follow);
         const followed =
           definition.follow === undefined || (!!body && !!world.detective && isDrawn(map, body.place, world.detective.place));
@@ -158,6 +175,29 @@ export function createScenery(root: Container3D, map: BlockMap, scenery: readonl
         group.visible = shown;
         if (light) light.intensity = shown ? 10 + Math.sin(time * 17) * 2 + Math.sin(time * 7.3) * 1.5 : 0;
         if (!shown) continue;
+        if (definition.slide) group.position.x = home + definition.slide(world, alpha);
+        if (definition.cruise) {
+          const { from, to, speed } = definition.cruise;
+          const now = world.elapsed + alpha;
+          const way = Math.sign(to - from);
+          const { x, y, z } = group.position;
+          if (driven.world !== world) {
+            group.position.x = home;
+          } else if (
+            !people.some(
+              (person) =>
+                Math.abs(person.z - z) < laneReach &&
+                Math.abs(person.y - y) < 1 &&
+                (person.x - x) * way > 0 &&
+                (person.x - x) * way < lookAhead,
+            )
+          ) {
+            const next = x + (way * speed * Math.max(0, now - driven.at)) / ticksPerSecond;
+            group.position.x = (next - to) * way > 0 ? from : next;
+          }
+          driven.world = world;
+          driven.at = now;
+        }
         if (light) group.scale.set(1, 1 + Math.sin(time * 13) * 0.08 + Math.sin(time * 5.1) * 0.06, 1);
         if (body) {
           const { previous, pose } = body;

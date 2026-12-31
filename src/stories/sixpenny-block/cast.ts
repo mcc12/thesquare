@@ -54,6 +54,9 @@ const walk = (...stops: string[]): TaskDefinition['steps'] => stops.map((to) => 
 /** Ruth takes Biscuit round the block every quarter of an hour. */
 const ruthRounds = ['23:03', '23:18', '23:33', '23:48'];
 
+/** How long Eddie's truck takes to pull into the alley after it is heard: 60 ticks. */
+export const truckPullUp = { minutes: 0.6, ticks: 60 };
+
 /**
  * Level 1's story cast and background residents, following the undisturbed timeline in
  * docs/STORY_SIXPENNY_BLOCK_LEVEL_1.md. Times are when they set off, a little before they are
@@ -67,8 +70,8 @@ export const cast: readonly LevelNpc[] = [
     tasks: {
       deliver: task([
         { do: 'effects', effects: [{ type: 'emit', event: 'sound', payload: { sound: 'truck' } }] },
-        { do: 'enter', at: 'street-west' },
-        { do: 'go', to: 'truck' },
+        { do: 'wait', minutes: truckPullUp.minutes },
+        { do: 'enter', at: 'truck' },
       ]),
       coffee: task([
         { do: 'go', to: 'diner-booth' },

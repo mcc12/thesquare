@@ -18,10 +18,24 @@ import type { Tints } from '../../engine/render/pieceMeshes';
 import type { PropPart } from '../../engine/render/props';
 import type { SceneryDefinition } from '../../engine/render/scenery';
 import type { World } from '../../engine/sim/world';
+import { truckPullUp } from './cast';
 
 const fact = (world: World, key: string): boolean => world.facts.get(key) === true;
 const burning = (world: World): boolean =>
   fact(world, 'bomb.exploded') || fact(world, 'fire.burned') || (fact(world, 'fire.lit') && !fact(world, 'fire.out'));
+
+/** The tick Eddie's truck was heard coming, if it has been this loop. */
+const truckHeard = (world: World): number | undefined =>
+  world.events.log.find((event) => event.type === 'sound' && event.payload.sound === 'truck')?.tick;
+/** How far west the truck starts, beyond the edge of the map. */
+const truckRun = 28;
+/** It comes in from the dark, braking all the way. */
+const pullingUp = (world: World, alpha: number): number => {
+  const done = Math.min(1, Math.max(0, (world.elapsed + alpha - truckHeard(world)!) / truckPullUp.ticks));
+  return -truckRun * (1 - done) ** 2;
+};
+/** Parked beside where Eddie stands, off the line people walk down the alley, cab leading. */
+const truck = { marker: 'truck', turn: 2, slide: pullingUp } as const;
 
 /** A muted colour for each building, so they can be told apart at night. */
 export const tints: Tints = {
@@ -53,15 +67,16 @@ const front = (building: string) => ({ building });
 const street: readonly SceneryDefinition[] = [
   at(slab('paving', 42, 1.6), 27, 5.2),
   at(slab('paving', 1.8, 28), 5.1, 20),
-  ...Array.from({ length: 16 }, (_, i) => at(slab('white', 1.4, 0.12), 2 + i * 3, 2.2)),
+  ...Array.from({ length: 16 }, (_, i) => at(slab('white', 1.4, 0.12), 2 + i * 3, 1.35)),
   at(hydrant(), 17.4, 5),
   at(bin(), 27.5, 5.4),
   at(bin(), 12.6, 16.3),
   at(bin(), 13.2, 16.3),
   at(bin(), 28.4, 16.3),
   at(bin(), 33.6, 20.6),
-  { kind: 'car', at: { level: 0, x: 12, z: 0.9 } },
-  { kind: 'car', at: { level: 0, x: 35, z: 0.9 } },
+  // Late traffic, one each way, off the map for a while between passes.
+  { kind: 'car', at: { level: 0, x: 34, z: 0.45 }, cruise: { from: 80, to: -35, speed: 7 } },
+  { kind: 'car', at: { level: 0, x: 6, z: 2.15 }, turn: 2, cruise: { from: -55, to: 75, speed: 6 } },
   { kind: 'lamp-post', at: { level: 0, x: 18, z: 4.6 } },
   { kind: 'lamp-post', at: { level: 0, x: 37.5, z: 4.6 } },
   // Shop fronts.
@@ -121,11 +136,15 @@ export const scenery: readonly SceneryDefinition[] = [
   ...street,
   ...rooms,
   // Parked beside where Eddie stands, off the line people walk down the alley.
-  { kind: 'truck', marker: 'truck', offset: { x: 0, z: 1.6 } },
-  { kind: 'barrels', marker: 'truck', offset: { x: 0.75, y: 0.75, z: 1.6 }, show: (world) => !fact(world, 'barrels.down') },
+  { ...truck, kind: 'truck', offset: { x: 0, z: 1.6 }, show: (world) => truckHeard(world) !== undefined },
+  {
+    ...truck,
+    kind: 'barrels',
+    offset: { x: -0.75, y: 0.75, z: 1.6 },
+    show: (world) => truckHeard(world) !== undefined && !fact(world, 'barrels.down'),
+  },
   { kind: 'barrels', marker: 'barrels', offset: { x: 0, z: -0.6 }, show: (world) => fact(world, 'barrels.down') },
   { kind: 'barrel', marker: 'barrels', offset: { x: 1.2, z: -0.4 } },
-  { kind: 'car', marker: 'street-east', offset: { x: -2.5, z: -0.4 } },
   { kind: 'crates', marker: 'alley-hatch', offset: { x: 1.4, z: -0.2 } },
   { kind: 'crates', marker: 'diner-ladder', offset: { x: -1.4, z: -0.2 } },
   { kind: 'lamp-post', marker: 'alley-mouth', offset: { x: -0.8, z: -1.6 } },

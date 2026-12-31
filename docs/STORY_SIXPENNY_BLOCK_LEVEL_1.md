@@ -109,7 +109,7 @@ This is what happens if the detective does nothing. It is the baseline the simul
 | 11:00 | The detective at the diner. Sal closes the barbershop. |
 | 11:05 | Lou buys an alarm clock at the pawn shop. |
 | 11:08 | Vivian leaves her room and heads to the speakeasy. |
-| 11:10 | Eddie parks in the alley. |
+| 11:10 | Eddie's truck drives in from the west and parks in the alley. |
 | 11:12 | Eddie goes to the diner for coffee with Rosie. |
 | 11:13 | Doyle takes up position at the mouth of the alley. |
 | 11:14 | Lou swaps one barrel on the truck for the bomb. It has a chalk X. |

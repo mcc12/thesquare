@@ -171,7 +171,12 @@ export async function createBlockScene(
       cut = cutaway(meshes.pieces, { detective: placed, camera: view.camera.position, building }, map.storeyHeight);
       meshes.show(cut);
       const gone = new Set(meshes.pieces.flatMap((piece, i) => (cut.cuts[i] === 'solid' ? [] : piece.buildings)));
-      scenery.update(world, alpha, elapsed, gone);
+      const people = [detective.pose];
+      for (const id of npcs.keys()) {
+        const body = world.npcs.body(id);
+        if (body) people.push(body.pose);
+      }
+      scenery.update(world, alpha, elapsed, gone, people);
     },
   };
 }
