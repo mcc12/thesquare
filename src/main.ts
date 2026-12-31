@@ -21,12 +21,14 @@ import { loadUiFonts } from './engine/ui/fonts';
 import { engineMessages } from './engine/ui/i18n/engineMessages';
 import { detectLanguage, languages } from './engine/ui/i18n/languages';
 import { Localizer } from './engine/ui/i18n/localizer';
-import { createCornerButton, pauseIcon } from './engine/ui/kit/cornerButton';
+import { createCornerButton, notebookIcon, pauseIcon } from './engine/ui/kit/cornerButton';
 import { createSafeAreaReader } from './engine/ui/kit/safeArea';
 import { createScreens } from './engine/ui/kit/screens';
 import { openResetScreen, openWaitMenu } from './engine/ui/loopScreens';
+import { createNotebookScreen } from './engine/ui/notebookScreen';
 import { openPauseMenu } from './engine/ui/pauseMenu';
 import { createPlaceholderHud } from './engine/ui/placeholderHud';
+import type { SaveSlots } from './engine/ui/saveScreens';
 import { createWatch } from './engine/ui/watch';
 import { level1 } from './stories/sixpenny-block/level1';
 import { manifest } from './stories/sixpenny-block/manifest';
@@ -77,13 +79,17 @@ const loop = new LoopController(loadLevelOrThrow(level1, { rules }), rules);
 const notebook = new Notebook(loop.level.time.ticksPerMinute);
 const recorder = new NotebookRecorder(notebook, loop.level);
 let detective = defaultProfile();
+/** Whether a saved game belongs to the story and level being played. */
+const canLoad = (game: SaveGame): boolean => game.story === manifest.id && game.level === loop.level.id;
+/** Restores what the detective knew and starts that loop afresh. */
+const applySave = (game: SaveGame): void => {
+  detective = game.detective;
+  notebook.load(game.notebook);
+  loop.reset(game.loop);
+};
 // Carries on from the last reset. The title screen (milestone 4 step 7) will offer this and saved games.
 const resume = readSlot(store, 'auto');
-if (resume && resume !== 'unreadable' && resume.story === manifest.id && resume.level === loop.level.id) {
-  detective = resume.detective;
-  notebook.load(resume.notebook);
-  loop.reset(resume.loop);
-}
+if (resume && resume !== 'unreadable' && canLoad(resume)) applySave(resume);
 const currentGame = (number = loop.loopNumber): SaveGame => ({
   story: manifest.id,
   level: loop.level.id,
@@ -119,7 +125,18 @@ attachControls(app, scene.view, keys, () => screens.isOpen, (screen) => {
 });
 createPlaceholderHud(app, localizer, input, insets);
 const screens = createScreens(app, insets);
-const openPause = (): void => openPauseMenu(screens, localizer, windTheWatch);
+const openNotebook = createNotebookScreen(screens, localizer, notebook, loop.level.time);
+const saveSlots: SaveSlots = {
+  read: (slot) => readSlot(store, slot),
+  canLoad,
+  save: (slot) => writeSlot(store, slot, currentGame()),
+  load: (game) => {
+    applySave(game);
+    // So that reopening carries on from the loaded game.
+    writeSlot(store, 'auto', currentGame());
+  },
+};
+const openPause = (): void => openPauseMenu(screens, localizer, { openNotebook, slots: saveSlots, onWind: windTheWatch });
 /** Offers times to wait until, or stops waiting. */
 const toggleWait = (): void => {
   if (waiting.active) {
@@ -135,9 +152,11 @@ const toggleWait = (): void => {
   );
 };
 const pauseButton = createCornerButton(app, insets, 'pause', pauseIcon, openPause);
+const notebookButton = createCornerButton(app, insets, 'notebook', notebookIcon, openNotebook, 1);
 const watch = createWatch(app, insets, toggleWait);
 screens.onChange((open) => {
   pauseButton.visible = !open;
+  notebookButton.visible = !open;
   watch.view.visible = !open;
   if (open) {
     keys.clear();
@@ -153,6 +172,8 @@ window.addEventListener('keydown', (event) => {
     else openPause();
   } else if (event.code === 'KeyT') {
     toggleWait();
+  } else if (event.code === 'KeyN') {
+    openNotebook();
   }
 });
 // Development builds only; the production bundle leaves it out.

@@ -15,13 +15,15 @@ npm run dev
 Click the ground to walk there, or use WASD or the arrow keys. Drag to look around
 and use the mouse wheel to zoom. Each loop is one night: tap the pocket watch, or
 press <kbd>T</kbd>, to wait until a chosen time, and wind the watch when the night
-ends to live it again. Your progress saves automatically at that point. Press
+ends to live it again. Your progress saves automatically at that point. The
+notebook button, or <kbd>N</kbd>, shows what you've seen and heard. Press
 <kbd>Esc</kbd>, or the pause button at the top right, for the pause menu, where time
 stands still, you can switch between English, German and Welsh (the choice is
-saved) or wind the watch early. In menus, the arrows or <kbd>Tab</kbd> move between
-buttons and <kbd>Enter</kbd> presses one. On a phone, tap to walk, drag with one
-finger to look around and pinch to zoom. To try it on a phone on the same network,
-run `npm run dev -- --host` and open the Network address it prints.
+saved), save or load a game, or wind the watch early. In menus, the arrows or
+<kbd>Tab</kbd> move between buttons, <kbd>Enter</kbd> presses one and
+<kbd>Page Up</kbd> and <kbd>Page Down</kbd> scroll. On a phone, tap to walk, drag
+with one finger to look around and pinch to zoom. To try it on a phone on the same
+network, run `npm run dev -- --host` and open the Network address it prints.
 
 The development server also has a debug view, opened with the <kbd>`</kbd> key or
 the **debug** button: the clock with pause and speed controls, what each NPC is
@@ -36,7 +38,8 @@ doing and why, and the paths they are walking. Production builds leave it out.
 - `npm run test:e2e` builds the game into `dist-e2e/` and checks it in headless
   Chromium on a desktop and an emulated phone (portrait and landscape): no console
   errors, nothing drawn outside the canvas, the pause menu and language switching,
-  walking, turning and zooming the camera, waiting, and the loop reset and autosave.
+  walking, turning and zooming the camera, waiting, the loop reset and autosave, the
+  notebook, and saving and loading.
   Screenshots are saved in `test-results/` for review. Add
   `--project=phone` to run one device. The first time, run
   `npx playwright install chromium`.

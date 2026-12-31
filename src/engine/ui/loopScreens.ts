@@ -52,26 +52,3 @@ export function openResetScreen(screens: Screens, localizer: Localizer, start: s
     dim: 0.85,
   });
 }
-
-/** Checks before ending a loop early. */
-export function confirmWind(screens: Screens, localizer: Localizer, onWind: () => void): void {
-  const handle: ScreenHandle = screens.open({
-    build: () => ({
-      title: localizer.format('wind-early-title'),
-      body: [textItem(localizer.format('wind-early-body'))],
-      footer: [
-        rowItem([
-          buttonItem({ label: localizer.format('cancel'), onTap: () => handle.close() }),
-          buttonItem({
-            label: localizer.format('wind-watch'),
-            onTap: () => {
-              handle.close();
-              onWind();
-            },
-          }),
-        ]),
-      ],
-    }),
-    dismiss: () => handle.close(),
-  });
-}

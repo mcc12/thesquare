@@ -1,12 +1,20 @@
 import { languages } from './i18n/languages';
 import type { Localizer } from './i18n/localizer';
+import { openConfirm } from './kit/confirm';
 import { buttonItem, rowItem, textItem } from './kit/items';
 import type { ScreenHandle, Screens } from './kit/screens';
 import { theme } from './kit/theme';
-import { confirmWind } from './loopScreens';
+import { openLoadScreen, openSaveScreen, type SaveSlots } from './saveScreens';
 
-/** Time stands still while this is open. Saves and the notebook join it later in milestone 4. */
-export function openPauseMenu(screens: Screens, localizer: Localizer, onWind: () => void): void {
+export interface PauseActions {
+  readonly openNotebook: () => void;
+  readonly slots: SaveSlots;
+  /** Winds the watch early, ending the loop. */
+  readonly onWind: () => void;
+}
+
+/** Time stands still while this is open. */
+export function openPauseMenu(screens: Screens, localizer: Localizer, { openNotebook, slots, onWind }: PauseActions): void {
   const handle: ScreenHandle = screens.open({
     build: () => ({
       title: localizer.format('pause-title'),
@@ -20,15 +28,32 @@ export function openPauseMenu(screens: Screens, localizer: Localizer, onWind: ()
               onTap: () => localizer.setLanguage(language),
             }),
           ),
+          90,
         ),
-        buttonItem({
-          label: localizer.format('wind-watch'),
-          onTap: () =>
-            confirmWind(screens, localizer, () => {
-              handle.close();
-              onWind();
+        rowItem(
+          [
+            buttonItem({ label: localizer.format('notebook'), onTap: openNotebook }),
+            buttonItem({ label: localizer.format('save-game'), onTap: () => openSaveScreen(screens, localizer, slots) }),
+            buttonItem({
+              label: localizer.format('load-game'),
+              onTap: () => openLoadScreen(screens, localizer, slots, () => handle.close()),
             }),
-        }),
+            buttonItem({
+              label: localizer.format('wind-watch'),
+              onTap: () =>
+                openConfirm(screens, localizer, {
+                  title: 'wind-early-title',
+                  body: 'wind-early-body',
+                  action: 'wind-watch',
+                  onConfirm: () => {
+                    handle.close();
+                    onWind();
+                  },
+                }),
+            }),
+          ],
+          145,
+        ),
       ],
       footer: [buttonItem({ label: localizer.format('resume'), onTap: () => handle.close() })],
     }),

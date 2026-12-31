@@ -26,11 +26,52 @@ wind-watch = Uhr aufziehen
 wind-early-title = Die Uhr jetzt aufziehen?
 wind-early-body = Diese Schleife endet hier und die Nacht beginnt von vorn. Dein Notizbuch behält, was du erfahren hast.
 
+## Notebook
+## $loops lists loop numbers, such as "1, 3", and $count is how many there are.
+## $person and $place are names, and $line is what someone said.
+
+notebook = Notizbuch
+by-time = Nach Zeit
+by-person = Nach Person
+close = Schließen
+notebook-empty = Noch nichts notiert.
+notebook-conclusions = Schlussfolgerungen
+notebook-clues = Hinweise
+notebook-clue = Hinweis
+notebook-loops = { $count ->
+        [one] Schleife { $loops }
+       *[other] Schleifen { $loops }
+    }
+notebook-sighting = { $person } — { $place }
+notebook-heard = { $person } ({ $place }): „{ $line }“
+notebook-heard-there = { $place }: „{ $line }“
+
+## Saved games
+## $slot is 1 to 3, $name is the detective's name, $level is the level's name and $loop its number.
+
+save-game = Speichern
+load-game = Laden
+back = Zurück
+default-name = Spürnase
+slot-name = Platz { $slot }
+slot-auto = Automatisch
+slot-empty = Leer
+slot-unreadable = Nicht lesbar
+slot-detail = { $name } · { $level } · Schleife { $loop }
+save-done = Auf Platz { $slot } gespeichert.
+save-failed = Speichern fehlgeschlagen. Der Browserspeicher ist vielleicht voll oder gesperrt.
+replace-title = Diesen Spielstand ersetzen?
+replace-body = Der Spielstand auf Platz { $slot } geht verloren.
+replace = Ersetzen
+load-title = Diesen Spielstand laden?
+load-body = Diese Nacht endet hier. Nicht Gespeichertes geht verloren.
+load = Laden
+
 ## Placeholder scene
 
 # The name of this language, in this language.
 language-name = Deutsch
 controls-hint = { $input ->
-        [touch] Antippen zum Gehen · Ziehen zum Umsehen · Mit zwei Fingern zoomen · Uhr antippen zum Warten · Pause oben rechts
-       *[mouse] Klicken zum Gehen · WASD oder Pfeiltasten · Ziehen zum Umsehen · Scrollen zum Zoomen · T: Warten · Esc: Pause
+        [touch] Antippen zum Gehen · Ziehen zum Umsehen · Mit zwei Fingern zoomen · Uhr antippen zum Warten · Notizbuch und Pause oben rechts
+       *[mouse] Klicken zum Gehen · WASD oder Pfeiltasten · Ziehen zum Umsehen · Scrollen zum Zoomen · T: Warten · N: Notizen · Esc: Pause
     }

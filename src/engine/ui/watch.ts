@@ -12,9 +12,9 @@ export interface Watch {
   show(time: TimeScale, ticks: Tick, waiting: boolean): void;
 }
 
-/** The pocket watch below the pause button. Tapping it waits, or stops waiting. */
+/** The pocket watch, lowest of the corner buttons so its time reads below. Tapping it waits, or stops waiting. */
 export function createWatch(app: Application, insets: () => Insets, onTap: () => void): Watch {
-  const view = createCornerButton(app, insets, 'watch', watchCase, onTap, 1);
+  const view = createCornerButton(app, insets, 'watch', watchCase, onTap, 2);
   const centre = minTouchTarget / 2;
   const hands = new Graphics();
   const label = new Text({

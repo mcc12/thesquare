@@ -245,12 +245,14 @@ These hold for every story, so authors can predict what NPCs do.
 - Records relevant and irrelevant observations alike. The player can filter by person, pin entries and cross them off.
 - Builds a timeline per NPC showing only what the player has witnessed.
 - Persists across loops, and between visits through save slots, versioned so content updates can migrate it.
+- **Notebook screen** (`engine/ui/notebookScreen.ts`): opened from its corner button, the pause menu or N. Time stands still while it's open. It lists conclusions first, then everything by time of night or grouped by person. People, places and levels are named by the story's `person-`, `place-` and `level-` messages.
 
 ### Saves
 
 - Several manual save slots in `localStorage`. Each holds its own detective, notebook and progress (loop count and confirmed level flags), and shows the detective's name, level and loop number.
 - A separate automatic save is written at each loop reset, so closing the tab never loses more than the current loop.
 - Saves hold what the detective knows, not the middle of a loop: loading starts a fresh loop.
+- Saving and loading are in the pause menu; replacing a save or loading one asks first. Loading also writes the automatic save, so reopening carries on from the loaded game.
 - Saves hold message IDs and parameters, are versioned, and are kept apart from settings such as language.
 
 ## 9. Navigation, camera and input

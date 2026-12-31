@@ -149,6 +149,19 @@ export function createScreens(app: Application, insets: () => Insets): Screens {
       event.preventDefault();
       return;
     }
+    // Long text such as the notebook has nothing to focus, so it scrolls by the page.
+    const { scroll } = screen;
+    const pages: Record<string, number> = {
+      PageUp: scroll.offset - scroll.height,
+      PageDown: scroll.offset + scroll.height,
+      Home: 0,
+      End: Number.MAX_SAFE_INTEGER,
+    };
+    if (event.key in pages) {
+      event.preventDefault();
+      scroll.scrollTo(pages[event.key]);
+      return;
+    }
     const all = focusables(screen);
     const step = forward.has(event.key) || (event.key === 'Tab' && !event.shiftKey) ? 1 : backward.has(event.key) || event.key === 'Tab' ? -1 : 0;
     if (step && all.length) {

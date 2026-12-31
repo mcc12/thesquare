@@ -26,11 +26,52 @@ wind-watch = Weindio'r oriawr
 wind-early-title = Weindio'r oriawr nawr?
 wind-early-body = Mae'r cylch hwn yn dod i ben yma a'r noson yn dechrau eto. Mae eich llyfr nodiadau yn cadw'r hyn rydych wedi'i ddysgu.
 
+## Notebook
+## $loops lists loop numbers, such as "1, 3", and $count is how many there are.
+## $person and $place are names, and $line is what someone said.
+
+notebook = Llyfr nodiadau
+by-time = Yn ôl amser
+by-person = Yn ôl person
+close = Cau
+notebook-empty = Dim byd wedi'i nodi eto.
+notebook-conclusions = Casgliadau
+notebook-clues = Cliwiau
+notebook-clue = Cliw
+notebook-loops = { $count ->
+        [one] Cylch { $loops }
+       *[other] Cylchoedd { $loops }
+    }
+notebook-sighting = { $person } — { $place }
+notebook-heard = { $person } ({ $place }): “{ $line }”
+notebook-heard-there = { $place }: “{ $line }”
+
+## Saved games
+## $slot is 1 to 3, $name is the detective's name, $level is the level's name and $loop its number.
+
+save-game = Cadw'r gêm
+load-game = Llwytho gêm
+back = Yn ôl
+default-name = Ditectif
+slot-name = Slot { $slot }
+slot-auto = Cadw awtomatig
+slot-empty = Gwag
+slot-unreadable = Methu darllen
+slot-detail = { $name } · { $level } · cylch { $loop }
+save-done = Wedi cadw i slot { $slot }.
+save-failed = Methwyd cadw. Efallai bod storfa'r porwr yn llawn neu wedi'i rhwystro.
+replace-title = Disodli'r gêm hon?
+replace-body = Bydd yr hyn sydd wedi'i gadw yn slot { $slot } yn cael ei golli.
+replace = Disodli
+load-title = Llwytho'r gêm hon?
+load-body = Mae heno'n dod i ben yma. Bydd unrhyw beth heb ei gadw yn cael ei golli.
+load = Llwytho
+
 ## Placeholder scene
 
 # The name of this language, in this language.
 language-name = Cymraeg
 controls-hint = { $input ->
-        [touch] Tapiwch i gerdded · Llusgwch i edrych o gwmpas · Pinsiwch i chwyddo · Tapiwch yr oriawr i aros · Botwm oedi ar y dde uchaf
-       *[mouse] Cliciwch i gerdded · WASD neu'r saethau · Llusgwch i edrych o gwmpas · Sgroliwch i chwyddo · T i aros · Esc i oedi
+        [touch] Tapiwch i gerdded · Llusgwch i edrych o gwmpas · Pinsiwch i chwyddo · Tapiwch yr oriawr i aros · Llyfr nodiadau ac oedi ar y dde uchaf
+       *[mouse] Cliciwch i gerdded · WASD neu'r saethau · Llusgwch i edrych o gwmpas · Sgroliwch i chwyddo · T i aros · N am nodiadau · Esc i oedi
     }

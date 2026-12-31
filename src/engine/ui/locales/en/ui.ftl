@@ -24,11 +24,52 @@ wind-watch = Wind the watch
 wind-early-title = Wind the watch now?
 wind-early-body = This loop ends here and the night starts again. Your notebook keeps what you've learned.
 
+## Notebook
+## $loops lists loop numbers, such as "1, 3", and $count is how many there are.
+## $person and $place are names, and $line is what someone said.
+
+notebook = Notebook
+by-time = By time
+by-person = By person
+close = Close
+notebook-empty = Nothing noted yet.
+notebook-conclusions = Conclusions
+notebook-clues = Clues
+notebook-clue = Clue
+notebook-loops = { $count ->
+        [one] Loop { $loops }
+       *[other] Loops { $loops }
+    }
+notebook-sighting = { $person } — { $place }
+notebook-heard = { $person } ({ $place }): “{ $line }”
+notebook-heard-there = { $place }: “{ $line }”
+
+## Saved games
+## $slot is 1 to 3, $name is the detective's name, $level is the level's name and $loop its number.
+
+save-game = Save game
+load-game = Load game
+back = Back
+default-name = Detective
+slot-name = Slot { $slot }
+slot-auto = Autosave
+slot-empty = Empty
+slot-unreadable = Can’t be read
+slot-detail = { $name } · { $level } · loop { $loop }
+save-done = Saved to slot { $slot }.
+save-failed = Couldn’t save. The browser’s storage may be full or blocked.
+replace-title = Replace this save?
+replace-body = What’s saved in slot { $slot } will be lost.
+replace = Replace
+load-title = Load this game?
+load-body = Tonight ends here. Anything not saved is lost.
+load = Load
+
 ## Placeholder scene
 
 # The name of this language, in this language.
 language-name = English
 controls-hint = { $input ->
-        [touch] Tap to walk · Drag to look around · Pinch to zoom · Tap the watch to wait · Pause at the top right
-       *[mouse] Click to walk · WASD or arrows · Drag to look around · Scroll to zoom · T to wait · Esc to pause
+        [touch] Tap to walk · Drag to look around · Pinch to zoom · Tap the watch to wait · Notebook and pause at the top right
+       *[mouse] Click to walk · WASD or arrows · Drag to look around · Scroll to zoom · T to wait · N for notes · Esc to pause
     }

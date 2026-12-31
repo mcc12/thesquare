@@ -45,6 +45,21 @@ export function textItem(content: string, { size = 16, color = theme.ink, bold =
   };
 }
 
+/** A small muted line, such as a time, above the text it belongs to. */
+export function noteItem(meta: string, content: string): Item {
+  const view = new Container();
+  const parts = [textItem(meta, { size: 13, color: theme.muted }), textItem(content)];
+  view.addChild(...parts.map((part) => part.view));
+  return {
+    view,
+    layout(width) {
+      const [head, body] = parts.map((part) => part.layout(width));
+      parts[1].view.y = head + 2;
+      return head + 2 + body;
+    },
+  };
+}
+
 export interface ButtonOptions {
   readonly label: string;
   readonly onTap: () => void;

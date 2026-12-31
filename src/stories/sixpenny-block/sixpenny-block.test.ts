@@ -217,17 +217,22 @@ describe('the Sixpenny Block', () => {
     expect(notebook.knows('lou-bomb')).toBe(true);
   });
 
-  it('has every line the cast says and every clue in all three languages', () => {
+  it('has every line the cast says, every clue and every name in all three languages', () => {
     const level = loadLevelOrThrow(level1, { rules });
     const lines = level.npcs.flatMap((npc) =>
       Object.values(npc.tasks).flatMap((task) => task.steps.flatMap((step) => (step.do === 'say' ? [step.line] : []))),
     );
     const texts = [...level.clues, ...level.deductions].map((note) => note.text);
+    const names = [
+      `level-${level.id}`,
+      ...level.npcs.map((npc) => `person-${npc.id}`),
+      ...level.places.map((place) => `place-${place}`),
+    ];
     const errors: string[] = [];
     const localizer = new Localizer(messages, { onError: (error) => errors.push(error.message) });
     for (const language of languages) {
       localizer.setLanguage(language);
-      for (const id of [...lines, ...texts]) localizer.format(id);
+      for (const id of [...lines, ...texts, ...names]) localizer.format(id);
     }
 
     expect(lines.length).toBeGreaterThan(0);

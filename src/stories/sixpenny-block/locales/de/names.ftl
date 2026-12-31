@@ -1,0 +1,28 @@
+## Levels, people and places, as named in the notebook and saved games.
+## Message IDs are level-<level>, person-<NPC> and place-<area>.
+
+level-sixpenny-block-1 = Letzte Runde
+
+person-eddie = Eddie
+person-doyle = Wachtmeister Doyle
+person-lou = Lou
+
+place-street = Straße
+place-newsstand = Zeitungskiosk
+place-phone-booth = Telefonzelle
+place-diner = Flynns Diner
+place-diner-kitchen = Küche des Diners
+place-diner-roof = Dach des Diners
+place-barbershop = Barbierladen
+place-barbershop-back = Hinterzimmer des Barbiers
+place-speakeasy = Flüsterkneipe
+place-speakeasy-store = Lager der Flüsterkneipe
+place-pawn-shop = Pfandhaus
+place-pawn-back = Hinterzimmer des Pfandhauses
+place-alley = Gasse
+place-empty-lot = Brachgrundstück
+place-tenement-hall = Hausflur der Mietskaserne
+place-tenement-flat = Erdgeschosswohnung
+place-tenement-landing = Treppenabsatz der Mietskaserne
+place-pruitt-room = Zimmer von Mrs. Pruitt
+place-vivian-room = Vivians Zimmer

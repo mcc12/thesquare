@@ -40,6 +40,21 @@ export function createCornerButton(
   return button;
 }
 
+/** A closed notebook with its spine on the left. */
+export function notebookIcon(graphics: Graphics, centre: number): void {
+  graphics
+    .roundRect(centre - 9, centre - 11, 18, 22, 2)
+    .stroke({ color: theme.ink, width: 2 })
+    .moveTo(centre - 4, centre - 11)
+    .lineTo(centre - 4, centre + 11)
+    .stroke({ color: theme.ink, width: 1.5 })
+    .moveTo(centre, centre - 4)
+    .lineTo(centre + 5, centre - 4)
+    .moveTo(centre, centre + 1)
+    .lineTo(centre + 5, centre + 1)
+    .stroke({ color: theme.muted, width: 1.5 });
+}
+
 /** Two upright bars. */
 export function pauseIcon(graphics: Graphics, centre: number): void {
   graphics

@@ -37,8 +37,19 @@ const roots = [...new Set(files.map((file) => file.root))];
 const pronounPresets = ['feminine', 'masculine', 'neutral'];
 const counts = [0, 1, 2, 3, 6, 7];
 const inputs = ['mouse', 'touch'];
+const textArgs = {
+  name: 'Ŵyn Ffŷrd-Müßig',
+  start: '23:00',
+  loops: '1, 3',
+  loop: 2,
+  slot: 1,
+  level: 'Last Call',
+  person: 'Lou',
+  place: 'Alley',
+  line: 'Evening.',
+};
 const sampleArgs = pronounPresets.flatMap((pronoun) =>
-  counts.flatMap((count) => inputs.map((input) => ({ pronoun, count, input, name: 'Ŵyn Ffŷrd-Müßig', start: '23:00' }))),
+  counts.flatMap((count) => inputs.map((input) => ({ pronoun, count, input, ...textArgs }))),
 );
 
 /** Message, term and attribute IDs in a file, such as `title`, `title.aria-label` and `-brand`. */

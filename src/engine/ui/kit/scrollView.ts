@@ -14,6 +14,8 @@ export interface ScrollView {
   /** Scrolls just far enough to show the band from `top` to `top + height`. */
   reveal(top: number, height: number): void;
   readonly offset: number;
+  /** The height of the window. */
+  readonly height: number;
   scrollTo(offset: number): void;
 }
 
@@ -75,6 +77,9 @@ export function createScrollView(): ScrollView {
     },
     get offset() {
       return offset;
+    },
+    get height() {
+      return size.height;
     },
     scrollTo,
   };
