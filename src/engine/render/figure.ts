@@ -51,6 +51,13 @@ const wornParts = (look: FigureLook): Record<string, boolean> => ({
   hairShort: look.hair === 'short',
   hairBob: look.hair === 'bob',
   hairBun: look.hair === 'bun',
+  hairLong: look.hair === 'long',
+  hairCurls: look.hair === 'curls',
+  hairQuiff: look.hair === 'quiff',
+  hairPonytail: look.hair === 'ponytail',
+  belly: !!look.belly,
+  body: !look.curved,
+  bodyCurved: !!look.curved,
   glasses: !!look.glasses,
   moustache: !!look.moustache,
   overcoat: look.outfit === 'overcoat',
@@ -73,7 +80,7 @@ export function createFigure({ source, parent, label, speed, look = {} }: Figure
       ? Object.fromEntries(colors.map(([name, color]) => [name, new Material3D({ baseColor: color, roughness: 0.9 })]))
       : undefined;
     const width = next.width ?? 1;
-    model.scale.set(width, 1, width);
+    model.scale.set(width, next.height ?? 1, width);
   };
   dress(look);
   const idle: AnimationState | undefined = model.player?.getState('idle');

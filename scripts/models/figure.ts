@@ -73,12 +73,13 @@ const prism = (joint: string, material: MaterialName, center: Vec3, radius: numb
   shape: { kind: 'prism', center, radius, height, sides: 8 },
 });
 
-const limbs = (side: 'L' | 'R'): Part[] => {
+/** `reach` is how far out from the middle the arm hangs, and `girth` how thick it is. */
+const limbs = (side: 'L' | 'R', reach = 0.26, girth = 1): Part[] => {
   const x = side === 'L' ? 1 : -1;
   return [
-    box(`upperArm${side}`, 'coat', [0.26 * x, 1.28, 0], [0.11, 0.32, 0.12]),
-    box(`lowerArm${side}`, 'coat', [0.26 * x, 1.0, 0], [0.1, 0.28, 0.1]),
-    box(`lowerArm${side}`, 'skin', [0.26 * x, 0.82, 0], [0.08, 0.1, 0.06]),
+    box(`upperArm${side}`, 'coat', [reach * x, 1.28, 0], [0.11 * girth, 0.32, 0.12 * girth]),
+    box(`lowerArm${side}`, 'coat', [reach * x, 1.0, 0], [0.1 * girth, 0.28, 0.1 * girth]),
+    box(`lowerArm${side}`, 'skin', [reach * x, 0.82, 0], [0.08 * girth, 0.1, 0.06]),
     box(`upperLeg${side}`, 'trousers', [0.1 * x, 0.68, 0], [0.14, 0.44, 0.15]),
     box(`lowerLeg${side}`, 'trousers', [0.1 * x, 0.26, 0], [0.12, 0.39, 0.13]),
     box(`lowerLeg${side}`, 'shoes', [0.1 * x, 0.04, 0.04], [0.12, 0.08, 0.24]),
@@ -97,6 +98,17 @@ const meshes: Record<string, readonly Part[]> = {
     box('head', 'skin', [0, 1.64, 0.01], [0.2, 0.24, 0.22]),
     ...limbs('L'),
     ...limbs('R'),
+  ],
+  // Worn instead of `body`: narrower shoulders, a bust, a waist and wider hips.
+  bodyCurved: [
+    box('hips', 'trousers', [0, 0.95, 0], [0.37, 0.18, 0.22]),
+    box('spine', 'coat', [0, 1.13, 0], [0.25, 0.22, 0.17]),
+    box('chest', 'coat', [0, 1.37, 0], [0.34, 0.28, 0.2]),
+    // Stays behind the tie.
+    box('chest', 'coat', [0, 1.34, 0.095], [0.3, 0.11, 0.04]),
+    box('head', 'skin', [0, 1.64, 0.01], [0.19, 0.24, 0.21]),
+    ...limbs('L', 0.215, 0.85),
+    ...limbs('R', 0.215, 0.85),
   ],
   hatFedora: [prism('head', 'hat', [0, 1.75, 0.01], 0.18, 0.02), prism('head', 'hat', [0, 1.81, 0.01], 0.11, 0.11)],
   hatCap: [prism('head', 'hat', [0, 1.78, 0], 0.125, 0.06), box('head', 'hat', [0, 1.76, 0.13], [0.18, 0.02, 0.09])],
@@ -118,6 +130,39 @@ const meshes: Record<string, readonly Part[]> = {
     box('head', 'hair', [-0.112, 1.65, -0.015], [0.026, 0.22, 0.18]),
   ],
   hairBun: [hairTop, hairBack, prism('head', 'hair', [0, 1.69, -0.14], 0.065, 0.09)],
+  hairLong: [
+    hairTop,
+    // Stands clear of the back of the chest.
+    box('head', 'hair', [0, 1.6, -0.133], [0.24, 0.34, 0.03]),
+    box('head', 'hair', [0, 1.69, -0.11], [0.224, 0.15, 0.025]),
+    box('head', 'hair', [0.114, 1.62, -0.035], [0.03, 0.28, 0.15]),
+    box('head', 'hair', [-0.114, 1.62, -0.035], [0.03, 0.28, 0.15]),
+  ],
+  hairCurls: [
+    hairTop,
+    hairBack,
+    prism('head', 'hair', [0, 1.775, 0.055], 0.055, 0.05),
+    prism('head', 'hair', [0.06, 1.77, -0.035], 0.055, 0.05),
+    prism('head', 'hair', [-0.06, 1.77, -0.035], 0.055, 0.05),
+    ...[-1, 1].flatMap((x) => [
+      prism('head', 'hair', [0.11 * x, 1.71, -0.01], 0.045, 0.075),
+      prism('head', 'hair', [0.11 * x, 1.63, -0.045], 0.045, 0.08),
+      prism('head', 'hair', [0.055 * x, 1.63, -0.11], 0.055, 0.09),
+    ]),
+  ],
+  hairQuiff: [
+    hairTop,
+    hairBack,
+    box('head', 'hair', [0, 1.8, 0.075], [0.18, 0.05, 0.09]),
+    box('head', 'hair', [0, 1.79, 0.005], [0.19, 0.025, 0.09]),
+  ],
+  hairPonytail: [
+    hairTop,
+    hairBack,
+    prism('head', 'hair', [0, 1.71, -0.135], 0.035, 0.05),
+    box('head', 'hair', [0, 1.57, -0.15], [0.075, 0.26, 0.05]),
+  ],
+  belly: [prism('spine', 'coat', [0, 1.12, 0.03], 0.17, 0.25)],
   glasses: [
     box('head', 'glass', [0.048, 1.665, 0.126], [0.062, 0.042, 0.008]),
     box('head', 'glass', [-0.048, 1.665, 0.126], [0.062, 0.042, 0.008]),
