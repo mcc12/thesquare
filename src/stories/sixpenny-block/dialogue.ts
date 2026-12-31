@@ -1,4 +1,34 @@
-import type { ConversationDefinition } from '../../engine/dialogue/types';
+import type { ConversationDefinition, DialogueOption } from '../../engine/dialogue/types';
+import type { ConditionSpec } from '../../engine/events/rules';
+
+const factIs = (key: string, value: string | boolean): ConditionSpec => ({ type: 'fact', key, equals: value });
+const hasDiary: ConditionSpec = { type: 'has-item', item: 'diary' };
+const noDiary: ConditionSpec = { type: 'not', condition: hasDiary };
+
+// Showing Doyle the diary turns him: he drops his envelope and waits to take Lou.
+const showDoyleDiary: DialogueOption = {
+  text: 'say-show-diary-doyle',
+  needs: ['lou-bomb'],
+  when: [hasDiary, factIs('doyle.turned', false)],
+  effects: [
+    { type: 'set-fact', key: 'doyle.turned', value: true },
+    { type: 'npc-cancel-task', npc: 'doyle', task: 'envelope' },
+    { type: 'npc-cancel-task', npc: 'doyle', task: 'leave' },
+    { type: 'npc-cancel-task', npc: 'sal', task: 'envelope' },
+    { type: 'npc-add-task', npc: 'doyle', task: 'arrest' },
+  ],
+  next: 'turned',
+};
+
+const giveDiary = (option: Omit<DialogueOption, 'effects' | 'next'>): DialogueOption => ({
+  ...option,
+  effects: [
+    { type: 'give-item', item: 'diary' },
+    { type: 'learn', clue: 'diary-swap' },
+    { type: 'learn', clue: 'lou-swap' },
+  ],
+  next: 'diary',
+});
 
 /**
  * What the detective can talk about in Level 1. Line IDs are in this story's `dialogue.ftl`.
@@ -61,11 +91,13 @@ export const dialogue: readonly ConversationDefinition[] = [
             effects: [{ type: 'set-fact', key: 'doyle.doubts', value: true }],
             next: 'doubts',
           },
+          showDoyleDiary,
         ],
       },
       quiet: { line: 'doyle-quiet' },
       stock: { line: 'doyle-brush-off' },
-      doubts: { line: 'doyle-doubts' },
+      doubts: { line: 'doyle-doubts', options: [showDoyleDiary] },
+      turned: { line: 'doyle-turned' },
     },
   },
   {
@@ -93,6 +125,160 @@ export const dialogue: readonly ConversationDefinition[] = [
       },
       hours: { line: 'lou-hours' },
       clock: { line: 'lou-clock-answer' },
+    },
+  },
+  {
+    id: 'sal',
+    with: 'sal',
+    when: [factIs('sal.barred', false)],
+    start: 'hello',
+    nodes: {
+      hello: {
+        line: 'sal-hello',
+        options: [
+          { text: 'say-ask-cellar', next: 'cellar' },
+          {
+            // Without proof, he takes it for a shakedown and has the detective thrown out.
+            text: 'say-warn-sal',
+            needs: ['lou-bomb'],
+            when: [noDiary, factIs('sal.convinced', false)],
+            effects: [{ type: 'set-fact', key: 'sal.barred', value: true }],
+            next: 'thrown-out',
+          },
+          {
+            text: 'say-show-diary-sal',
+            needs: ['lou-bomb'],
+            when: [hasDiary, factIs('sal.convinced', false)],
+            effects: [
+              { type: 'set-fact', key: 'sal.convinced', value: true },
+              { type: 'npc-add-task', npc: 'sal', task: 'clear-room' },
+            ],
+            next: 'convinced',
+          },
+        ],
+      },
+      cellar: { line: 'sal-cellar' },
+      'thrown-out': { line: 'sal-thrown-out' },
+      convinced: { line: 'sal-convinced' },
+    },
+  },
+  {
+    id: 'sal-barred',
+    with: 'sal',
+    when: [factIs('sal.barred', true)],
+    start: 'out',
+    nodes: { out: { line: 'sal-barred' } },
+  },
+  {
+    id: 'pruitt',
+    with: 'pruitt',
+    start: 'hello',
+    nodes: {
+      hello: {
+        line: 'pruitt-hello',
+        options: [
+          {
+            // Being the first to listen is what earns her trust, and it takes a while.
+            text: 'say-listen',
+            when: [factIs('pruitt.listened', false)],
+            minutes: 5,
+            effects: [{ type: 'set-fact', key: 'pruitt.listened', value: true }],
+            next: 'listened',
+          },
+          giveDiary({
+            text: 'say-read-diary',
+            when: [factIs('pruitt.listened', true), factIs('bomb.planted', true), noDiary],
+            minutes: 2,
+          }),
+          {
+            text: 'say-diary-early',
+            when: [factIs('pruitt.listened', true), factIs('bomb.planted', false)],
+            next: 'early',
+          },
+          // Knowing what is in it, from an earlier loop, saves the listening.
+          giveDiary({
+            text: 'say-know-diary',
+            needs: ['diary-swap'],
+            when: [factIs('pruitt.listened', false), factIs('bomb.planted', true), noDiary],
+            minutes: 1,
+          }),
+        ],
+      },
+      listened: {
+        line: 'pruitt-listened',
+        options: [
+          giveDiary({ text: 'say-read-diary', when: [factIs('bomb.planted', true), noDiary], minutes: 2 }),
+          { text: 'say-diary-early', when: [factIs('bomb.planted', false)], next: 'early' },
+        ],
+      },
+      early: { line: 'pruitt-early' },
+      diary: { line: 'pruitt-diary' },
+    },
+  },
+  {
+    id: 'rosie',
+    with: 'rosie',
+    start: 'hello',
+    nodes: {
+      hello: {
+        line: 'rosie-hello',
+        options: [
+          { text: 'say-ask-alley', next: 'alley' },
+          { text: 'say-ask-sal', next: 'sal' },
+          { text: 'say-ask-eddie', next: 'eddie' },
+        ],
+      },
+      alley: { line: 'rosie-alley' },
+      sal: { line: 'rosie-sal' },
+      eddie: { line: 'rosie-eddie' },
+    },
+  },
+  {
+    id: 'mickey',
+    with: 'mickey',
+    start: 'hello',
+    nodes: {
+      hello: {
+        line: 'mickey-hello',
+        options: [
+          { text: 'say-buy-paper', minutes: 1, next: 'paper' },
+          { text: 'say-ask-window', next: 'window' },
+        ],
+      },
+      paper: { line: 'mickey-paper' },
+      window: { line: 'mickey-window' },
+    },
+  },
+  {
+    id: 'joe',
+    with: 'joe',
+    start: 'hello',
+    nodes: {
+      hello: {
+        line: 'joe-hello',
+        options: [
+          { text: 'say-ask-work', next: 'work' },
+          { text: 'say-ask-repairman', next: 'repairman' },
+        ],
+      },
+      work: { line: 'joe-work' },
+      repairman: { line: 'joe-repairman' },
+    },
+  },
+  {
+    id: 'emil',
+    with: 'emil',
+    start: 'hello',
+    nodes: {
+      hello: {
+        line: 'emil-hello',
+        options: [
+          { text: 'say-ask-parcel', next: 'parcel' },
+          { text: 'say-ask-cheap-clock', needs: ['lou-clock'], next: 'alarm' },
+        ],
+      },
+      parcel: { line: 'emil-parcel' },
+      alarm: { line: 'emil-alarm' },
     },
   },
 ];

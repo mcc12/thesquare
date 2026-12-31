@@ -1,5 +1,9 @@
 ## Level 1 clues and deductions, as written in the notebook.
 
+clue-note = Ein Zettel ohne Unterschrift: „Seien Sie um elf in Flynns Diner. Jemand wird sterben.“
+clue-blast = Um 23:56 Uhr ist die Flüsterkneipe unter Morettis Laden in die Luft geflogen.
+clue-blast-barrels = Die Explosion kam mitten aus den Fässern.
+clue-diary-swap = Mrs. Pruitts Tagebuch: „23:14 Uhr. Der Telefonmann nahm ein Fass von Eddies Lastwagen und stellte ein anderes hin.“
 clue-lou-clock = Lou hat im Pfandhaus einen Wecker gekauft.
 clue-lou-swap = Lou war an Eddies Lastwagen, während Eddie weg war.
 clue-doyle-stock = Wachtmeister Doyle hat Lou gefragt, ob es „nur die Ware“ sei.

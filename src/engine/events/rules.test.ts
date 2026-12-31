@@ -46,6 +46,17 @@ describe('core effects', () => {
     expect(() => rules.apply([{ type: 'add-to-fact', key: 'name', amount: 1 }], context())).toThrow(/not a number/);
   });
 
+  it('gives an item once, and only its holder has it', () => {
+    const { rules, events, context } = ruleHarness();
+    const hasDiary = () => rules.test([{ type: 'has-item', item: 'diary' }], context());
+    const before = hasDiary();
+
+    rules.apply([{ type: 'give-item', item: 'diary' }, { type: 'give-item', item: 'diary' }], context());
+
+    expect([before, hasDiary()]).toEqual([false, true]);
+    expect(events.pending().map((event) => [event.type, event.payload])).toEqual([['item-gained', { item: 'diary' }]]);
+  });
+
   it('emits events after a delay in game minutes', () => {
     const { rules, events, context } = ruleHarness();
 

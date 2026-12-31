@@ -17,10 +17,17 @@ const comparisons = ['equals', 'notEquals', 'atLeast', 'atMost'] as const;
 /** Emitted by the `learn` effect, with `clue`; the notebook records it. */
 export const clueLearned = 'clue-learned';
 
+/** Emitted by the `give-item` effect, with `item`. */
+export const itemGained = 'item-gained';
+
+/** The fact that says whether the detective holds an item. Items live in the world, so a reset loses them. */
+export const itemFact = (item: string): string => `item.${item}`;
+
 /**
  * Adds the rules every level can use:
- * - conditions `fact`, `all`, `any`, `not` and `chance`
- * - effects `set-fact`, `add-to-fact`, `emit` and `learn {clue}`, which adds a clue to the notebook
+ * - conditions `fact`, `all`, `any`, `not`, `chance` and `has-item {item}`
+ * - effects `set-fact`, `add-to-fact`, `emit`, `learn {clue}`, which adds a clue to the notebook,
+ *   and `give-item {item}`, which puts an item in the detective's pockets for the rest of the loop
  */
 export function defineCoreRules<C extends RuleContext>(rules: RuleRegistry<C>): RuleRegistry<C> {
   rules.defineCondition('fact', {
@@ -119,6 +126,23 @@ export function defineCoreRules<C extends RuleContext>(rules: RuleRegistry<C>): 
     params: ['clue'],
     apply: (spec, context) => context.emit(clueLearned, { clue: spec.clue as string }),
     validate: (spec, check) => expectText(spec, check, 'clue', { kind: 'clue' }),
+  });
+
+  rules.defineCondition('has-item', {
+    params: ['item'],
+    test: (spec, { facts }) => facts.get(itemFact(spec.item as string)) === true,
+    validate: (spec, check) => expectText(spec, check, 'item', { kind: 'item' }),
+  });
+
+  rules.defineEffect('give-item', {
+    params: ['item'],
+    apply(spec, context) {
+      const item = spec.item as string;
+      if (context.facts.get(itemFact(item)) === true) return;
+      context.facts.set(itemFact(item), true);
+      context.emit(itemGained, { item });
+    },
+    validate: (spec, check) => expectText(spec, check, 'item', { kind: 'item' }),
   });
 
   return rules;

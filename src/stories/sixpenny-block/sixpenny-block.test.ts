@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { Approach } from '../../engine/dialogue/approach';
 import { canTalk, Conversation, conversationWith } from '../../engine/dialogue/conversation';
 import { createRuleRegistry, loadLevel, loadLevelOrThrow } from '../../engine/loader/load';
+import type { ResolvedLevel } from '../../engine/loader/types';
 import { cellAt } from '../../engine/nav/map';
 import { NavGrid } from '../../engine/nav/path';
 import { cellKey, reachableFrom, walkableCells } from '../../engine/nav/reach';
@@ -86,34 +87,139 @@ describe('the Sixpenny Block', () => {
     expect([visited[0], visited.at(-1)]).toEqual(['street', 'speakeasy']);
   });
 
-  it('has Eddie, Doyle and Lou where the undisturbed timeline says', () => {
-    const world = new World(loadLevelOrThrow(level1, { rules }), rules);
+  it('has the cast where the undisturbed timeline says, until the blast and the reset', () => {
+    const loop = new LoopController(loadLevelOrThrow(level1, { rules }), rules);
+    const { world } = loop;
     // Each time is when the story has them there.
     const timeline: readonly [string, string, string | null][] = [
       ['23:00', 'lou', 'phone-booth'],
       ['23:00', 'eddie', null],
+      ['23:00', 'sal', 'barbershop'],
+      ['23:00', 'vivian', 'vivian-room'],
       ['23:05', 'lou', 'pawn-shop'],
+      ['23:05', 'sal', 'barbershop-back'],
       ['23:10', 'eddie', 'alley'],
       ['23:13', 'doyle', 'alley'],
       ['23:14', 'eddie', 'diner'],
       ['23:14', 'lou', 'alley'],
       ['23:18', 'eddie', 'alley'],
+      ['23:20', 'emil', 'newsstand'],
       ['23:23', 'eddie', 'alley'],
       ['23:27', 'eddie', 'diner'],
       ['23:27', 'lou', 'phone-booth'],
+      ['23:31', 'vivian', 'speakeasy'],
+      ['23:31', 'sal', 'speakeasy'],
+      ['23:32', 'joe', 'diner'],
       ['23:38', 'doyle', 'barbershop-back'],
       ['23:49', 'doyle', null],
+      ['23:49', 'joe', null],
+      ['23:53', 'pruitt', 'barbershop-back'],
+      ['23:53', 'vivian', null],
+      ['23:53', 'emil', null],
     ];
     const found = timeline.map(([time, npc]) => {
-      while (world.clock !== time) world.step();
+      while (world.clock !== time) loop.step();
       return [time, npc, world.facts.get(`${npc}.place`)];
     });
-    const planted = world.events.log.find((event) => event.type === 'bomb-planted')!;
+    while (!loop.outcome) loop.step();
+    const at = (type: string) => {
+      const event = world.events.log.find((entry) => entry.type === type);
+      return event && tickToClock(world.level.time, event.tick);
+    };
     const failed = world.events.log.filter((event) => event.type === 'task-failed');
 
     expect(found).toEqual(timeline);
-    expect(tickToClock(world.level.time, planted.tick)).toBe('23:14');
+    expect([at('bomb-planted'), at('bomb-explodes'), world.clock]).toEqual(['23:14', '23:56', '00:00']);
     expect(failed.map((event) => event.payload)).toEqual([]);
+    expect(world.facts.get('sal.place')).toBe(null);
+    expect(loop.outcome!.won).toBe(false);
+  });
+
+  /** Plays one loop up to `until`, standing at `marker`, writing what happens in the notebook. */
+  const study = (level: ResolvedLevel, notebook: Notebook, loop: number, marker: string, until: string): void => {
+    const recorder = new NotebookRecorder(notebook, level);
+    const world = new World(level, rules);
+    world.input({ type: 'walk-to', target: world.detective!.grid.spot(marker)! });
+    while (world.clock !== until) {
+      world.step();
+      recorder.record(world, loop);
+    }
+  };
+
+  /** A loop being played, with the notebook, for walking up to people and talking to them. */
+  const play = (level: ResolvedLevel, notebook: Notebook, loopNumber: number) => {
+    const loop = new LoopController(level, rules);
+    const { world } = loop;
+    const recorder = new NotebookRecorder(notebook, level);
+    const step = () => {
+      loop.step();
+      recorder.record(world, loopNumber);
+    };
+    const talkTo = (npc: string): Conversation => {
+      const approach = new Approach();
+      approach.start(npc);
+      let reached: string | null = null;
+      while (!(reached = approach.update(level, world)) && approach.active && !loop.outcome) step();
+      if (!reached) throw new Error(`Could not reach ${npc} by ${world.clock}`);
+      const pass = (ticks: number) => {
+        for (let tick = 0; tick < ticks; tick++) step();
+        return true;
+      };
+      const definition = conversationWith(level, world, npc)!;
+      return new Conversation(definition, { level, world, notebook, recorder, loop: loopNumber, pass });
+    };
+    const say = (conversation: Conversation, text: string): void => {
+      const option = conversation.choices().find((choice) => choice.text === text);
+      if (!option) {
+        throw new Error(`Not offered ${text}; offered ${conversation.choices().map((choice) => choice.text).join()}`);
+      }
+      conversation.choose(option);
+    };
+    return { loop, world, step, talkTo, say };
+  };
+
+  /** A notebook from three loops spent watching Lou. */
+  const studied = (level: ResolvedLevel): Notebook => {
+    const notebook = new Notebook(level.time.ticksPerMinute);
+    study(level, notebook, 1, 'pawn-counter', '23:08');
+    study(level, notebook, 2, 'alley-mouth', '23:20');
+    study(level, notebook, 3, 'phone', '23:30');
+    return notebook;
+  };
+
+  it('can be won by getting the diary, turning Doyle and showing Sal', () => {
+    const level = loadLevelOrThrow(level1, { rules });
+    const notebook = studied(level);
+    const { loop, world, step, talkTo, say } = play(level, notebook, 4);
+
+    const pruitt = talkTo('pruitt');
+    say(pruitt, 'say-listen');
+    while (world.facts.get('bomb.planted') !== true) step();
+    say(pruitt, 'say-read-diary');
+    const doyle = talkTo('doyle');
+    say(doyle, 'say-show-diary-doyle');
+    say(talkTo('sal'), 'say-show-diary-sal');
+    while (!loop.outcome) step();
+
+    expect(doyle.line).toBe('doyle-turned');
+    expect(world.facts.get('item.diary')).toBe(true);
+    expect([world.facts.get('lou.caught'), world.facts.get('crowd.safe')]).toEqual([true, true]);
+    expect([world.facts.get('lou.place'), world.facts.get('vivian.place')]).toEqual([null, null]);
+    expect(world.facts.get('sal.place')).not.toBe(null);
+    expect(loop.outcome!.won).toBe(true);
+  });
+
+  it('gets a detective who warns Sal without proof barred', () => {
+    const level = loadLevelOrThrow(level1, { rules });
+    const { world, step, talkTo, say } = play(level, studied(level), 4);
+    while (world.clock !== '23:28') step();
+
+    const sal = talkTo('sal');
+    say(sal, 'say-warn-sal');
+    const again = conversationWith(level, world, 'sal')!;
+
+    expect(sal.line).toBe('sal-thrown-out');
+    expect(again.id).toBe('sal-barred');
   });
 
   it('lets Doyle and Lou hear each other over the stock', () => {
@@ -167,7 +273,9 @@ describe('the Sixpenny Block', () => {
     waiting.start(clockToTick(world.level.time, '23:40'));
     while (waiting.active) waiting.advance(100);
 
-    const spoken = world.events.log.filter((event) => event.type === 'heard' && event.payload.to === 'detective');
+    const spoken = world.events.log.filter(
+      (event) => event.type === 'heard' && event.payload.by === 'detective' && event.payload.to === 'detective',
+    );
     expect(spoken).toHaveLength(1);
     expect(spoken[0].tick).toBe(world.elapsed - 1);
     expect(world.clock < '23:20').toBe(true);
@@ -299,6 +407,7 @@ describe('the Sixpenny Block', () => {
       `level-${level.id}`,
       ...level.npcs.map((npc) => `person-${npc.id}`),
       ...level.places.map((place) => `place-${place}`),
+      ...level.items.map((item) => item.name),
     ];
     const errors: string[] = [];
     const localizer = new Localizer(engineMessages, { onError: (error) => errors.push(error.message) });

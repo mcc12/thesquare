@@ -52,9 +52,16 @@ export interface ClueDefinition {
   readonly text: string;
 }
 
+/** Something the detective can carry until the loop resets, gained by the `give-item` effect. */
+export interface ItemDefinition {
+  readonly id: string;
+  /** A message ID. */
+  readonly name: string;
+}
+
 /**
  * One level of a story, as data (technical spec section 4.1). Places, NPCs, schedule entries,
- * triggers, conversations, clues and deductions may depend on flags from the previous level
+ * triggers, conversations, items, clues and deductions may depend on flags from the previous level
  * through `ifFlags`.
  */
 export interface LevelDefinition {
@@ -79,6 +86,7 @@ export interface LevelDefinition {
   readonly npcs: readonly LevelNpc[];
   readonly triggers?: readonly (TriggerDefinition & Variant)[];
   readonly conversations?: readonly (ConversationDefinition & Variant)[];
+  readonly items?: readonly (ItemDefinition & Variant)[];
   readonly clues?: readonly (ClueDefinition & Variant)[];
   /** Made by the notebook once every clue or deduction in `needs` is held. */
   readonly deductions?: readonly (Deduction & Variant)[];
@@ -100,6 +108,7 @@ export interface ResolvedLevel {
   readonly npcs: readonly NpcDefinition[];
   readonly triggers: readonly TriggerDefinition[];
   readonly conversations: readonly ConversationDefinition[];
+  readonly items: readonly ItemDefinition[];
   readonly clues: readonly ClueDefinition[];
   readonly deductions: readonly Deduction[];
 }

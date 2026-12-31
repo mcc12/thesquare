@@ -1,5 +1,9 @@
 ## Level 1 clues and deductions, as written in the notebook.
 
+clue-note = A note, unsigned: “Be at Flynn’s Diner at eleven. Somebody’s going to die.”
+clue-blast = At 11:56 the speakeasy under Moretti’s blew up.
+clue-blast-barrels = The blast came from among the barrels.
+clue-diary-swap = Mrs. Pruitt’s diary: “11:14. The telephone man took a barrel off Eddie’s truck and put another on.”
 clue-lou-clock = Lou bought an alarm clock at the pawn shop.
 clue-lou-swap = Lou was at Eddie’s truck while Eddie was away.
 clue-doyle-stock = Officer Doyle asked Lou if it was “just the stock”.

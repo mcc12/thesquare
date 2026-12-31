@@ -24,3 +24,50 @@ say-working-late = Working late, aren’t you?
 lou-hours = Wires don’t keep office hours.
 say-alarm-clock = Odd thing for a telephone man to buy: an alarm clock.
 lou-clock-answer = A fellow’s got to wake up, doesn’t he? Mind your own business.
+
+say-show-diary-doyle = Read this. It’s from the widow’s diary.
+doyle-turned = He swapped a barrel… A bomb. Nobody said anything about a bomb. All right. Leave him to me.
+
+sal-hello = Shop’s closed. You want a shave, come back Monday.
+say-ask-cellar = Busy night downstairs?
+sal-cellar = Downstairs? I got a cellar full of nothing. Go home.
+say-warn-sal = There’s a bomb under your floor. You have to clear the room.
+sal-thrown-out = A bomb! And I suppose you’ll find it for a small fee. Out. Don’t let me see you again.
+say-show-diary-sal = Don’t take my word for it. Read what your neighbour saw.
+sal-convinced = Agnes Pruitt wrote this? That woman misses nothing… God help me. All right, everybody’s going up.
+sal-barred = I told you. Out.
+
+pruitt-hello = If you’ve come to tell me I’m imagining things, you may save your breath.
+say-listen = I’m not. Tell me what you’ve seen.
+pruitt-listened = Nobody’s asked me that in a year. Sit down, then. I write it all in my diary, every van and every visitor.
+say-read-diary = May I see tonight’s page?
+pruitt-diary = There. Take the page with you, if it helps. I know what I saw.
+say-diary-early = Anything happening in the alley tonight?
+pruitt-early = Nothing worth ink yet. Come back once the truck’s been in a while.
+say-know-diary = The telephone man changed a barrel on Eddie’s truck. It’s in your diary. May I have the page?
+
+rosie-hello = Coffee’s on. You look like you’ve seen a ghost.
+say-ask-alley = Who keeps an eye on the alley?
+rosie-alley = Agnes Pruitt, up at her window. Writes down everything that moves.
+say-ask-sal = What goes on at Moretti’s?
+rosie-sal = Sal cuts hair. After closing he runs something under the floor that doesn’t need scissors.
+say-ask-eddie = Do you know Eddie?
+rosie-eddie = Sweet boy. Drives for people he ought not to. Ask him yourself, he’ll be in.
+
+mickey-hello = Paper, boss? Final edition!
+say-buy-paper = Give me a paper.
+mickey-paper = Thanks! Free tip: there’s a telephone man at Zielinski’s just after eleven. Buying, not fixing.
+say-ask-window = Seen anything from your post?
+mickey-window = Old lady Pruitt never leaves that window. Ask her, if she’ll let you in.
+
+joe-hello = Sign’s on the fritz. Don’t touch the wires.
+say-ask-work = What have you got in that bag?
+joe-work = Pliers, tape, wire cutters. What an electrician carries.
+say-ask-repairman = Seen any telephone men tonight?
+joe-repairman = One fella. No tools in that bag of his, I saw it swing. That ain’t a lineman.
+
+emil-hello = Good evening. I am waiting for a customer who is very late.
+say-ask-parcel = What’s ticking?
+emil-parcel = A mantel clock, walnut case. Ticks like a heart. Why, did you think it was something else?
+say-ask-cheap-clock = Could a cheap alarm clock be used as a timer?
+emil-alarm = The bell arm moves when the hour comes. Tie a wire to it and, yes, it closes a circuit. I would not like to meet such a clock.

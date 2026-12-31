@@ -165,7 +165,7 @@ describe('validateLevel', () => {
     };
 
     expect(validateLevel(broken, rules)).toEqual([
-      'extra: unknown field; expected id, seed, time, loop, flags, map, places, travel, facts, factVariants, npcs, triggers, conversations, clues or deductions',
+      'extra: unknown field; expected id, seed, time, loop, flags, map, places, travel, facts, factVariants, npcs, triggers, conversations, items, clues or deductions',
       'seed: must be a number or text',
       'time.start: must be a 24-hour time such as "23:05"',
       'time.ticksPerMinute: must be a whole number',

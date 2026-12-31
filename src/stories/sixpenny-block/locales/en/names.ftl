@@ -6,6 +6,15 @@ level-sixpenny-block-1 = Last Call
 person-eddie = Eddie
 person-doyle = Officer Doyle
 person-lou = Lou
+person-sal = Sal
+person-vivian = Vivian
+person-rosie = Rosie
+person-pruitt = Mrs. Pruitt
+person-mickey = Mickey
+person-joe = Joe
+person-emil = Emil
+
+item-diary = Mrs. Pruitt’s diary page
 
 place-street = Street
 place-newsstand = Newsstand

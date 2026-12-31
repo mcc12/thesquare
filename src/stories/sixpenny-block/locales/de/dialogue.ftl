@@ -26,3 +26,50 @@ say-working-late = Sie arbeiten ja spät.
 lou-hours = Leitungen kennen keine Bürozeiten.
 say-alarm-clock = Seltsam, dass ein Telefonmann einen Wecker kauft.
 lou-clock-answer = Irgendwie muss man ja wach werden. Kümmern Sie sich um Ihren eigenen Kram.
+
+say-show-diary-doyle = Lesen Sie das. Aus dem Tagebuch der Witwe.
+doyle-turned = Er hat ein Fass vertauscht … Eine Bombe. Von einer Bombe war nie die Rede. Na schön. Überlassen Sie ihn mir.
+
+sal-hello = Der Laden ist zu. Für eine Rasur kommen Sie Montag wieder.
+say-ask-cellar = Viel Betrieb unten heute Nacht?
+sal-cellar = Unten? Ich hab einen Keller voll mit gar nichts. Gehen Sie heim.
+say-warn-sal = Unter Ihrem Boden liegt eine Bombe. Sie müssen den Raum räumen.
+sal-thrown-out = Eine Bombe! Und die finden Sie gegen eine kleine Gebühr, was? Raus. Lassen Sie sich hier nicht mehr blicken.
+say-show-diary-sal = Glauben Sie nicht mir. Lesen Sie, was Ihre Nachbarin gesehen hat.
+sal-convinced = Das hat Agnes Pruitt geschrieben? Der Frau entgeht nichts … Gott steh mir bei. Na gut, alle nach oben.
+sal-barred = Ich hab’s doch gesagt. Raus.
+
+pruitt-hello = Wenn Sie mir sagen wollen, ich bilde mir das ein, können Sie sich die Mühe sparen.
+say-listen = Will ich nicht. Erzählen Sie mir, was Sie gesehen haben.
+pruitt-listened = Das hat mich seit einem Jahr keiner gefragt. Setzen Sie sich. Ich schreibe alles in mein Tagebuch, jeden Wagen und jeden Besuch.
+say-read-diary = Darf ich die Seite von heute Abend sehen?
+pruitt-diary = Hier. Nehmen Sie die Seite mit, wenn es hilft. Ich weiß, was ich gesehen habe.
+say-diary-early = Passiert heute Nacht etwas in der Gasse?
+pruitt-early = Noch nichts, was die Tinte lohnt. Kommen Sie wieder, wenn der Lastwagen eine Weile da war.
+say-know-diary = Der Telefonmann hat ein Fass auf Eddies Lastwagen ausgetauscht. Es steht in Ihrem Tagebuch. Darf ich die Seite haben?
+
+rosie-hello = Kaffee ist fertig. Sie sehen aus, als hätten Sie ein Gespenst gesehen.
+say-ask-alley = Wer behält die Gasse im Auge?
+rosie-alley = Agnes Pruitt, oben am Fenster. Schreibt alles auf, was sich bewegt.
+say-ask-sal = Was läuft bei Moretti?
+rosie-sal = Sal schneidet Haare. Nach Feierabend betreibt er unterm Boden was, wofür man keine Schere braucht.
+say-ask-eddie = Kennen Sie Eddie?
+rosie-eddie = Netter Kerl. Fährt für Leute, für die er nicht fahren sollte. Fragen Sie ihn selbst, er kommt noch rein.
+
+mickey-hello = Zeitung, Chef? Spätausgabe!
+say-buy-paper = Gib mir eine Zeitung.
+mickey-paper = Danke! Gratistipp: Kurz nach elf ist ein Telefonmann bei Zielinski. Der kauft, der repariert nicht.
+say-ask-window = Hast du von deinem Platz aus was gesehen?
+mickey-window = Die alte Pruitt geht nie vom Fenster weg. Fragen Sie sie, wenn sie Sie reinlässt.
+
+joe-hello = Das Schild spinnt. Finger weg von den Kabeln.
+say-ask-work = Was haben Sie da in der Tasche?
+joe-work = Zange, Isolierband, Seitenschneider. Was ein Elektriker so dabeihat.
+say-ask-repairman = Haben Sie heute Abend Telefonleute gesehen?
+joe-repairman = Einen Kerl. In seiner Tasche war kein Werkzeug, die hat ganz leicht gebaumelt. Das ist kein Störungssucher.
+
+emil-hello = Guten Abend. Ich warte auf einen Kunden, der sich sehr verspätet.
+say-ask-parcel = Was tickt da?
+emil-parcel = Eine Kaminuhr, Nussbaumgehäuse. Tickt wie ein Herz. Wieso, dachten Sie an etwas anderes?
+say-ask-cheap-clock = Kann man einen billigen Wecker als Zeitzünder benutzen?
+emil-alarm = Der Glockenhammer bewegt sich, wenn die Stunde kommt. Bindet man einen Draht daran, ja, dann schließt er einen Stromkreis. So einer Uhr möchte ich nicht begegnen.

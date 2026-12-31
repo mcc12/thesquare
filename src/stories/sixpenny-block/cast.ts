@@ -1,10 +1,11 @@
 import type { LevelNpc } from '../../engine/loader/types';
 import type { TaskDefinition } from '../../engine/npc/types';
 
-/** Routine, errands and reactions, as in technical spec section 6.2. */
+/** Routine, errands, reactions and danger, as in technical spec section 6.2. */
 const routine = 10;
 const errand = 30;
 const reaction = 60;
+const danger = 90;
 
 const task = (steps: TaskDefinition['steps'], extra: Partial<TaskDefinition> = {}): TaskDefinition => ({
   priority: errand,
@@ -13,10 +14,10 @@ const task = (steps: TaskDefinition['steps'], extra: Partial<TaskDefinition> = {
 });
 
 /**
- * The part of Level 1's cast that drives the crime, following the undisturbed timeline in
+ * Level 1's story cast and two background residents, following the undisturbed timeline in
  * docs/STORY_SIXPENNY_BLOCK_LEVEL_1.md. Times are when they set off, a little before they are
- * due. The rest of the cast and the residents arrive in later milestones. Lines are message IDs
- * in this story's locales.
+ * due. The remaining residents arrive in later milestones. Lines are message IDs in this story's
+ * locales.
  */
 export const cast: readonly LevelNpc[] = [
   {
@@ -94,6 +95,28 @@ export const cast: readonly LevelNpc[] = [
         { do: 'say', line: 'doyle-envelope' },
       ]),
       leave: task([{ do: 'go', to: 'street-east' }, { do: 'exit' }]),
+      // Once shown proof, he waits for the barrel to be in, so there is something to hang Lou with.
+      arrest: task(
+        [
+          { do: 'approach', who: 'lou', timeoutMinutes: 30 },
+          { do: 'say', line: 'doyle-arrest', to: 'lou' },
+          {
+            do: 'effects',
+            effects: [
+              { type: 'set-fact', key: 'lou.caught', value: true },
+              { type: 'npc-cancel-task', npc: 'lou', task: 'swap' },
+              { type: 'npc-cancel-task', npc: 'lou', task: 'loiter' },
+              { type: 'npc-cancel-task', npc: 'lou', task: 'call' },
+              { type: 'npc-cancel-task', npc: 'lou', task: 'lie-low' },
+              { type: 'npc-add-task', npc: 'lou', task: 'taken-in' },
+            ],
+          },
+          { do: 'wait', minutes: 0.5 },
+          { do: 'go', to: 'street-east' },
+          { do: 'exit' },
+        ],
+        { priority: reaction, preconditions: [{ type: 'fact', key: 'bomb.planted', equals: true }] },
+      ),
     },
     schedule: [
       { task: 'beat', at: '23:00' },
@@ -138,12 +161,182 @@ export const cast: readonly LevelNpc[] = [
         { do: 'wait', minutes: 5 },
         { do: 'release', target: 'phone-booth' },
       ]),
+      'taken-in': task([{ do: 'go', to: 'street-east' }, { do: 'exit' }], { priority: danger }),
     },
     schedule: [
       { task: 'buy-clock', at: '23:02' },
       { task: 'swap', after: { event: { type: 'clock-bought' }, minutes: 7 } },
       { task: 'loiter', after: { event: { type: 'bomb-planted' }, minutes: 1 } },
       { task: 'call', after: { event: { type: 'bomb-planted' }, minutes: 10 } },
+    ],
+  },
+  {
+    id: 'sal',
+    place: 'barber-chair',
+    look: { coat: 0x7a2f2a },
+    tasks: {
+      close: task([
+        { do: 'say', line: 'sal-closing' },
+        { do: 'wait', minutes: 2 },
+        { do: 'go', to: 'barbershop-back' },
+      ]),
+      cellar: task([{ do: 'go', to: 'speakeasy-bar' }]),
+      open: task([{ do: 'say', line: 'sal-open' }]),
+      // If Doyle doesn't show, he goes back downstairs.
+      envelope: task(
+        [
+          { do: 'go', to: 'barbershop-stair' },
+          { do: 'wait-until', condition: { type: 'fact', key: 'doyle.place', equals: 'barbershop-back' }, timeoutMinutes: 3 },
+          { do: 'say', line: 'sal-envelope', to: 'doyle' },
+          { do: 'go', to: 'speakeasy-bar' },
+        ],
+        { onFail: 'cellar' },
+      ),
+      row: task([{ do: 'say', line: 'sal-row', to: 'vivian' }]),
+      // Once he believes there is a bomb.
+      'clear-room': task(
+        [
+          { do: 'go', to: 'speakeasy-bar' },
+          { do: 'say', line: 'sal-clear' },
+          {
+            do: 'effects',
+            effects: [
+              { type: 'set-fact', key: 'crowd.safe', value: true },
+              { type: 'npc-cancel-task', npc: 'vivian', task: 'to-speakeasy' },
+              { type: 'npc-cancel-task', npc: 'vivian', task: 'sing' },
+              { type: 'npc-cancel-task', npc: 'vivian', task: 'till' },
+              { type: 'npc-cancel-task', npc: 'vivian', task: 'leave' },
+              { type: 'npc-add-task', npc: 'vivian', task: 'flee' },
+              { type: 'npc-cancel-task', npc: 'sal', task: 'open' },
+              { type: 'npc-cancel-task', npc: 'sal', task: 'envelope' },
+              { type: 'npc-cancel-task', npc: 'sal', task: 'row' },
+              { type: 'npc-cancel-task', npc: 'sal', task: 'cellar' },
+            ],
+          },
+          { do: 'go', to: 'fire-box' },
+        ],
+        { priority: reaction },
+      ),
+      'caught-in-blast': task([{ do: 'exit' }], { priority: danger }),
+    },
+    schedule: [
+      { task: 'close', at: '23:00' },
+      { task: 'cellar', at: '23:20' },
+      { task: 'open', at: '23:30' },
+      { task: 'envelope', at: '23:37' },
+      { task: 'row', at: '23:47' },
+    ],
+  },
+  {
+    id: 'vivian',
+    place: 'vivian-room',
+    look: { coat: 0x6a2d5c },
+    tasks: {
+      'to-speakeasy': task([{ do: 'go', to: 'speakeasy-stage' }]),
+      sing: task([
+        { do: 'say', line: 'vivian-song' },
+        { do: 'wait', minutes: 7 },
+        { do: 'say', line: 'vivian-song' },
+        { do: 'wait', minutes: 7 },
+      ]),
+      till: task([
+        { do: 'go', to: 'speakeasy-bar' },
+        { do: 'say', line: 'vivian-till', to: 'sal' },
+        { do: 'wait', minutes: 2 },
+      ]),
+      leave: task([{ do: 'go', to: 'alley-mouth' }, { do: 'go', to: 'street-west' }, { do: 'exit' }]),
+      flee: task(
+        [{ do: 'say', line: 'vivian-flee' }, { do: 'go', to: 'street-west' }, { do: 'exit' }],
+        { priority: reaction },
+      ),
+      'caught-in-blast': task([{ do: 'exit' }], { priority: danger }),
+    },
+    schedule: [
+      { task: 'to-speakeasy', at: '23:08' },
+      { task: 'sing', at: '23:30' },
+      { task: 'till', at: '23:46' },
+      { task: 'leave', at: '23:50' },
+    ],
+  },
+  {
+    id: 'rosie',
+    place: 'diner',
+    look: { coat: 0x9a7b52 },
+    tasks: {
+      serve: task([
+        { do: 'approach', who: 'eddie', timeoutMinutes: 2 },
+        { do: 'say', line: 'rosie-coffee', to: 'eddie' },
+      ]),
+      startled: task([{ do: 'say', line: 'rosie-blast' }], { priority: reaction }),
+    },
+    schedule: [{ task: 'serve', after: { event: { type: 'npc-arrived', where: { npc: 'eddie', place: 'diner' } } } }],
+  },
+  {
+    id: 'pruitt',
+    place: 'pruitt-window',
+    look: { coat: 0x4a4a55 },
+    tasks: {
+      write: task([{ do: 'say', line: 'pruitt-writes' }]),
+      complain: task([
+        { do: 'go', to: 'barbershop-stair' },
+        { do: 'say', line: 'pruitt-noise' },
+        { do: 'wait', minutes: 2 },
+        { do: 'go', to: 'pruitt-window' },
+      ]),
+    },
+    schedule: [
+      { task: 'write', after: { event: { type: 'bomb-planted' } } },
+      { task: 'complain', at: '23:50' },
+    ],
+  },
+  {
+    id: 'mickey',
+    place: 'newsstand-post',
+    look: { coat: 0x5b5b3a, hat: 'cap' },
+    tasks: {
+      cry: task([{ do: 'say', line: 'mickey-extra' }]),
+      'cry-again': task([{ do: 'say', line: 'mickey-extra' }]),
+      'cry-late': task([{ do: 'say', line: 'mickey-extra' }]),
+    },
+    schedule: [
+      { task: 'cry', at: '23:00' },
+      { task: 'cry-again', at: '23:20' },
+      { task: 'cry-late', at: '23:40' },
+    ],
+  },
+  // Background residents, with business of their own (story notes, "Background residents").
+  {
+    id: 'joe',
+    place: 'diner-roof-ladder',
+    look: { coat: 0x39495a, hat: 'cap' },
+    tasks: {
+      coffee: task([
+        { do: 'go', to: 'diner' },
+        { do: 'say', line: 'joe-coffee' },
+        { do: 'wait', minutes: 12 },
+      ]),
+      home: task([{ do: 'go', to: 'street-east' }, { do: 'exit' }]),
+    },
+    schedule: [
+      { task: 'coffee', at: '23:30' },
+      { task: 'home', at: '23:45' },
+    ],
+  },
+  {
+    id: 'emil',
+    place: null,
+    look: { coat: 0x58463a, hat: 'fedora' },
+    tasks: {
+      deliver: task([
+        { do: 'enter', at: 'street-east' },
+        { do: 'go', to: 'newsstand' },
+        { do: 'say', line: 'emil-waiting' },
+      ]),
+      'give-up': task([{ do: 'go', to: 'street-east' }, { do: 'exit' }]),
+    },
+    schedule: [
+      { task: 'deliver', at: '23:10' },
+      { task: 'give-up', at: '23:50' },
     ],
   },
 ];

@@ -6,6 +6,15 @@ level-sixpenny-block-1 = Archebion Olaf
 person-eddie = Eddie
 person-doyle = Cwnstabl Doyle
 person-lou = Lou
+person-sal = Sal
+person-vivian = Vivian
+person-rosie = Rosie
+person-pruitt = Mrs Pruitt
+person-mickey = Mickey
+person-joe = Joe
+person-emil = Emil
+
+item-diary = Tudalen o ddyddiadur Mrs Pruitt
 
 place-street = Stryd
 place-newsstand = Stondin bapurau

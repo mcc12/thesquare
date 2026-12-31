@@ -37,6 +37,7 @@ const levelFields = [
   'npcs',
   'triggers',
   'conversations',
+  'items',
   'clues',
   'deductions',
 ];
@@ -76,7 +77,7 @@ function validateVariantShape(level: Fields, check: Validator): string[] {
     expectIfFlags(npc, nested);
     expectObjects(npc, nested, 'schedule', (entry, inner) => expectIfFlags(entry, inner));
   });
-  for (const list of ['triggers', 'conversations', 'clues', 'deductions']) {
+  for (const list of ['triggers', 'conversations', 'items', 'clues', 'deductions']) {
     expectObjects(level, check, list, (item, nested) => expectIfFlags(item, nested), { optional: true });
   }
   expectObject(level, check, 'facts', { optional: true });
@@ -121,6 +122,7 @@ function validateChosen(level: Fields, uses: readonly string[], rules: RuleRegis
   const conversations = Array.isArray(level.conversations) ? level.conversations : [];
   const clues = Array.isArray(level.clues) ? level.clues : [];
   const deductions = Array.isArray(level.deductions) ? level.deductions : [];
+  const items = Array.isArray(level.items) ? level.items : [];
   const npcPath = pathFor('npcs', npcs);
   const triggerPath = pathFor('triggers', triggers);
   const conversationPath = pathFor('conversations', conversations);
@@ -131,6 +133,7 @@ function validateChosen(level: Fields, uses: readonly string[], rules: RuleRegis
     ['marker', isFields(level.map) ? legendMarkers(level.map) : new Set<string>()],
     ['npc', uniqueIds(npcs, silent, npcPath)],
     ['flag', new Set(uses)],
+    ['item', uniqueIds(items, silent, pathFor('items', items))],
     ['clue', uniqueIds(clues, silent, pathFor('clues', clues))],
     ['note', uniqueIds([...clues, ...deductions], silent, (index) => `notes[${index}]`)],
     [
@@ -262,6 +265,15 @@ function validateChosen(level: Fields, uses: readonly string[], rules: RuleRegis
     if (isFields(conversation)) {
       validateConversation(conversation, check.at(conversationPath(index)));
     }
+  });
+
+  uniqueIds(items, check, pathFor('items', items));
+  items.forEach((item, index) => {
+    if (!isFields(item)) return;
+    const nested = check.at(pathFor('items', items)(index));
+    expectFields(item, nested, ['id', 'name']);
+    expectText(item, nested, 'id');
+    expectText(item, nested, 'name');
   });
 
   validateNotes(clues, deductions, check);

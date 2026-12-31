@@ -3,10 +3,22 @@ import { cast } from './cast';
 import { dialogue } from './dialogue';
 import { map } from './map';
 
+const factIs = (key: string, value: string | boolean) => ({ type: 'fact', key, equals: value }) as const;
+
+const detectiveNearBarrels = {
+  type: 'any',
+  conditions: ['speakeasy', 'speakeasy-store', 'barbershop-back'].map((area) => factIs('detective.place', area)),
+} as const;
+
+const inCellar = (who: string) => ({
+  type: 'any',
+  conditions: ['speakeasy', 'speakeasy-store'].map((area) => factIs(`${who}.place`, area)),
+});
+
 /**
  * Level 1, "Last Call" (docs/STORY_SIXPENNY_BLOCK_LEVEL_1.md), in grey-box: the block, its places,
- * the loop, and Eddie, Doyle and Lou. The rest arrive later, with the bomb in milestone 5, so for
- * now every loop runs to the hard limit.
+ * the loop, the story cast and a couple of residents, and the bomb. This is the vertical slice: one
+ * way to save the crowd (show Sal Mrs. Pruitt's diary) and one to catch Lou (turn Doyle).
  */
 export const level1 = defineLevel({
   id: 'sixpenny-block-1',
@@ -17,8 +29,8 @@ export const level1 = defineLevel({
     aftermathMinutes: 4,
     hardLimitMinutes: 90,
     win: [
-      { type: 'fact', key: 'bomb.stopped', equals: true },
-      { type: 'fact', key: 'lou.caught', equals: true },
+      { type: 'any', conditions: [factIs('crowd.safe', true), factIs('bomb.stopped', true)] },
+      factIs('lou.caught', true),
     ],
   },
   map,
@@ -45,18 +57,62 @@ export const level1 = defineLevel({
   ],
   travel: { defaultMinutes: 2 },
   facts: {
+    'bomb.planted': false,
+    'bomb.exploded': false,
     'bomb.stopped': false,
+    'crowd.safe': false,
     'lou.caught': false,
     'lou.suspicion': 0,
     'lou.questioned': false,
     'eddie.introduced': false,
     'eddie.warned': false,
     'doyle.doubts': false,
+    'doyle.turned': false,
+    'sal.barred': false,
+    'sal.convinced': false,
+    'pruitt.listened': false,
   },
+  items: [{ id: 'diary', name: 'item-diary' }],
   npcs: cast,
   conversations: dialogue,
-  // How the crime pushes back (story notes, "When the criminals push back").
   triggers: [
+    // The bomb (story notes, "Undisturbed timeline"): its timer runs from the moment Lou plants it.
+    {
+      id: 'bomb-armed',
+      when: { type: 'bomb-planted' },
+      then: [
+        { type: 'set-fact', key: 'bomb.planted', value: true },
+        { type: 'emit', event: 'bomb-timer', afterMinutes: 42 },
+      ],
+    },
+    {
+      id: 'bomb-goes-off',
+      when: { type: 'bomb-timer' },
+      if: [factIs('bomb.stopped', false)],
+      then: [
+        { type: 'set-fact', key: 'bomb.exploded', value: true },
+        { type: 'emit', event: 'bomb-explodes' },
+        { type: 'emit', event: 'sound', payload: { sound: 'explosion' } },
+      ],
+    },
+    {
+      id: 'blast-catches-sal',
+      when: { type: 'bomb-explodes' },
+      if: [inCellar('sal')],
+      then: [{ type: 'npc-add-task', npc: 'sal', task: 'caught-in-blast' }],
+    },
+    {
+      id: 'blast-catches-vivian',
+      when: { type: 'bomb-explodes' },
+      if: [inCellar('vivian')],
+      then: [{ type: 'npc-add-task', npc: 'vivian', task: 'caught-in-blast' }],
+    },
+    {
+      id: 'blast-startles-rosie',
+      when: { type: 'bomb-explodes' },
+      then: [{ type: 'npc-add-task', npc: 'rosie', task: 'startled' }],
+    },
+    // How the crime pushes back (story notes, "When the criminals push back").
     {
       id: 'doyle-moves-loiterer',
       while: [
@@ -109,8 +165,30 @@ export const level1 = defineLevel({
       when: { type: 'heard', where: { by: 'detective', line: 'lou-call' } },
       then: [{ type: 'learn', clue: 'lou-call' }],
     },
+    // The note that hired the detective is in their pocket when they arrive.
+    {
+      id: 'read-the-note',
+      while: [factIs('detective.place', 'diner')],
+      once: true,
+      then: [{ type: 'learn', clue: 'note' }],
+    },
+    {
+      id: 'note-blast',
+      when: { type: 'bomb-explodes' },
+      then: [{ type: 'learn', clue: 'blast' }],
+    },
+    {
+      id: 'note-blast-barrels',
+      when: { type: 'bomb-explodes' },
+      if: [detectiveNearBarrels],
+      then: [{ type: 'learn', clue: 'blast-barrels' }],
+    },
   ],
   clues: [
+    { id: 'note', text: 'clue-note' },
+    { id: 'blast', text: 'clue-blast' },
+    { id: 'blast-barrels', text: 'clue-blast-barrels' },
+    { id: 'diary-swap', text: 'clue-diary-swap' },
     { id: 'lou-clock', text: 'clue-lou-clock' },
     { id: 'lou-swap', text: 'clue-lou-swap' },
     { id: 'doyle-stock', text: 'clue-doyle-stock' },

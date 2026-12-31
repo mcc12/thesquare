@@ -6,6 +6,15 @@ level-sixpenny-block-1 = Letzte Runde
 person-eddie = Eddie
 person-doyle = Wachtmeister Doyle
 person-lou = Lou
+person-sal = Sal
+person-vivian = Vivian
+person-rosie = Rosie
+person-pruitt = Mrs. Pruitt
+person-mickey = Mickey
+person-joe = Joe
+person-emil = Emil
+
+item-diary = Mrs. Pruitts Tagebuchseite
 
 place-street = Straße
 place-newsstand = Zeitungskiosk

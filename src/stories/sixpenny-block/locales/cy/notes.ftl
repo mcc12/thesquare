@@ -1,5 +1,9 @@
 ## Level 1 clues and deductions, as written in the notebook.
 
+clue-note = Nodyn heb ei lofnodi: “Byddwch yng Nghaffi Flynn am un ar ddeg. Mae rhywun yn mynd i farw.”
+clue-blast = Am 23:56 ffrwydrodd y dafarn gudd o dan siop Moretti.
+clue-blast-barrels = O ganol y casgenni y daeth y ffrwydrad.
+clue-diary-swap = Dyddiadur Mrs Pruitt: “23:14. Mi gymerodd y dyn ffôn gasgen oddi ar lori Eddie a rhoi un arall arni.”
 clue-lou-clock = Prynodd Lou gloc larwm yn y siop wystlo.
 clue-lou-swap = Roedd Lou wrth lori Eddie tra oedd Eddie i ffwrdd.
 clue-doyle-stock = Gofynnodd y Cwnstabl Doyle i Lou ai “dim ond y stoc” oedd o.
