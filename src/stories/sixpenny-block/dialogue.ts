@@ -28,6 +28,11 @@ const showDoyle = (text: string, proof: ConditionSpec): DialogueOption => ({
 });
 const showDoyleDiary = showDoyle('say-show-diary-doyle', hasDiary);
 const showDoyleReceipt = showDoyle('say-show-receipt-doyle', hasReceipt);
+// Vivian's account of his two envelopes does as well as paper.
+const tellEnvelopes: DialogueOption = {
+  ...showDoyle('say-two-envelopes', factIs('vivian.paid', true)),
+  needs: ['doyle-paid', 'lou-bomb'],
+};
 
 // With proof, Sal clears the room himself.
 const showSal = (text: string, proof: ConditionSpec): DialogueOption => ({
@@ -94,6 +99,19 @@ export const dialogue: readonly ConversationDefinition[] = [
             next: 'switching',
           },
           {
+            // No decoy: quick, but Lou will miss it.
+            text: 'say-dump-barrel',
+            needs: ['lou-swap'],
+            when: [
+              factIs('bomb.swapped', true),
+              factIs('barrels.down', false),
+              factIs('bomb.stopped', false),
+              factIs('eddie.place', 'alley'),
+            ],
+            effects: [{ type: 'npc-add-task', npc: 'eddie', task: 'dump' }],
+            next: 'dumping',
+          },
+          {
             text: 'say-carry-out',
             needs: ['lou-bomb'],
             when: [hasProof, factIs('bomb.cellar', true), factIs('bomb.stopped', false)],
@@ -110,6 +128,7 @@ export const dialogue: readonly ConversationDefinition[] = [
       },
       switching: { line: 'eddie-switching' },
       carrying: { line: 'eddie-carrying' },
+      dumping: { line: 'eddie-dumping' },
       barrels: { line: 'eddie-barrels' },
       introduce: { line: 'eddie-introduce' },
       warned: { line: 'eddie-warned' },
@@ -135,11 +154,12 @@ export const dialogue: readonly ConversationDefinition[] = [
           },
           showDoyleDiary,
           showDoyleReceipt,
+          tellEnvelopes,
         ],
       },
       quiet: { line: 'doyle-quiet' },
       stock: { line: 'doyle-brush-off' },
-      doubts: { line: 'doyle-doubts', options: [showDoyleDiary, showDoyleReceipt] },
+      doubts: { line: 'doyle-doubts', options: [showDoyleDiary, showDoyleReceipt, tellEnvelopes] },
       turned: { line: 'doyle-turned' },
     },
   },
@@ -305,9 +325,23 @@ export const dialogue: readonly ConversationDefinition[] = [
             effects: [{ type: 'npc-add-task', npc: 'vivian', task: 'warn-room' }],
             next: 'believes',
           },
+          {
+            text: 'say-give-fare',
+            needs: ['vivian-train'],
+            when: [has('fare'), factIs('vivian.paid', false)],
+            effects: [
+              { type: 'set-fact', key: 'vivian.paid', value: true },
+              { type: 'learn', clue: 'doyle-paid' },
+              ...['to-speakeasy', 'sing', 'till', 'leave'].map((task) => ({ type: 'npc-cancel-task', npc: 'vivian', task })),
+              { type: 'npc-cancel-task', npc: 'sal', task: 'row' },
+              { type: 'npc-add-task', npc: 'vivian', task: 'depart' },
+            ],
+            next: 'grateful',
+          },
         ],
       },
       believes: { line: 'vivian-believes' },
+      grateful: { line: 'vivian-grateful' },
     },
   },
   {
@@ -321,8 +355,29 @@ export const dialogue: readonly ConversationDefinition[] = [
           { text: 'say-ask-alley', next: 'alley' },
           { text: 'say-ask-sal', next: 'sal' },
           { text: 'say-ask-eddie', next: 'eddie' },
+          {
+            text: 'say-keep-eddie',
+            needs: ['lou-swap'],
+            when: [factIs('eddie.lingering', false), factIs('barrels.down', false), factIs('bomb.stopped', false)],
+            effects: [
+              { type: 'set-fact', key: 'eddie.lingering', value: true },
+              { type: 'npc-cancel-task', npc: 'eddie', task: 'back-to-truck' },
+              { type: 'npc-cancel-task', npc: 'eddie', task: 'unload' },
+              { type: 'npc-add-task', npc: 'eddie', task: 'linger' },
+            ],
+            next: 'keeping',
+          },
+          {
+            text: 'say-ask-fare',
+            needs: ['vivian-train'],
+            when: [lacks('fare'), factIs('vivian.paid', false)],
+            effects: [{ type: 'give-item', item: 'fare' }],
+            next: 'fare',
+          },
         ],
       },
+      keeping: { line: 'rosie-keeping' },
+      fare: { line: 'rosie-fare' },
       alley: { line: 'rosie-alley' },
       sal: { line: 'rosie-sal' },
       eddie: { line: 'rosie-eddie' },
@@ -338,8 +393,19 @@ export const dialogue: readonly ConversationDefinition[] = [
         options: [
           { text: 'say-buy-paper', minutes: 1, next: 'paper' },
           { text: 'say-ask-window', next: 'window' },
+          {
+            text: 'say-distract-doyle',
+            needs: ['lou-swap'],
+            when: [factIs('doyle.turned', false)],
+            effects: [
+              { type: 'npc-cancel-task', npc: 'doyle', task: 'watch' },
+              { type: 'npc-add-task', npc: 'doyle', task: 'distracted' },
+            ],
+            next: 'distract',
+          },
         ],
       },
+      distract: { line: 'mickey-distract' },
       paper: { line: 'mickey-paper' },
       window: { line: 'mickey-window' },
     },
@@ -490,7 +556,10 @@ export const dialogue: readonly ConversationDefinition[] = [
     with: 'hattie',
     start: 'hello',
     nodes: {
-      hello: { line: 'hattie-hello', options: [{ text: 'say-ask-vivian', next: 'vivian' }] },
+      hello: {
+        line: 'hattie-hello',
+        options: [{ text: 'say-ask-vivian', effects: [{ type: 'learn', clue: 'vivian-train' }], next: 'vivian' }],
+      },
       vivian: { line: 'hattie-vivian' },
     },
   },

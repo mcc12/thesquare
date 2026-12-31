@@ -21,6 +21,7 @@ item-cutters = Torrwr gwifren Joe
 item-camera = Camera fflach Walt
 item-photo = Llun o’r cyfnewid
 item-treats = Bisgedi ci
+item-fare = Pres trên Vivian
 person-otto = Otto
 person-walt = Walt
 person-nora = Nora

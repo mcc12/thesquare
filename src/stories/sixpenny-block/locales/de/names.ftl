@@ -21,6 +21,7 @@ item-cutters = Joes Drahtschere
 item-camera = Walts Blitzkamera
 item-photo = Ein Foto vom Tausch
 item-treats = Hundekuchen
+item-fare = Vivians Fahrgeld
 person-otto = Otto
 person-walt = Walt
 person-nora = Nora

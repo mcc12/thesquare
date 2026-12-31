@@ -18,11 +18,18 @@ const addTask = (npc: string, id: string) => ({ type: 'npc-add-task', npc, task:
 
 const catchLou = [
   setFact('lou.caught', true),
-  ...['swap', 'back-stair', 'loiter', 'call', 'lie-low', 'boxed'].map((id) => ({ type: 'npc-cancel-task', npc: 'lou', task: id })),
+  ...['swap', 'back-stair', 'loiter', 'call', 'lie-low', 'boxed', 'set-fire'].map((id) => ({ type: 'npc-cancel-task', npc: 'lou', task: id })),
 ];
 
 /** Once the bomb is dealt with, there is still time to see to Lou before the night is over. */
 const bombStopped = [setFact('bomb.stopped', true), { type: 'emit', event: 'bomb-stopped', afterMinutes: 10 }];
+
+/** Taken away with no decoy left behind: Lou will miss it, so the night runs long enough for his answer. */
+const bombRemoved = [
+  setFact('bomb.stopped', true),
+  setFact('bomb.removed', true),
+  { type: 'emit', event: 'bomb-stopped', afterMinutes: 25 },
+];
 
 /** There must be something to hang Lou with: a bomb planted, or one he was stopped from planting. */
 const evidence = {
@@ -90,10 +97,40 @@ export const cast: readonly LevelNpc[] = [
           { do: 'say', line: 'eddie-careful' },
           { do: 'wait', minutes: 1 },
           { do: 'go', to: 'empty-lot' },
-          { do: 'effects', effects: bombStopped },
+          { do: 'effects', effects: bombRemoved },
         ],
         { priority: reaction },
       ),
+      dump: task(
+        [
+          { do: 'go', to: 'truck' },
+          { do: 'say', line: 'eddie-dump' },
+          { do: 'wait', minutes: 1 },
+          { do: 'go', to: 'empty-lot' },
+          { do: 'effects', effects: bombRemoved },
+        ],
+        { priority: reaction },
+      ),
+      // Doyle won't have a truck minded under his nose.
+      'moved-along': task(
+        [
+          { do: 'say', line: 'eddie-moved' },
+          { do: 'go', to: 'diner-booth' },
+        ],
+        { priority: reaction },
+      ),
+      // Rosie keeps him talking, so the barrels stay on the truck until late.
+      linger: task([
+        { do: 'go', to: 'diner-booth' },
+        { do: 'say', line: 'eddie-linger' },
+        { do: 'wait', minutes: 20 },
+        { do: 'go', to: 'truck' },
+        { do: 'wait', minutes: 2 },
+        { do: 'go', to: 'alley-hatch' },
+        { do: 'say', line: 'eddie-unload' },
+        { do: 'wait', minutes: 4 },
+        { do: 'effects', effects: [{ type: 'emit', event: 'barrels-down' }] },
+      ]),
       // Once the detective has warned him someone is after the truck, he sees the barrels in himself.
       'guard-truck': task(
         [
@@ -153,6 +190,14 @@ export const cast: readonly LevelNpc[] = [
         { do: 'say', line: 'doyle-envelope' },
       ]),
       leave: task([{ do: 'go', to: 'street-east' }, { do: 'exit' }]),
+      distracted: task(
+        [
+          { do: 'go', to: 'newsstand' },
+          { do: 'say', line: 'doyle-distracted' },
+          { do: 'wait', minutes: 12 },
+        ],
+        { priority: reaction },
+      ),
       // Once shown proof, he waits for the barrel to be in, so there is something to hang Lou with.
       arrest: task(arrest('doyle-arrest'), { priority: reaction, preconditions: [evidence] }),
     },
@@ -223,6 +268,24 @@ export const cast: readonly LevelNpc[] = [
         { do: 'wait', minutes: 5 },
         { do: 'release', target: 'phone-booth' },
       ]),
+      // His backup once he finds the barrel gone.
+      'set-fire': task(
+        [
+          { do: 'say', line: 'lou-noticed' },
+          { do: 'go', to: 'speakeasy-store' },
+          { do: 'wait', minutes: 1 },
+          {
+            do: 'effects',
+            effects: [
+              setFact('fire.lit', true),
+              { type: 'emit', event: 'fire-spreads', afterMinutes: 6 },
+              { type: 'emit', event: 'sound', payload: { sound: 'fire' } },
+            ],
+          },
+          { do: 'go', to: 'newsstand' },
+        ],
+        { priority: reaction + 10, onInterrupt: 'restart' },
+      ),
       'taken-in': task([{ do: 'go', to: 'street-east' }, { do: 'exit' }], { priority: danger }),
       // A call he takes to be from Keller sends him to the cellar, where the door is locked on him.
       lured: task(
@@ -340,6 +403,10 @@ export const cast: readonly LevelNpc[] = [
       leave: task([{ do: 'go', to: 'alley-mouth' }, { do: 'go', to: 'street-west' }, { do: 'exit' }]),
       flee: task(
         [{ do: 'say', line: 'vivian-flee' }, { do: 'go', to: 'street-west' }, { do: 'exit' }],
+        { priority: reaction },
+      ),
+      depart: task(
+        [{ do: 'say', line: 'vivian-goodbye' }, { do: 'go', to: 'street-west' }, { do: 'exit' }],
         { priority: reaction },
       ),
       // Once she believes the detective, she clears the room from the stage.
@@ -516,6 +583,14 @@ export const cast: readonly LevelNpc[] = [
     place: null,
     look: { coat: 0x35604f },
     tasks: {
+      // Biscuit can't abide Lou.
+      bark: task(
+        [
+          { do: 'effects', effects: [{ type: 'emit', event: 'sound', payload: { sound: 'bark' } }] },
+          { do: 'say', line: 'ruth-bark' },
+        ],
+        { priority: reaction },
+      ),
       arrive: task([{ do: 'enter', at: 'street-west' }, ...walk('newsstand', 'street-east')]),
       ...Object.fromEntries(
         ruthRounds.slice(1).map((_, index) => [`round-${index + 1}`, task(walk('fire-box', 'street-west', 'newsstand', 'street-east'))]),

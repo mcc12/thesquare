@@ -10,6 +10,12 @@ const detectiveNearBarrels = {
   conditions: ['speakeasy', 'speakeasy-store', 'barbershop-back'].map((area) => factIs('detective.place', area)),
 } as const;
 
+/** Otto's keys, Vivian's help or Sal's trust open the barrel cage. */
+const cageOpen = {
+  type: 'any',
+  conditions: [factIs('item.keys', true), factIs('vivian.paid', true), factIs('sal.convinced', true)],
+} as const;
+
 const inCellar = (who: string) => ({
   type: 'any',
   conditions: ['speakeasy', 'speakeasy-store'].map((area) => factIs(`${who}.place`, area)),
@@ -24,11 +30,12 @@ export const level1 = defineLevel({
   seed: 'sixpenny-block-1',
   time: { start: '23:00', ticksPerMinute: 100 },
   loop: {
-    endsAfter: [{ type: 'bomb-explodes' }, { type: 'bomb-stopped' }],
+    endsAfter: [{ type: 'bomb-explodes' }, { type: 'bomb-stopped' }, { type: 'fire-burns' }],
     aftermathMinutes: 4,
     hardLimitMinutes: 90,
     win: [
       { type: 'any', conditions: [factIs('crowd.safe', true), factIs('bomb.stopped', true)] },
+      { type: 'any', conditions: [factIs('crowd.safe', true), factIs('fire.burned', false)] },
       factIs('lou.caught', true),
     ],
   },
@@ -61,6 +68,12 @@ export const level1 = defineLevel({
     'bomb.exploded': false,
     'bomb.stopped': false,
     'bomb.cellar': false,
+    'bomb.removed': false,
+    'fire.lit': false,
+    'fire.out': false,
+    'fire.burned': false,
+    'vivian.paid': false,
+    'eddie.lingering': false,
     'barrels.down': false,
     'speakeasy.open': false,
     'clock.sold': false,
@@ -84,6 +97,7 @@ export const level1 = defineLevel({
     { id: 'camera', name: 'item-camera' },
     { id: 'photo', name: 'item-photo' },
     { id: 'treats', name: 'item-treats' },
+    { id: 'fare', name: 'item-fare' },
   ],
   npcs: cast,
   conversations: dialogue,
@@ -113,7 +127,7 @@ export const level1 = defineLevel({
       if: [factIs('bomb.swapped', true), factIs('bomb.stopped', false)],
       then: [{ type: 'set-fact', key: 'bomb.cellar', value: true }],
     },
-    // With wire cutters and a quiet minute by the barrels, the detective can defuse it.
+    // With wire cutters, a way into the padlocked barrel cage and a quiet minute, the detective can defuse it.
     {
       id: 'defuse',
       while: [
@@ -121,6 +135,7 @@ export const level1 = defineLevel({
         factIs('item.cutters', true),
         factIs('bomb.cellar', true),
         factIs('bomb.stopped', false),
+        cageOpen,
       ],
       forMinutes: 1,
       then: [
@@ -128,6 +143,66 @@ export const level1 = defineLevel({
         { type: 'learn', clue: 'defused' },
         { type: 'emit', event: 'bomb-stopped', afterMinutes: 10 },
       ],
+    },
+    {
+      id: 'cage-locked',
+      while: [
+        factIs('detective.place', 'speakeasy-store'),
+        factIs('bomb.cellar', true),
+        factIs('bomb.stopped', false),
+        { type: 'not', condition: cageOpen },
+      ],
+      then: [{ type: 'learn', clue: 'cage-locked' }],
+    },
+    // Lou misses a barrel taken with no decoy, and burns the place instead.
+    {
+      id: 'lou-notices',
+      while: [factIs('bomb.removed', true), factIs('lou.caught', false)],
+      forMinutes: 3,
+      once: true,
+      then: [{ type: 'npc-add-task', npc: 'lou', task: 'set-fire' }],
+    },
+    {
+      id: 'smother-fire',
+      while: [factIs('detective.place', 'speakeasy-store'), factIs('fire.lit', true), factIs('fire.out', false)],
+      forMinutes: 0.5,
+      then: [
+        { type: 'set-fact', key: 'fire.out', value: true },
+        { type: 'learn', clue: 'fire-out' },
+      ],
+    },
+    {
+      id: 'fire-takes-hold',
+      when: { type: 'fire-spreads' },
+      if: [factIs('fire.out', false)],
+      then: [
+        { type: 'set-fact', key: 'fire.burned', value: true },
+        { type: 'learn', clue: 'fire' },
+        { type: 'emit', event: 'fire-burns' },
+        { type: 'emit', event: 'sound', payload: { sound: 'fire' } },
+      ],
+    },
+    // Doyle breaks up anyone minding the truck under his nose, unless he has been drawn off or turned.
+    {
+      id: 'doyle-moves-eddie',
+      while: [
+        factIs('doyle.task', 'watch'),
+        factIs('doyle.place', 'alley'),
+        factIs('doyle.turned', false),
+        factIs('eddie.task', 'guard-truck'),
+        factIs('eddie.place', 'alley'),
+      ],
+      forMinutes: 0.3,
+      then: [
+        { type: 'npc-cancel-task', npc: 'eddie', task: 'guard-truck' },
+        { type: 'npc-add-task', npc: 'eddie', task: 'moved-along' },
+      ],
+    },
+    {
+      id: 'biscuit-barks',
+      while: [{ type: 'sees', by: 'ruth', who: 'lou' }],
+      once: true,
+      then: [{ type: 'npc-add-task', npc: 'ruth', task: 'bark' }],
     },
     // Walt's camera, used on the swap.
     {
@@ -266,6 +341,11 @@ export const level1 = defineLevel({
     { id: 'lou-call', text: 'clue-lou-call' },
     { id: 'defused', text: 'clue-defused' },
     { id: 'photo', text: 'clue-photo' },
+    { id: 'fire', text: 'clue-fire' },
+    { id: 'fire-out', text: 'clue-fire-out' },
+    { id: 'cage-locked', text: 'clue-cage-locked' },
+    { id: 'vivian-train', text: 'clue-vivian-train' },
+    { id: 'doyle-paid', text: 'clue-doyle-paid' },
   ],
   deductions: [
     { id: 'lou-bomb', text: 'deduction-lou-bomb', needs: ['lou-clock', 'lou-swap', 'lou-call'] },

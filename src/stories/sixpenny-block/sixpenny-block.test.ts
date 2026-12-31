@@ -222,9 +222,9 @@ describe('the Sixpenny Block', () => {
     };
     waitUntil('23:06');
     say(talkTo('otto'), 'say-ask-receipt');
+    say(talkTo('doyle'), 'say-show-receipt-doyle');
     waitUntil('23:10');
     say(talkTo('eddie'), 'say-warn-eddie');
-    say(talkTo('doyle'), 'say-show-receipt-doyle');
     while (!loop.outcome) step();
 
     expect([world.facts.get('bomb.planted'), world.facts.get('bomb.stopped')]).toEqual([false, true]);
@@ -291,6 +291,7 @@ describe('the Sixpenny Block', () => {
       say(talkTo('otto'), 'say-ask-receipt');
       say(talkTo('doyle'), 'say-show-receipt-doyle');
       say(talkTo('joe'), 'say-ask-cutters');
+      say(talkTo('otto'), 'say-ask-keys');
       waitFor(() => world.facts.get('bomb.cellar') === true);
       walkTo('barrels');
       waitFor(() => world.facts.get('bomb.stopped') === true);
@@ -344,14 +345,67 @@ describe('the Sixpenny Block', () => {
     const result = attempt(({ world, talkTo, say, waitFor, at }) => {
       at('23:06');
       say(talkTo('otto'), 'say-ask-receipt');
-      say(talkTo('ruth'), 'say-ask-treats');
+      say(talkTo('mickey'), 'say-distract-doyle');
       at('23:10');
       say(talkTo('eddie'), 'say-warn-eddie');
+      say(talkTo('ruth'), 'say-ask-treats');
       waitFor(() => world.facts.get('bomb.stopped') === true);
       say(talkTo('sal'), 'say-accuse-lou');
     });
 
     expect(result).toMatchObject({ stopped: true, caught: true, won: true });
+  });
+
+  it('lets Doyle break up Eddie\u2019s guard unless Mickey draws him off', () => {
+    const swap = (distract: boolean) =>
+      attempt(({ talkTo, say, at }) => {
+        if (distract) say(talkTo('mickey'), 'say-distract-doyle');
+        at('23:10');
+        say(talkTo('eddie'), 'say-warn-eddie');
+      }).stopped;
+
+    expect([swap(false), swap(true)]).toEqual([false, true]);
+  });
+
+  it('has Lou burn the store room when the barrel goes with no decoy, unless it is smothered', () => {
+    const dumped = (smother: boolean) =>
+      attempt(({ world, talkTo, say, waitFor, walkTo }) => {
+        waitFor(() => world.facts.get('bomb.swapped') === true);
+        waitFor(() => world.facts.get('eddie.place') === 'alley');
+        say(talkTo('eddie'), 'say-dump-barrel');
+        waitFor(() => world.facts.get('fire.lit') === true);
+        if (smother) walkTo('barrels');
+        waitFor(() => world.facts.get('fire.out') === true || world.facts.get('fire.burned') === true);
+        expect(world.facts.get('fire.burned')).toBe(!smother);
+      });
+
+    dumped(true);
+    dumped(false);
+  });
+
+  it('lets Vivian catch her train and tell what she knows about Doyle', () => {
+    const result = attempt(({ world, talkTo, say, waitFor, at }) => {
+      at('23:31');
+      say(talkTo('hattie'), 'say-ask-vivian');
+      say(talkTo('rosie'), 'say-ask-fare');
+      say(talkTo('vivian'), 'say-give-fare');
+      say(talkTo('doyle'), 'say-two-envelopes');
+      waitFor(() => world.facts.get('vivian.place') === null);
+      expect(world.facts.get('bomb.exploded')).toBe(false);
+    });
+
+    expect(result).toMatchObject({ caught: true });
+  });
+
+  it('keeps the barrels on the truck while Rosie keeps Eddie', () => {
+    attempt(({ world, talkTo, say, at }) => {
+      at('23:13');
+      say(talkTo('rosie'), 'say-keep-eddie');
+      at('23:30');
+      expect(world.facts.get('barrels.down')).toBe(false);
+      at('23:45');
+      expect(world.facts.get('barrels.down')).toBe(true);
+    });
   });
 
   it('gets a detective who warns Sal without proof barred', () => {
@@ -499,10 +553,21 @@ describe('the Sixpenny Block', () => {
 
     const world = new World(level, rules);
     watch(world, 'truck-side', '23:10', 2);
-    const definition = conversationWith(level, world, 'eddie')!;
-    const conversation = new Conversation(definition, { level, world, notebook, recorder, loop: 2, pass: () => true });
-    const warn = conversation.choices().find((option) => option.text === 'say-warn-eddie')!;
-    conversation.choose(warn);
+    const talk = (npc: string, text: string) => {
+      const conversation = new Conversation(conversationWith(level, world, npc)!, {
+        level,
+        world,
+        notebook,
+        recorder,
+        loop: 2,
+        pass: () => true,
+      });
+      conversation.choose(conversation.choices().find((option) => option.text === text)!);
+      return conversation;
+    };
+    // Mickey draws Doyle off, or he would break up the guard.
+    talk('mickey', 'say-distract-doyle');
+    const conversation = talk('eddie', 'say-warn-eddie');
     world.input({ type: 'walk-to', target: world.detective!.grid.spot('diner-counter')! });
     runTo(world, '23:30');
 

@@ -21,6 +21,7 @@ item-cutters = Joe’s wire cutters
 item-camera = Walt’s flash camera
 item-photo = A photograph of the swap
 item-treats = Dog treats
+item-fare = Vivian’s train fare
 person-otto = Otto
 person-walt = Walt
 person-nora = Nora
