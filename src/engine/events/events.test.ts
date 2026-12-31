@@ -42,6 +42,22 @@ describe('EventSystem', () => {
     expect(events.process(3)).toBe(1);
   });
 
+  it('moves to the next tick between ticks, so events emitted then belong to it', () => {
+    const events = new EventSystem();
+    events.emit('due', {}, 1);
+    events.process(0);
+    events.advance(1);
+    events.emit('between');
+
+    expect(events.now).toBe(1);
+    expect(events.pending().map((event) => [event.type, event.tick])).toEqual([
+      ['due', 1],
+      ['between', 1],
+    ]);
+    expect(() => events.advance(3)).toThrow(/events at tick 1 are waiting/);
+    expect(() => events.advance(0)).toThrow(/Cannot go back/);
+  });
+
   it('matches handlers by type and payload values', () => {
     const events = new EventSystem();
     const heard: string[] = [];

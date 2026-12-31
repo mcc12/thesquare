@@ -144,8 +144,8 @@ describe('LoopController', () => {
 
     expect(loop.run()).toMatchObject({
       reason: 'resolved',
-      resolution: { type: 'device-defused', tick: 80 },
-      endedAt: 100,
+      resolution: { type: 'device-defused', tick: 81 },
+      endedAt: 101,
       won: true,
       flags: { bomberInCellar: true, deviceExploded: false },
     });

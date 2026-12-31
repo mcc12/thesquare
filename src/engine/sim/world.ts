@@ -58,6 +58,7 @@ export class World {
     this.npcs.update(tick);
     this.events.process(tick);
     this.ticks = tick + 1;
+    this.events.advance(this.ticks);
   }
 
   context(cause: string, event?: GameEvent): NpcRuleContext {
@@ -74,8 +75,8 @@ export class World {
   }
 
   /**
-   * Applies effects now, such as the outcome of something the detective did. Events they emit
-   * are handled at the start of the next tick.
+   * Applies effects now, such as the outcome of something the detective did. Between ticks, "now"
+   * is the tick about to run, so events they emit happen at the time on the clock.
    */
   apply(effects: readonly EffectSpec[], cause = 'detective'): void {
     this.rules.apply(effects, this.context(cause));

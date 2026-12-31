@@ -110,6 +110,7 @@ A level is plain data (`LevelDefinition` in `engine/loader/types.ts`): `id`, `se
 ## 5. Time and the loop
 
 - The simulation uses a **fixed timestep** of 10 ticks per real second, independent of frame rate. Rendering interpolates between ticks.
+  - Each tick runs the events due, then the NPCs, then the events they caused. The player acts between ticks, and what they do is stamped with the tick about to run, the time on the clock.
 - An undisturbed loop is 6,000 ticks (10 minutes). In Level 1 it represents one in-world hour, so 1 game minute = 10 real seconds. Duration and time scale are level data.
 - **Wait:** the player can skip ahead. The simulation runs every tick, only faster, so results are identical to waiting in real time. It stops at a chosen time, on player input, or when someone addresses or confronts the detective. Observations made while waiting are still recorded.
 - **Delays extend the loop.** The loop ends a set aftermath period after the crime resolves (Level 1: 4 game minutes), not at a fixed time. If the player's actions cause a chain of events that delays the criminals, the crime and the reset move later.

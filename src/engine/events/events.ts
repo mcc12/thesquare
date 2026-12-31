@@ -94,7 +94,7 @@ export class EventSystem {
 
   constructor(private readonly maxEventsPerTick = 10_000) {}
 
-  /** The tick being handled, or most recently handled. */
+  /** The tick being handled, or the last one handled or advanced to. */
   get now(): Tick {
     return this.current;
   }
@@ -162,6 +162,21 @@ export class EventSystem {
     }
     this.current = tick;
     return handled;
+  }
+
+  /**
+   * Moves `now` forward to `tick` without handling anything, so events emitted between ticks,
+   * such as by the detective, belong to the tick about to run. Every earlier event must be handled.
+   */
+  advance(tick: Tick): void {
+    if (tick < this.current) {
+      throw new Error(`Cannot go back from tick ${this.current} to tick ${tick}`);
+    }
+    const next = this.queue.peek();
+    if (next && next.tick < tick) {
+      throw new Error(`Cannot move to tick ${tick} while events at tick ${next.tick} are waiting`);
+    }
+    this.current = tick;
   }
 
   /** Events waiting to happen, in the order they will run. */
