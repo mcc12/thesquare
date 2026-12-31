@@ -115,6 +115,7 @@ A level is plain data (`LevelDefinition` in `engine/loader/types.ts`): `id`, `se
 - **Delays extend the loop.** The loop ends a set aftermath period after the crime resolves (Level 1: 4 game minutes), not at a fixed time. If the player's actions cause a chain of events that delays the criminals, the crime and the reset move later.
   - Criminal plan steps are triggered by earlier steps finishing ("10 minutes after the swap"). Unrelated routines keep their clock times.
   - Proposed: each level sets a hard limit (Level 1: 15 real minutes) so the criminals cannot be stalled forever. At the limit the loop resets.
+  - The crime resolves at the first event the level lists in `loop.endsAfter`, such as an explosion or a defusing. Every way the crime can resolve, including the criminals being caught before acting, must emit one of these events. The loop ends `aftermathMinutes` later, or at `hardLimitMinutes` (game minutes) if that comes first. Win conditions and exported flags are checked on world state as it ends. A loop that reaches the hard limit before the crime resolves is never a win.
 - All randomness comes from a seeded generator owned by the simulation. No `Math.random()` or wall-clock reads in `sim/`.
 - Iteration order of agents and events is fixed.
 - **Reset** discards the world state and rebuilds it from level data. Nothing is "rewound", so state cannot leak between loops.

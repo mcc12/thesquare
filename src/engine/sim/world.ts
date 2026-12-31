@@ -1,0 +1,88 @@
+import { EventSystem, type GameEvent } from '../events/events';
+import type { ConditionSpec, EffectSpec, RuleRegistry } from '../events/rules';
+import { TriggerSystem } from '../events/triggers';
+import { travelTime } from '../loader/resolve';
+import type { ResolvedLevel } from '../loader/types';
+import { NpcSystem } from '../npc/controller';
+import type { NpcRuleContext } from '../npc/types';
+import { FactStore } from './facts';
+import { Random } from './random';
+import { tickToClock, type Tick } from './time';
+
+/**
+ * Everything that changes during one loop, built fresh from level data. A reset builds a new
+ * world rather than rewinding this one, so nothing can leak between loops (technical spec section 5).
+ */
+export class World {
+  readonly facts: FactStore;
+  readonly events = new EventSystem();
+  readonly random: Random;
+  readonly npcs: NpcSystem<NpcRuleContext>;
+  readonly triggers: TriggerSystem<NpcRuleContext>;
+
+  private ticks: Tick = 0;
+
+  constructor(
+    readonly level: ResolvedLevel,
+    readonly rules: RuleRegistry<NpcRuleContext>,
+  ) {
+    this.facts = new FactStore(level.facts);
+    this.random = Random.fromSeed(level.seed);
+    const contextFor = (cause: string, event?: GameEvent): NpcRuleContext => this.context(cause, event);
+    this.npcs = new NpcSystem({
+      npcs: level.npcs,
+      events: this.events,
+      facts: this.facts,
+      rules,
+      time: level.time,
+      travel: travelTime(level.travel),
+      contextFor,
+    });
+    this.triggers = new TriggerSystem(level.triggers, this.events, rules, contextFor);
+  }
+
+  /** Ticks run so far. The next step runs tick `elapsed`. */
+  get elapsed(): Tick {
+    return this.ticks;
+  }
+
+  /** The time on the block's clocks, such as "23:05". */
+  get clock(): string {
+    return tickToClock(this.level.time, this.ticks);
+  }
+
+  /** Runs one tick: events due, then NPCs, then the events they caused. */
+  step(): void {
+    const tick = this.ticks;
+    this.events.process(tick);
+    this.npcs.update(tick);
+    this.events.process(tick);
+    this.ticks = tick + 1;
+  }
+
+  context(cause: string, event?: GameEvent): NpcRuleContext {
+    return {
+      tick: this.events.now,
+      time: this.level.time,
+      facts: this.facts,
+      random: this.random,
+      cause,
+      event,
+      emit: (type, payload, delay) => void this.events.emit(type, payload, delay),
+      npcs: this.npcs,
+    };
+  }
+
+  /**
+   * Applies effects now, such as the outcome of something the detective did. Events they emit
+   * are handled at the start of the next tick.
+   */
+  apply(effects: readonly EffectSpec[], cause = 'detective'): void {
+    this.rules.apply(effects, this.context(cause));
+  }
+
+  /** Whether every condition holds now. */
+  test(conditions: readonly ConditionSpec[], cause = 'check'): boolean {
+    return this.rules.test(conditions, this.context(cause));
+  }
+}
