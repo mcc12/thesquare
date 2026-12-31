@@ -1,6 +1,7 @@
 import type { EventPattern } from '../events/events';
 import type { ConditionSpec, RuleRegistry } from '../events/rules';
 import type { TriggerDefinition } from '../events/triggers';
+import type { BlockMap, MapDefinition } from '../nav/map';
 import type { NpcDefinition, NpcRuleContext, ScheduleEntry } from '../npc/types';
 import type { Facts } from '../sim/facts';
 import type { TimeScale } from '../sim/time';
@@ -58,6 +59,8 @@ export interface LevelDefinition {
     /** Flags for the next level, each true when all its conditions hold as a won loop ends. */
     readonly exports?: Readonly<Record<string, readonly ConditionSpec[]>>;
   };
+  /** The block, drawn floor by floor. With a map, every place must be one of its areas. */
+  readonly map?: MapDefinition;
   readonly places: readonly (Variant & { readonly id: string })[];
   readonly travel: TravelSettings;
   readonly facts?: Facts;
@@ -76,6 +79,7 @@ export interface ResolvedLevel {
   /** The flags it was resolved with. */
   readonly flags: FlagValues;
   readonly exports: Readonly<Record<string, readonly ConditionSpec[]>>;
+  readonly map?: BlockMap;
   readonly places: readonly string[];
   readonly travel: TravelSettings;
   readonly facts: Facts;

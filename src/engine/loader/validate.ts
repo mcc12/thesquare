@@ -15,12 +15,13 @@ import {
   type Validator,
 } from '../events/rules';
 import { validateTrigger } from '../events/triggers';
+import { legendAreas, validateMap } from '../nav/map';
 import { validateNpc } from '../npc/validate';
 import { isFactValue } from '../sim/facts';
 import { chooseVariant, describeFlags, flagCombinations } from './resolve';
 import type { FlagValues, LevelDefinition } from './types';
 
-const levelFields = ['id', 'seed', 'time', 'loop', 'flags', 'places', 'travel', 'facts', 'factVariants', 'npcs', 'triggers'];
+const levelFields = ['id', 'seed', 'time', 'loop', 'flags', 'map', 'places', 'travel', 'facts', 'factVariants', 'npcs', 'triggers'];
 
 /** Facts the engine keeps up to date for every NPC, which levels may not set. */
 const engineFacts = (npc: string): string[] => [`${npc}.place`, `${npc}.task`];
@@ -161,10 +162,19 @@ function validateChosen(level: Fields, uses: readonly string[], rules: RuleRegis
     }
   }
 
+  const map = expectObject(level, check, 'map', { optional: true });
+  if (map) {
+    validateMap(map, check.at('map'));
+  }
+  const areas = map ? legendAreas(map) : undefined;
+
   uniqueIds(places, check, (index) => `places[${index}]`);
   expectObjects(level, check, 'places', (place, nested) => {
     expectFields(place, nested, ['id']);
     expectText(place, nested, 'id');
+    if (areas && typeof place.id === 'string' && place.id !== '' && !areas.has(place.id)) {
+      nested.error('id', `no area "${place.id}" on the map`);
+    }
   });
 
   const travel = expectObject(level, check, 'travel');

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { expectNumber } from '../events/rules';
+import { smallMap } from '../nav/testSupport';
 import { createRuleRegistry, defineLevel, loadLevel, loadLevelOrThrow } from './load';
 import { travelTime } from './resolve';
 import type { LevelDefinition, StoryManifest } from './types';
@@ -77,6 +78,19 @@ describe('loadLevel', () => {
     ]);
   });
 
+  it('reads the map, which needs an area for every place', () => {
+    const level = loadLevelOrThrow({ ...base(), map: smallMap() }, { rules });
+
+    expect([...(level.map?.areas.keys() ?? [])].sort()).toEqual(['cellar', 'shop', 'street']);
+    expect(level.map?.start.marker.id).toBe('start');
+    expect(loadLevelOrThrow(base(), { rules }).map).toBeUndefined();
+    expect(validateLevel({ ...sequel(), map: smallMap() }, rules)).toEqual([
+      'with salAlive=false: places[3].id: no area "hospital" on the map',
+    ]);
+    expect(validateLevel({ ...base(), map: { ...smallMap(), start: { marker: 'roof', facing: 'north' } } }, rules)).toEqual([
+      'map.start.marker: no marker "roof"',
+    ]);
+  });
   it("chooses variants by the previous level's flags", () => {
     const alive = loadLevelOrThrow(sequel(), { rules, flags: { salAlive: true, unrelated: true } });
     const dead = loadLevelOrThrow(sequel(), { rules, flags: { salAlive: false } });
@@ -150,7 +164,7 @@ describe('validateLevel', () => {
     };
 
     expect(validateLevel(broken, rules)).toEqual([
-      'extra: unknown field; expected id, seed, time, loop, flags, places, travel, facts, factVariants, npcs or triggers',
+      'extra: unknown field; expected id, seed, time, loop, flags, map, places, travel, facts, factVariants, npcs or triggers',
       'seed: must be a number or text',
       'time.start: must be a 24-hour time such as "23:05"',
       'time.ticksPerMinute: must be a whole number',

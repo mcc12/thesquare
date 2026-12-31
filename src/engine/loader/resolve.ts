@@ -1,3 +1,4 @@
+import { parseMap } from '../nav/map';
 import type { TravelTime } from '../npc/types';
 import { createTimeScale } from '../sim/time';
 import type { FlagValues, LevelDefinition, ResolvedLevel, TravelSettings, Variant } from './types';
@@ -60,6 +61,7 @@ export function resolveLevel(level: LevelDefinition, flags: FlagValues): Resolve
     loop: chosen.loop,
     flags,
     exports: chosen.flags?.exports ?? {},
+    map: chosen.map && parseMap(chosen.map),
     places: chosen.places.map((place) => place.id),
     travel: chosen.travel,
     facts: chosen.facts ?? {},
