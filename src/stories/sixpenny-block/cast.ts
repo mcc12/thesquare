@@ -21,6 +21,7 @@ export const cast: readonly LevelNpc[] = [
   {
     id: 'eddie',
     place: null,
+    look: { coat: 0x6b4a2b, hat: 'cap' },
     tasks: {
       deliver: task([
         { do: 'enter', at: 'street-west' },
@@ -49,6 +50,7 @@ export const cast: readonly LevelNpc[] = [
   {
     id: 'doyle',
     place: null,
+    look: { coat: 0x24406e, hat: 'cap' },
     tasks: {
       beat: task([
         { do: 'enter', at: 'street-east' },
@@ -76,6 +78,7 @@ export const cast: readonly LevelNpc[] = [
   {
     id: 'lou',
     place: 'phone',
+    look: { coat: 0x46603f, hat: 'fedora' },
     tasks: {
       'buy-clock': task([
         { do: 'go', to: 'pawn-counter' },

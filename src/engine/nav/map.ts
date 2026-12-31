@@ -60,6 +60,8 @@ export interface BuildingDefinition {
   readonly areas?: readonly string[];
   /** Nobody cuts through it: routes only go inside to start or end there. */
   readonly private?: boolean;
+  /** Its insides can be seen from outside, so the people in it are drawn. */
+  readonly glazed?: boolean;
 }
 
 /**
@@ -447,8 +449,9 @@ export function validateMap(map: Fields, check: Validator): void {
     check,
     'buildings',
     (building, nested) => {
-      expectFields(building, nested, ['id', 'storeys', 'areas', 'private']);
+      expectFields(building, nested, ['id', 'storeys', 'areas', 'private', 'glazed']);
       expectBoolean(building, nested, 'private', { optional: true });
+      expectBoolean(building, nested, 'glazed', { optional: true });
       expectText(building, nested, 'id');
       const id = typeof building.id === 'string' ? building.id : '';
       if (buildingIds.has(id)) {

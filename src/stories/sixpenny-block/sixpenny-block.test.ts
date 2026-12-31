@@ -7,8 +7,11 @@ import { cellKey, reachableFrom, walkableCells } from '../../engine/nav/reach';
 import { buildBlockModel, isFlat } from '../../engine/render/blockModel';
 import { tickToClock } from '../../engine/sim/time';
 import { World } from '../../engine/sim/world';
+import { languages } from '../../engine/ui/i18n/languages';
+import { Localizer } from '../../engine/ui/i18n/localizer';
 import { level1 } from './level1';
 import { manifest } from './manifest';
+import { messages } from './messages';
 
 const rules = createRuleRegistry(manifest);
 
@@ -102,6 +105,21 @@ describe('the Sixpenny Block', () => {
     expect(found).toEqual(timeline);
     expect(tickToClock(world.level.time, planted.tick)).toBe('23:14');
     expect(failed.map((event) => event.payload)).toEqual([]);
+  });
+
+  it('has every line the cast says in all three languages', () => {
+    const lines = loadLevelOrThrow(level1, { rules }).npcs.flatMap((npc) =>
+      Object.values(npc.tasks).flatMap((task) => task.steps.flatMap((step) => (step.do === 'say' ? [step.line] : []))),
+    );
+    const errors: string[] = [];
+    const localizer = new Localizer(messages, { onError: (error) => errors.push(error.message) });
+    for (const language of languages) {
+      localizer.setLanguage(language);
+      for (const line of lines) localizer.format(line);
+    }
+
+    expect(lines.length).toBeGreaterThan(0);
+    expect(errors).toEqual([]);
   });
 
   it('draws a floor under every walkable cell, roofs and a ladder over the diner wall', () => {

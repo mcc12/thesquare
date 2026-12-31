@@ -12,7 +12,7 @@ import {
   type Fields,
   type Validator,
 } from '../events/rules';
-import type { StepKind } from './types';
+import { hats, type StepKind } from './types';
 
 const stepFields: Readonly<Record<StepKind, readonly string[]>> = {
   go: ['to'],
@@ -131,8 +131,15 @@ function validateScheduleEntry(npc: string, entry: Fields, check: Validator): vo
  * that knows the level's places and `<npc>/<task>` IDs.
  */
 export function validateNpc(npc: Fields, check: Validator): void {
-  expectFields(npc, check, ['id', 'place', 'tasks', 'schedule']);
+  expectFields(npc, check, ['id', 'place', 'look', 'tasks', 'schedule']);
   expectText(npc, check, 'id');
+  const look = expectObject(npc, check, 'look', { optional: true });
+  if (look) {
+    const nested = check.at('look');
+    expectFields(look, nested, ['coat', 'hat']);
+    expectNumber(look, nested, 'coat', { min: 0, max: 0xffffff, whole: true });
+    expectOneOf(look, nested, 'hat', hats, { optional: true });
+  }
   if (npc.place !== null) {
     expectSpot(npc, check, 'place');
   }

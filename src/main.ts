@@ -5,16 +5,20 @@ import { InputKindTracker } from './engine/input/inputKind';
 import { WalkKeys } from './engine/input/walkKeys';
 import { createRuleRegistry, loadLevelOrThrow } from './engine/loader/load';
 import { browserStore, loadSettings, saveSettings } from './engine/persist/settings';
+import { recentLines } from './engine/npc/lines';
 import { createBlockScene } from './engine/render/blockScene';
 import { FixedClock } from './engine/sim/clock';
 import { LoopController } from './engine/sim/loop';
+import { secondsToTicks } from './engine/sim/time';
+import { createCaptions } from './engine/ui/captions';
 import { loadUiFonts } from './engine/ui/fonts';
 import { engineMessages } from './engine/ui/i18n/engineMessages';
-import { detectLanguage, nextLanguage } from './engine/ui/i18n/languages';
+import { detectLanguage, languages, nextLanguage } from './engine/ui/i18n/languages';
 import { Localizer } from './engine/ui/i18n/localizer';
 import { createPlaceholderHud } from './engine/ui/placeholderHud';
 import { level1 } from './stories/sixpenny-block/level1';
 import { manifest } from './stories/sixpenny-block/manifest';
+import { messages } from './stories/sixpenny-block/messages';
 import { installTestHook } from './testHook';
 
 import './style.css';
@@ -30,6 +34,11 @@ const settings = loadSettings(store);
 const localizer = new Localizer(engineMessages, {
   language: settings.language ?? detectLanguage(navigator.languages),
 });
+for (const language of languages) {
+  for (const source of messages[language]) localizer.addResource(language, source);
+}
+/** How long a line someone says stays over their head. */
+const captionTicks = secondsToTicks(5);
 
 const input = new InputKindTracker();
 const app = new Application();
@@ -57,7 +66,8 @@ const clock = new FixedClock({
     if (loop.step()) loop.reset();
   },
 });
-const scene = await createBlockScene(app, loop.level.map!);
+const scene = await createBlockScene(app, loop.level.map!, loop.level.npcs);
+const captions = createCaptions(app);
 const keys = new WalkKeys();
 attachControls(app, scene.view, keys, (screen) => {
   const target = scene.walkTargetAt(screen);
@@ -68,6 +78,13 @@ app.ticker.add((ticker) => {
   if (intent) loop.world.input(intent);
   clock.advance(ticker.deltaMS);
   scene.update(loop.world, clock.alpha, ticker);
+  const { events, elapsed } = loop.world;
+  captions.show(
+    recentLines(events.log, elapsed, captionTicks).flatMap(({ npc, line }) => {
+      const head = scene.headOf(npc);
+      return head ? [{ key: npc, text: localizer.format(line), ...head }] : [];
+    }),
+  );
 });
 createPlaceholderHud(app, localizer, input);
 if (import.meta.env.MODE === 'e2e') installTestHook(loop, scene.heading);

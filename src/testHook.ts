@@ -6,6 +6,8 @@ export interface TestHook {
   detective(): { x: number; y: number; z: number; moving: boolean } | null;
   /** The way the camera looks across the ground; longer when it is further away. */
   heading(): Direction;
+  /** Runs the loop on to a clock time such as "23:12", so tests need not wait for it. */
+  skipTo(clock: string): void;
 }
 
 declare global {
@@ -23,5 +25,10 @@ export function installTestHook(loop: LoopController, heading: () => Direction):
       return { x, y, z, moving: detective.moving };
     },
     heading,
+    skipTo(clock) {
+      while (loop.world.clock !== clock) {
+        if (loop.step()) throw new Error(`The loop ended before ${clock}`);
+      }
+    },
   };
 }

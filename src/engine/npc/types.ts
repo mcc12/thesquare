@@ -48,10 +48,21 @@ export type ScheduleEntry =
   | { readonly task: string; readonly at: string }
   | { readonly task: string; readonly after: { readonly event: EventPattern; readonly minutes?: number } };
 
+/** How an NPC is told apart on screen. Nothing marks who matters to the story (spec section 6.6). */
+export interface NpcLook {
+  /** Coat colour, as 0xrrggbb. */
+  readonly coat: number;
+  readonly hat?: Hat;
+}
+
+export const hats = ['fedora', 'cap'] as const;
+export type Hat = (typeof hats)[number];
+
 export interface NpcDefinition {
   readonly id: string;
   /** Where the NPC is when the loop starts, or null if they are not on the block yet. */
   readonly place: string | null;
+  readonly look?: NpcLook;
   readonly tasks: Readonly<Record<string, TaskDefinition>>;
   readonly schedule: readonly ScheduleEntry[];
 }
