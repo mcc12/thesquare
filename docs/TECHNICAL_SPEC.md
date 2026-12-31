@@ -236,6 +236,9 @@ These hold for every story, so authors can predict what NPCs do.
 ## 9. Navigation, camera and input
 
 - Walkable grid per floor with A* pathfinding; stairs and doors link areas. NPCs use simple local avoidance and never hard-block a doorway.
+  - Moves go in 8 directions, but a diagonal needs both side cells open, so routes never cut a wall corner and doors are crossed straight on.
+  - A stair, ladder or hatch costs its 3D length, so a climb is never free. Ties break in a fixed order, so the same request always gives the same route.
+  - Routes are smoothed by line of sight within each floor. `NavGrid.route` returns waypoints in world units; two waypoints in a row on different levels mean the link between them is taken.
 - Orbit camera with limited pitch and zoom, following the detective. The starter's free orbit will be replaced or constrained.
 - Buildings between camera and detective fade or cut away. Interiors show when entered.
 - WASD is relative to camera yaw and cancels any click path. Click an object or NPC to walk over and interact. Gamepad is out of scope for the prototype.
