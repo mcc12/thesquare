@@ -15,6 +15,23 @@ pause-title = Wedi oedi
 pause-language = Iaith
 resume = Parhau
 
+## Settings
+
+settings = Gosodiadau
+setting-text-size = Maint testun: { $size ->
+       *[normal] Arferol
+        [large] Mawr
+        [larger] Mwy
+    }
+setting-volume = Lefel sain: { $volume ->
+        [0] Wedi diffodd
+       *[other] { $volume }%
+    }
+setting-captions = Capsiynau sain: { $state ->
+       *[on] Ymlaen
+        [off] I ffwrdd
+    }
+
 ## Watch and reset
 ## $start is the clock time each loop begins, such as "23:00".
 

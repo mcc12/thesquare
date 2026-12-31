@@ -1,6 +1,7 @@
 import { Container, Graphics, Text, type Application } from 'pixi.js';
 
 import { uiFont } from './fonts';
+import { fontSize } from './kit/textSize';
 
 export interface Caption {
   /** Identifies the speaker, so their bubble can be reused. */
@@ -32,7 +33,7 @@ export function createCaptions(app: Application): { show(captions: readonly Capt
     if (!found) {
       const root = new Container();
       const back = new Graphics();
-      const label = new Text({ style: { fontFamily: uiFont, fontSize: 15, fill: 0xf7f7ff, wordWrap: true, align: 'center' } });
+      const label = new Text({ style: { fontFamily: uiFont, fill: 0xf7f7ff, wordWrap: true, align: 'center' } });
       label.anchor.set(0.5, 1);
       label.y = -pad.y;
       root.addChild(back, label);
@@ -51,9 +52,10 @@ export function createCaptions(app: Application): { show(captions: readonly Capt
       for (const { key, text, x, y } of captions) {
         const { root, back, label } = bubble(key);
         const found = bubbles.get(key)!;
-        const layout = `${wrap}:${text}`;
+        const layout = `${wrap}:${fontSize(15)}:${text}`;
         if (found.shown !== layout) {
           found.shown = layout;
+          label.style.fontSize = fontSize(15);
           label.style.wordWrapWidth = wrap;
           label.text = text;
           const boxWidth = label.width + pad.x * 2;

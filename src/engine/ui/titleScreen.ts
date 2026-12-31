@@ -12,10 +12,12 @@ export interface TitleActions {
   readonly onContinue: (game: SaveGame) => void;
   /** Opens character creation; `started` closes the title once the new game begins. */
   readonly onNewGame: (started: () => void) => void;
+  readonly openSettings: () => void;
 }
 
 /** Shown when the game opens: carry on, start anew or load, in any language. */
-export function openTitleScreen(screens: Screens, localizer: Localizer, { slots, onContinue, onNewGame }: TitleActions): void {
+export function openTitleScreen(screens: Screens, localizer: Localizer, actions: TitleActions): void {
+  const { slots, onContinue, onNewGame, openSettings } = actions;
   const handle: ScreenHandle = screens.open({
     build: () => {
       const auto = slots.read('auto');
@@ -56,6 +58,7 @@ export function openTitleScreen(screens: Screens, localizer: Localizer, { slots,
             onTap: () => openLoadScreen(screens, localizer, slots, () => handle.close(), false),
           }),
           languageRow(localizer),
+          buttonItem({ label: localizer.format('settings'), name: 'title-settings', onTap: openSettings }),
           textItem(localizer.format('disclaimer'), { size: 13, color: theme.muted, align: 'center' }),
         ],
       };

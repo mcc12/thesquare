@@ -75,6 +75,24 @@ test('time stands still and the detective stays put behind the pause menu', asyn
   expect(errors).toEqual([]);
 });
 
+test('settings change the text size and sound, and are remembered', async ({ page, isMobile }, testInfo) => {
+  const errors = watchErrors(page);
+  await openGame(page);
+
+  await pressButton(page, 'pause', isMobile);
+  await pressButton(page, 'pause-settings', isMobile);
+  await pressButton(page, 'volume-prev', isMobile);
+  await pressButton(page, 'sound-captions', isMobile);
+  await pressButton(page, 'text-size-next', isMobile);
+  await pressButton(page, 'text-size-next', isMobile);
+  await saveScreenshot(page, testInfo, 'settings-larger');
+  await pressButton(page, 'settings-close', isMobile);
+
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('the-square.settings') ?? '{}'));
+  expect(await saved()).toMatchObject({ textSize: 'larger', volume: 50, soundCaptions: false });
+  expect(errors).toEqual([]);
+});
+
 test('clicking or tapping the scene leaves the language alone', async ({ page, isMobile }) => {
   const errors = watchErrors(page);
   await openGame(page);

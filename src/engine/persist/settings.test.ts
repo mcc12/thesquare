@@ -20,6 +20,15 @@ describe('settings', () => {
     expect(loadSettings(store)).toEqual({ language: 'cy' });
   });
 
+  it('keeps each valid choice and drops the rest', () => {
+    const store = memoryStore();
+
+    saveSettings(store, { textSize: 'larger', volume: 0, soundCaptions: false });
+    expect(loadSettings(store)).toEqual({ textSize: 'larger', volume: 0, soundCaptions: false });
+    store.data.set('the-square.settings', '{"version":1,"language":"de","textSize":"huge","volume":40,"soundCaptions":"no"}');
+    expect(loadSettings(store)).toEqual({ language: 'de' });
+  });
+
   it('ignores corrupt data, other versions and unknown languages', () => {
     const store = memoryStore();
 

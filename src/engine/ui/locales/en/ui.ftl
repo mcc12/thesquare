@@ -13,6 +13,23 @@ pause-title = Paused
 pause-language = Language
 resume = Resume
 
+## Settings
+
+settings = Settings
+setting-text-size = Text size: { $size ->
+       *[normal] Normal
+        [large] Large
+        [larger] Larger
+    }
+setting-volume = Sound volume: { $volume ->
+        [0] Off
+       *[other] { $volume }%
+    }
+setting-captions = Sound captions: { $state ->
+       *[on] On
+        [off] Off
+    }
+
 ## Watch and reset
 ## $start is the clock time each loop begins, such as "23:00".
 

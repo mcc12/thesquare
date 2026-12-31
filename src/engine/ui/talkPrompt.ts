@@ -2,6 +2,7 @@ import { Container, type Application } from 'pixi.js';
 
 import { buttonItem, type Item } from './kit/items';
 import { safeRect, type Insets } from './kit/layout';
+import { fontSize } from './kit/textSize';
 
 const width = 260;
 
@@ -31,8 +32,9 @@ export function createTalkPrompt(app: Application, insets: () => Insets, onTap: 
     view,
     show(label) {
       view.visible = label !== null;
-      if (label === null || label === shown) return;
-      shown = label;
+      const key = label === null ? null : `${fontSize(16)} ${label}`;
+      if (label === null || key === shown) return;
+      shown = key;
       button?.view.destroy({ children: true });
       button = buttonItem({ label, onTap });
       view.addChild(button.view);

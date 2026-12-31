@@ -3,6 +3,7 @@ import { CanvasTextMetrics, Container, Graphics, Rectangle, Text, type Federated
 import { TapTracker } from '../../input/gestures';
 import { uiFont } from '../fonts';
 import { columns, minTouchTarget, stack } from './layout';
+import { fontSize } from './textSize';
 import { theme } from './theme';
 
 /** Something that can be reached and pressed with the keyboard. */
@@ -37,7 +38,7 @@ export function textItem(
   const view = new Container();
   const text = new Text({
     text: content,
-    style: { fontFamily: uiFont, fontSize: size, fill: color, fontWeight: bold ? '700' : '400', wordWrap: true, breakWords: true, align },
+    style: { fontFamily: uiFont, fontSize: fontSize(size), fill: color, fontWeight: bold ? '700' : '400', wordWrap: true, breakWords: true, align },
   });
   view.addChild(text);
   const strikes = struck ? view.addChild(new Graphics()) : null;
@@ -106,7 +107,7 @@ export function buttonItem({ label, onTap, selected = false, disabled = false, n
   const back = new Graphics();
   const text = new Text({
     text: label,
-    style: { fontFamily: uiFont, fontSize: 16, fill: disabled ? theme.muted : theme.ink, wordWrap: true, breakWords: true, align: 'center' },
+    style: { fontFamily: uiFont, fontSize: fontSize(16), fill: disabled ? theme.muted : theme.ink, wordWrap: true, breakWords: true, align: 'center' },
   });
   text.anchor.set(0.5);
   view.addChild(back, text);
@@ -179,7 +180,7 @@ export function textFieldItem({
 }): Item & Focusable & { show(value: string, editing: boolean): void } {
   const button = buttonItem({ label: '', name, onTap });
   const view = button.view;
-  const text = new Text({ style: { fontFamily: uiFont, fontSize: 16, fill: theme.ink } });
+  const text = new Text({ style: { fontFamily: uiFont, fontSize: fontSize(16), fill: theme.ink } });
   const caret = new Graphics();
   view.addChild(text, caret);
   let current = value;

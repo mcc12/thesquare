@@ -12,7 +12,7 @@ import { NotebookRecorder } from './engine/notebook/recorder';
 import { figureLook } from './engine/persist/appearance';
 import { defaultProfile, type DetectiveProfile } from './engine/persist/profile';
 import { readSlot, writeSlot, type SaveGame } from './engine/persist/saves';
-import { browserStore, loadSettings, saveSettings } from './engine/persist/settings';
+import { browserStore, defaultSettings, loadSettings, saveSettings, textSizes } from './engine/persist/settings';
 import { recentLines } from './engine/npc/lines';
 import { createBlockScene } from './engine/render/blockScene';
 import { FixedClock } from './engine/sim/clock';
@@ -31,12 +31,14 @@ import { Localizer } from './engine/ui/i18n/localizer';
 import { createCornerButton, notebookIcon, pauseIcon } from './engine/ui/kit/cornerButton';
 import { createSafeAreaReader } from './engine/ui/kit/safeArea';
 import { createScreens } from './engine/ui/kit/screens';
+import { setTextScale } from './engine/ui/kit/textSize';
 import { openResetScreen, openWaitMenu } from './engine/ui/loopScreens';
 import { createNotebookScreen } from './engine/ui/notebookScreen';
 import { createNotices } from './engine/ui/notices';
 import { openPauseMenu } from './engine/ui/pauseMenu';
 import { createPlaceholderHud } from './engine/ui/placeholderHud';
 import type { SaveSlots } from './engine/ui/saveScreens';
+import { openSettingsScreen } from './engine/ui/settingsScreen';
 import { createTalkPrompt } from './engine/ui/talkPrompt';
 import { createTextEntry } from './engine/ui/textEntry';
 import { openTitleScreen } from './engine/ui/titleScreen';
@@ -56,6 +58,8 @@ if (!host) {
 
 const store = browserStore();
 const settings = loadSettings(store);
+const applySettings = (): void => setTextScale(textSizes[settings.textSize ?? defaultSettings.textSize]);
+applySettings();
 const localizer = new Localizer(engineMessages, {
   language: settings.language ?? detectLanguage(navigator.languages),
 });
@@ -167,7 +171,7 @@ const readNotices = (): void => {
     if (type === itemGained) {
       const item = loop.level.items.find(({ id }) => id === payload.item);
       if (item) notices.push(() => localizer.format('notice-item', { item: localizer.format(item.name) }));
-    } else if (type === 'sound') {
+    } else if (type === 'sound' && (settings.soundCaptions ?? defaultSettings.soundCaptions)) {
       notices.push(() => localizer.format(`sound-${String(payload.sound)}`));
     }
   }
@@ -229,9 +233,15 @@ const startNewGame = (profile: DetectiveProfile): void => {
   notices.clear();
   writeSlot(store, 'auto', currentGame());
 };
+const openSettings = (): void =>
+  openSettingsScreen(screens, localizer, settings, () => {
+    applySettings();
+    saveSettings(store, settings);
+  });
 const openPause = (): void =>
   openPauseMenu(screens, localizer, {
     openNotebook,
+    openSettings,
     openDetective: () =>
       openDetectiveScreen('edit', detective, (profile) => {
         setDetective(profile);
@@ -273,6 +283,7 @@ screens.onChange((open) => {
 localizer.onChange(() => screens.refresh());
 // Time stands still until the player chooses how to begin.
 openTitleScreen(screens, localizer, {
+  openSettings,
   slots: saveSlots,
   onContinue: applySave,
   onNewGame: (started) =>

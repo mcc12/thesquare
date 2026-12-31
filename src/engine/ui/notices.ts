@@ -2,6 +2,7 @@ import { Container, Graphics, Text, type Application } from 'pixi.js';
 
 import { uiFont } from './fonts';
 import { minTouchTarget, safeRect, type Insets } from './kit/layout';
+import { fontSize } from './kit/textSize';
 import { theme } from './kit/theme';
 
 const maxWidth = 440;
@@ -27,7 +28,7 @@ export const noticeMs = (text: string): number => 2500 + text.length * 40;
 export function createNotices(app: Application, insets: () => Insets): Notices {
   const view = new Container({ label: 'notices', visible: false, eventMode: 'none' });
   const back = new Graphics();
-  const label = new Text({ text: '', style: { fontFamily: uiFont, fontSize: 15, fill: theme.ink, wordWrap: true, align: 'center' } });
+  const label = new Text({ text: '', style: { fontFamily: uiFont, fill: theme.ink, wordWrap: true, align: 'center' } });
   label.anchor.set(0.5, 0);
   view.addChild(back, label);
   app.stage.addChild(view);
@@ -44,9 +45,10 @@ export function createNotices(app: Application, insets: () => Insets): Notices {
   const draw = (text: string): void => {
     const area = safeRect(app.screen.width, app.screen.height, insets());
     const across = Math.min(maxWidth, area.width - 16);
-    const key = `${across} ${area.x} ${area.y + area.height} ${text}`;
+    const key = `${across} ${area.x} ${area.y + area.height} ${fontSize(15)} ${text}`;
     if (key === drawn) return;
     drawn = key;
+    label.style.fontSize = fontSize(15);
     label.style.wordWrapWidth = across - pad.x * 2;
     label.text = text;
     const width = label.width + pad.x * 2;

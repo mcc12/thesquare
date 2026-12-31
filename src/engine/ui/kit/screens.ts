@@ -4,6 +4,7 @@ import { uiFont } from '../fonts';
 import { layoutStack, type Focusable, type Item } from './items';
 import { panelRect, safeRect, sideRects, type Insets, type Rect } from './layout';
 import { createScrollView, type ScrollView } from './scrollView';
+import { fontSize } from './textSize';
 import { theme } from './theme';
 
 export interface ScreenContent {
@@ -101,7 +102,7 @@ export function createScreens(app: Application, insets: () => Insets): Screens {
     if (content.title) {
       const title = new Text({
         text: content.title,
-        style: { fontFamily: uiFont, fontSize: 22, fontWeight: '700', fill: theme.ink, wordWrap: true, wordWrapWidth: inner },
+        style: { fontFamily: uiFont, fontSize: fontSize(22), fontWeight: '700', fill: theme.ink, wordWrap: true, wordWrapWidth: inner },
       });
       screen.holder.addChild(title);
       titleHeight = Math.ceil(title.height) + theme.gap;

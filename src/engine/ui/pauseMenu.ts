@@ -11,12 +11,14 @@ export interface PauseActions {
   /** Changes the detective's name, pronouns or look. */
   readonly openDetective: () => void;
   readonly slots: SaveSlots;
+  readonly openSettings: () => void;
   /** Winds the watch early, ending the loop. */
   readonly onWind: () => void;
 }
 
 /** Time stands still while this is open. */
-export function openPauseMenu(screens: Screens, localizer: Localizer, { openNotebook, openDetective, slots, onWind }: PauseActions): void {
+export function openPauseMenu(screens: Screens, localizer: Localizer, actions: PauseActions): void {
+  const { openNotebook, openDetective, openSettings, slots, onWind } = actions;
   const handle: ScreenHandle = screens.open({
     build: () => ({
       title: localizer.format('pause-title'),
@@ -45,6 +47,7 @@ export function openPauseMenu(screens: Screens, localizer: Localizer, { openNote
                   },
                 }),
             }),
+            buttonItem({ label: localizer.format('settings'), name: 'pause-settings', onTap: openSettings }),
           ],
           140,
         ),
