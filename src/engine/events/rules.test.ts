@@ -81,6 +81,7 @@ describe('RuleRegistry', () => {
     check.effect({ type: 'emit', event: 'x', payload: { nested: {} }, afterMinutes: -1 });
     check.effect({ type: 'set-fact', key: 'x', value: undefined });
     check.effect('set-fact');
+    check.effect({ type: 'emit', event: 'x', afterMinute: 3 });
 
     expect(check.errors).toEqual([
       'key: needs equals, notEquals, atLeast or atMost',
@@ -92,6 +93,7 @@ describe('RuleRegistry', () => {
       'afterMinutes: must be from 0 to ∞',
       'value: must be text, a finite number, true, false or null',
       'type: each effect needs a "type"',
+      'afterMinute: unknown field; expected type, event, payload or afterMinutes',
     ]);
   });
 });

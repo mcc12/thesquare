@@ -1,6 +1,18 @@
 import type { Tick } from '../sim/time';
 import { matchesPattern, type EventPattern, type EventSystem, type GameEvent } from './events';
-import type { ConditionSpec, EffectSpec, RuleContext, RuleRegistry } from './rules';
+import {
+  expectBoolean,
+  expectFields,
+  expectList,
+  expectPattern,
+  expectText,
+  type ConditionSpec,
+  type EffectSpec,
+  type Fields,
+  type RuleContext,
+  type RuleRegistry,
+  type Validator,
+} from './rules';
 
 /** Level data: when this event happens, if these conditions hold, apply these effects. */
 export interface TriggerDefinition {
@@ -17,6 +29,16 @@ export interface TriggerFiring {
   readonly trigger: string;
   /** The `seq` of the event that fired it. */
   readonly event: number;
+}
+
+/** Checks a trigger from level data. IDs are checked for uniqueness by the caller. */
+export function validateTrigger(trigger: Fields, check: Validator): void {
+  expectFields(trigger, check, ['id', 'when', 'if', 'then', 'once']);
+  expectText(trigger, check, 'id');
+  expectPattern(trigger, check, 'when');
+  expectList(trigger, check, 'if', { optional: true }).forEach((spec, index) => check.condition(spec, `if[${index}]`));
+  expectList(trigger, check, 'then').forEach((spec, index) => check.effect(spec, `then[${index}]`));
+  expectBoolean(trigger, check, 'once', { optional: true });
 }
 
 /** Runs a level's triggers as events happen, in the order the level lists them. */

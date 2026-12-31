@@ -3,7 +3,7 @@ import { Random } from '../sim/random';
 import { createTimeScale } from '../sim/time';
 import { defineCoreRules } from './coreRules';
 import { EventSystem, type GameEvent } from './events';
-import { RuleRegistry, type RuleContext, type Validator } from './rules';
+import { RuleRegistry, createValidator, type RuleContext } from './rules';
 
 /**
  * A small world for testing rules and triggers on their own: one tick per game minute, so
@@ -28,20 +28,19 @@ export function ruleHarness(initialFacts: Facts = {}) {
 }
 
 /** A validator that records errors as `path: message`, knowing the IDs given. */
-export function recordingValidator(
-  rules: RuleRegistry,
+export function recordingValidator<C extends RuleContext>(
+  rules: RuleRegistry<C>,
   known: Readonly<Record<string, readonly string[]>> = {},
 ): { readonly errors: string[]; condition(spec: unknown): void; effect(spec: unknown): void } {
   const errors: string[] = [];
-  const at = (path: string): Validator => ({
-    error: (param, message) => void errors.push(`${path}${param}: ${message}`),
-    condition: (spec, param) => rules.validateCondition(spec, at(`${path}${param}.`)),
-    effect: (spec, param) => rules.validateEffect(spec, at(`${path}${param}.`)),
-    knows: (kind, id) => known[kind]?.includes(id) ?? false,
-  });
+  const check = createValidator(
+    rules,
+    (kind, id) => known[kind]?.includes(id) ?? false,
+    (error) => void errors.push(error),
+  );
   return {
     errors,
-    condition: (spec) => rules.validateCondition(spec, at('')),
-    effect: (spec) => rules.validateEffect(spec, at('')),
+    condition: (spec) => rules.validateCondition(spec, check),
+    effect: (spec) => rules.validateEffect(spec, check),
   };
 }

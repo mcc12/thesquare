@@ -17,11 +17,13 @@ function validateNpcTask(spec: RuleSpec, check: Validator): void {
  */
 export function defineNpcRules<C extends NpcRuleContext>(rules: RuleRegistry<C>): RuleRegistry<C> {
   rules.defineEffect('npc-add-task', {
+    params: ['npc', 'task'],
     apply: (spec, context) => void context.npcs.addTask(spec.npc as string, spec.task as string, context.cause),
     validate: validateNpcTask,
   });
 
   rules.defineEffect('npc-cancel-task', {
+    params: ['npc', 'task'],
     apply: (spec, context) => void context.npcs.cancelTask(spec.npc as string, spec.task as string, context.cause),
     validate: validateNpcTask,
   });

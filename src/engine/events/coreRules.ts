@@ -21,6 +21,7 @@ const comparisons = ['equals', 'notEquals', 'atLeast', 'atMost'] as const;
  */
 export function defineCoreRules<C extends RuleContext>(rules: RuleRegistry<C>): RuleRegistry<C> {
   rules.defineCondition('fact', {
+    params: ['key', ...comparisons],
     // A missing fact counts as null.
     test(spec, { facts }) {
       const value = facts.get(spec.key as string) ?? null;
@@ -46,12 +47,14 @@ export function defineCoreRules<C extends RuleContext>(rules: RuleRegistry<C>): 
   });
 
   rules.defineCondition('all', {
+    params: ['conditions'],
     test: (spec, context, registry) => registry.test(spec.conditions as ConditionSpec[], context),
     validate: (spec, check) =>
       expectList(spec, check, 'conditions').forEach((item, index) => check.condition(item, `conditions[${index}]`)),
   });
 
   rules.defineCondition('any', {
+    params: ['conditions'],
     test: (spec, context, registry) =>
       (spec.conditions as ConditionSpec[]).some((condition) => registry.test([condition], context)),
     validate: (spec, check) =>
@@ -59,16 +62,19 @@ export function defineCoreRules<C extends RuleContext>(rules: RuleRegistry<C>): 
   });
 
   rules.defineCondition('not', {
+    params: ['condition'],
     test: (spec, context, registry) => !registry.test([spec.condition as ConditionSpec], context),
     validate: (spec, check) => check.condition(spec.condition, 'condition'),
   });
 
   rules.defineCondition('chance', {
+    params: ['probability'],
     test: (spec, { random }) => random.chance(spec.probability as number),
     validate: (spec, check) => expectNumber(spec, check, 'probability', { min: 0, max: 1 }),
   });
 
   rules.defineEffect('set-fact', {
+    params: ['key', 'value'],
     apply: (spec, { facts }) => void facts.set(spec.key as string, spec.value as FactValue),
     validate(spec, check) {
       expectText(spec, check, 'key');
@@ -77,6 +83,7 @@ export function defineCoreRules<C extends RuleContext>(rules: RuleRegistry<C>): 
   });
 
   rules.defineEffect('add-to-fact', {
+    params: ['key', 'amount'],
     // A missing fact counts as 0.
     apply(spec, { facts }) {
       const key = spec.key as string;
@@ -93,6 +100,7 @@ export function defineCoreRules<C extends RuleContext>(rules: RuleRegistry<C>): 
   });
 
   rules.defineEffect('emit', {
+    params: ['event', 'payload', 'afterMinutes'],
     apply(spec, context) {
       const delay = minutesToTicks(context.time, (spec.afterMinutes as number | undefined) ?? 0);
       context.emit(spec.event as string, (spec.payload as EventPayload | undefined) ?? {}, delay);

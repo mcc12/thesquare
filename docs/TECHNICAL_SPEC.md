@@ -99,6 +99,14 @@ The created detective is saved once and shared by all stories. Notebook and prog
 - The next level uses flags as conditions on characters, schedules, clues and dialogue. It is one level package with variants, not one copy per combination.
 - Tests check that every combination can be produced by Level 1 and that Level 2 is winnable from each.
 
+### 4.3 Level format
+
+A level is plain data (`LevelDefinition` in `engine/loader/types.ts`): `id`, `seed`, `time` (start clock and ticks per game minute), `loop` (events that resolve the crime, aftermath, hard limit and win conditions), `flags` (`uses` from the previous level and `exports` for the next), `places`, `travel` (a default time and two-way routes), `facts`, `npcs` and `triggers`.
+
+- **Variants.** Places, NPCs, schedule entries and triggers take `ifFlags`, such as `ifFlags: { salAlive: false }`, and are included only when every listed flag matches. `factVariants` replace or add facts the same way. (`when` is not used for this, because a trigger's `when` is its event.)
+- **Validation.** Every combination of the flags a level uses is validated, so a reference that only breaks in one variant is still caught. Errors give the path to the field at fault, with the flags that cause it when they don't apply everywhere, such as `with salAlive=false: triggers.visit.then[0].npc: no npc "sal"`. Unknown fields are errors, so misspellings are caught.
+- **Loading.** `loadLevel` validates, requires a value for every flag in `uses`, then resolves the variant into a `ResolvedLevel`. Rules come from `createRuleRegistry(story)`: the engine's own, then the story's.
+
 ## 5. Time and the loop
 
 - The simulation uses a **fixed timestep** of 10 ticks per real second, independent of frame rate. Rendering interpolates between ticks.
