@@ -103,7 +103,7 @@ The detective walks the Sixpenny Block in 3D. Their movement is part of the simu
 6. [x] **Grey-box renderer:** low-poly geometry built from the map (ground, walls, floors, roofs, doors and stairs) in noir greys with amber accents, a shadow-casting moon and a fill light. The detective is the spike figure, playing idle or walk, smoothed between ticks. This replaces the starter cube.
 7. [x] **Click, tap and keys:** clicking or tapping the ground walks there, and a tap is told apart from a drag by how far the pointer moved. WASD and the arrow keys walk relative to the camera and cancel a path. Taps on the HUD never reach the world. Every device produces the same intents. The hint explains the controls for the player's input, in all three languages.
 8. [x] **Camera:** follows the detective with limited pitch and distance and no panning. Dragging with the mouse or one finger rotates it; the wheel or a pinch zooms.
-9. [ ] **Cutaway:** the roof and upper floors of the building the detective is in are hidden, and walls between the camera and the detective fade.
+9. [x] **Cutaway:** the roof and upper floors of the building the detective is in are hidden, and walls between the camera and the detective are cut down, along with anything else in the way.
 10. [ ] **Browser tests:** on a desktop and on phones in both orientations, clicks, taps and keys move the detective, a drag rotates the camera without moving them, a pinch zooms, and screenshots are saved for review.
 
 **Done when:** the detective can walk the whole block with mouse, keyboard or touch, on desktop and on a phone.

@@ -39,13 +39,6 @@ describe('clicking the block', () => {
     expect(click({ x: 2.5, y: 20, z: 3.5 }, { x: 2.5, y: 6, z: 3.5 })).toBeNull();
   });
 
-  it('looks past hidden pieces to the floor inside', () => {
-    const from = { x: 2.5, y: 20, z: 3.5 };
-    const hit = pickBlock(model.pieces, from, { x: 0, y: -1, z: 0 }, (piece) => piece.level > 0)!;
-
-    expect(walkTargetAt(grid, hit, { x: 0, y: -1, z: 0 })).toEqual({ level: 0, x: 2.5, z: 3.5 });
-  });
-
   it('misses everything when looking at the sky', () => {
     expect(pickBlock(model.pieces, { x: 4, y: 20, z: 4 }, { x: 0, y: 1, z: 0 })).toBeNull();
   });

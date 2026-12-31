@@ -8,7 +8,7 @@ export interface PickHit {
 }
 
 /** Where a ray enters a box, and whether through a horizontal face, or null when it misses. */
-function enter(box: Box, origin: Vec3, direction: Vec3): { distance: number; top: boolean } | null {
+export function rayEntry(box: Box, origin: Vec3, direction: Vec3): { distance: number; top: boolean } | null {
   let near = -Infinity;
   let far = Infinity;
   let top = false;
@@ -29,17 +29,11 @@ function enter(box: Box, origin: Vec3, direction: Vec3): { distance: number; top
   return near <= far && near >= 0 ? { distance: near, top } : null;
 }
 
-/** The first piece of the block a ray hits, passing through any that are hidden. */
-export function pickBlock(
-  pieces: readonly BlockPiece[],
-  origin: Vec3,
-  direction: Vec3,
-  hidden: (piece: BlockPiece) => boolean = () => false,
-): PickHit | null {
+/** The first piece of the block a ray hits. */
+export function pickBlock(pieces: readonly BlockPiece[], origin: Vec3, direction: Vec3): PickHit | null {
   let best: { distance: number; top: boolean } | null = null;
   for (const piece of pieces) {
-    if (hidden(piece)) continue;
-    const hit = enter(piece.box, origin, direction);
+    const hit = rayEntry(piece.box, origin, direction);
     if (hit && (!best || hit.distance < best.distance)) best = hit;
   }
   if (!best) return null;

@@ -245,10 +245,10 @@ These hold for every story, so authors can predict what NPCs do.
   - The engine keeps the fact `detective.place` as the area they stand in, unchanged in doorways and on links, and emits `detective-arrived` (`place`, `from`) when it changes. Levels may not set this fact, and no NPC may be called `detective`.
   - The simulation uses only arithmetic and square roots for movement, and facing is a direction rather than an angle, so results don't depend on a browser's trig functions.
 - Orbit camera following the detective (`engine/render/followCamera.ts`). Pitch stays between about 14° and 69° from straight down and distance between 6 and 40 m, with no panning. It starts south of the detective, looking north.
-- Buildings between camera and detective fade or cut away. Interiors show when entered.
+- **Cutaway** (`engine/render/cutaway.ts`): the camera must see the detective and the floor around them (5 m to each side, 8 m toward the camera). In the building they are in, the roof and floors above are hidden and the walls on the camera side are cut down to 0.6 m stubs. Any other building or loose piece in the way is cut down the same way, and in the cellar this lifts the ground above. Stairs in their building stay whole. Nothing is see-through. Interiors show when entered or when cut down.
 - WASD and the arrow keys walk relative to camera yaw and cancel any click path. Click an object or NPC to walk over and interact. Gamepad is out of scope for the prototype.
   - Keys are read by physical position, so QWERTZ and other layouts work unchanged.
-  - Clicking a wall walks to its foot. A click with nowhere nearby to stand, such as on a roof, does nothing. Hidden pieces (the cutaway) are clicked through.
+  - Clicking a wall walks to its foot. A click with nowhere nearby to stand, such as on a roof, does nothing. Clicks hit only what is drawn, so they reach into whatever has been cut away.
 - **Touch:** tap the ground to walk there, or an object or NPC to walk over and interact. Drag with one finger to rotate the camera and pinch to zoom. There is no on-screen joystick; tap-to-move replaces WASD. A tap must be told apart from the start of a drag.
 - Input devices map to the same player intents (move to, interact, rotate camera, zoom), so the simulation never knows which device was used.
 
@@ -317,3 +317,4 @@ Milestones and tasks are tracked in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN
 - Can the detective be edited after a new game starts?
 - Which neutral and custom pronoun forms should German and Welsh offer? German has no settled neutral pronoun.
 - Should there be manual save slots?
+- When a building the detective isn't in is cut down, should the people inside be drawn? Hiding them keeps what goes on indoors a secret until the player goes in.
