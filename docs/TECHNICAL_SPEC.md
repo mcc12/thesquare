@@ -120,6 +120,7 @@ A level is plain data (`LevelDefinition` in `engine/loader/types.ts`): `id`, `se
   - Each tick runs the player's intents and the detective's walk, then the events due, then the NPCs, then the events they caused. The player acts between ticks, and what they do is stamped with the tick about to run, the time on the clock.
 - An undisturbed loop is 6,000 ticks (10 minutes). In Level 1 it represents one in-world hour, so 1 game minute = 10 real seconds. Duration and time scale are level data.
 - **Wait:** the player can skip ahead. The simulation runs every tick, only faster, so results are identical to waiting in real time. It stops at a chosen time, on player input, or when someone addresses or confronts the detective. Observations made while waiting are still recorded.
+  - Tapping the pocket watch, or pressing T, offers the next five-minute marks. Waiting runs at 40 times real time (`engine/sim/wait.ts`) with the detective standing still. A walk command, the watch, Escape or opening any screen stops it; looking around doesn't.
 - **Delays extend the loop.** The loop ends a set aftermath period after the crime resolves (Level 1: 4 game minutes), not at a fixed time. If the player's actions cause a chain of events that delays the criminals, the crime and the reset move later.
   - Criminal plan steps are triggered by earlier steps finishing ("10 minutes after the swap"). Unrelated routines keep their clock times.
   - Proposed: each level sets a hard limit (Level 1: 15 real minutes) so the criminals cannot be stalled forever. At the limit the loop resets.
@@ -127,6 +128,7 @@ A level is plain data (`LevelDefinition` in `engine/loader/types.ts`): `id`, `se
 - All randomness comes from a seeded generator owned by the simulation. No `Math.random()` or wall-clock reads in `sim/`.
 - Iteration order of agents and events is fixed.
 - **Reset** discards the world state and rebuilds it from level data. Nothing is "rewound", so state cannot leak between loops.
+  - When a loop ends, time stops on a screen with "wind the watch", which starts the next one. The automatic save is written as that screen appears, so closing the game there loses nothing. The pause menu can wind the watch early, after asking.
 - The notebook lives outside the world state.
 - **Dialogue pauses time**: while the detective is in a conversation, no ticks run, so NPCs, timers and animations hold while the UI stays responsive. The notebook and pause menu do the same.
 - Conversations between NPCs run in game time and can be overheard. Any time cost of talking to the detective must be an explicit effect of the dialogue, such as making an NPC late.

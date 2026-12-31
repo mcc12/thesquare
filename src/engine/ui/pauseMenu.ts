@@ -3,9 +3,10 @@ import type { Localizer } from './i18n/localizer';
 import { buttonItem, rowItem, textItem } from './kit/items';
 import type { ScreenHandle, Screens } from './kit/screens';
 import { theme } from './kit/theme';
+import { confirmWind } from './loopScreens';
 
 /** Time stands still while this is open. Saves and the notebook join it later in milestone 4. */
-export function openPauseMenu(screens: Screens, localizer: Localizer): void {
+export function openPauseMenu(screens: Screens, localizer: Localizer, onWind: () => void): void {
   const handle: ScreenHandle = screens.open({
     build: () => ({
       title: localizer.format('pause-title'),
@@ -20,6 +21,14 @@ export function openPauseMenu(screens: Screens, localizer: Localizer): void {
             }),
           ),
         ),
+        buttonItem({
+          label: localizer.format('wind-watch'),
+          onTap: () =>
+            confirmWind(screens, localizer, () => {
+              handle.close();
+              onWind();
+            }),
+        }),
       ],
       footer: [buttonItem({ label: localizer.format('resume'), onTap: () => handle.close() })],
     }),

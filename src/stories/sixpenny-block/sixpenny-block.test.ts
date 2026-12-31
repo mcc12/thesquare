@@ -7,7 +7,9 @@ import { cellKey, reachableFrom, walkableCells } from '../../engine/nav/reach';
 import { Notebook } from '../../engine/notebook/notebook';
 import { NotebookRecorder } from '../../engine/notebook/recorder';
 import { buildBlockModel, isFlat } from '../../engine/render/blockModel';
-import { tickToClock } from '../../engine/sim/time';
+import { LoopController } from '../../engine/sim/loop';
+import { clockToTick, tickToClock } from '../../engine/sim/time';
+import { Waiting } from '../../engine/sim/wait';
 import { World } from '../../engine/sim/world';
 import { languages } from '../../engine/ui/i18n/languages';
 import { Localizer } from '../../engine/ui/i18n/localizer';
@@ -148,6 +150,22 @@ describe('the Sixpenny Block', () => {
 
     expect(world.events.log.filter((event) => event.type === 'task-started' && event.payload.task === 'lie-low')).toHaveLength(1);
     expect(tickToClock(world.level.time, planted()!.tick) > '23:14').toBe(true);
+  });
+
+  it('stops waiting when Doyle speaks to the detective', () => {
+    const loop = new LoopController(loadLevelOrThrow(level1, { rules }), rules);
+    const waiting = new Waiting(loop, () => void loop.step());
+    const { world } = loop;
+    runTo(world, '23:08');
+    world.input({ type: 'walk-to', target: world.detective!.grid.spot('alley-hatch')! });
+    runTo(world, '23:11');
+    waiting.start(clockToTick(world.level.time, '23:40'));
+    while (waiting.active) waiting.advance(100);
+
+    const spoken = world.events.log.filter((event) => event.type === 'heard' && event.payload.to === 'detective');
+    expect(spoken).toHaveLength(1);
+    expect(spoken[0].tick).toBe(world.elapsed - 1);
+    expect(world.clock < '23:20').toBe(true);
   });
 
   it('records what the detective sees, hears and learns, and keeps it for the next loop', () => {

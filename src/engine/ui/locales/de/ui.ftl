@@ -15,11 +15,22 @@ pause-title = Pause
 pause-language = Sprache
 resume = Weiter
 
+## Watch and reset
+## $start is the clock time each loop begins, such as "23:00".
+
+wait-title = Warten bis …
+cancel = Abbrechen
+reset-title = Die Uhr tickt
+reset-body = Die Nacht ist vorbei. Zieh die Uhr auf, und es ist wieder { $start } Uhr. Du erinnerst dich an alles.
+wind-watch = Uhr aufziehen
+wind-early-title = Die Uhr jetzt aufziehen?
+wind-early-body = Diese Schleife endet hier und die Nacht beginnt von vorn. Dein Notizbuch behält, was du erfahren hast.
+
 ## Placeholder scene
 
 # The name of this language, in this language.
 language-name = Deutsch
 controls-hint = { $input ->
-        [touch] Antippen zum Gehen · Ziehen zum Umsehen · Mit zwei Fingern zoomen · Pause oben rechts
-       *[mouse] Klicken zum Gehen · WASD oder Pfeiltasten · Ziehen zum Umsehen · Scrollen zum Zoomen · Esc: Pause
+        [touch] Antippen zum Gehen · Ziehen zum Umsehen · Mit zwei Fingern zoomen · Uhr antippen zum Warten · Pause oben rechts
+       *[mouse] Klicken zum Gehen · WASD oder Pfeiltasten · Ziehen zum Umsehen · Scrollen zum Zoomen · T: Warten · Esc: Pause
     }

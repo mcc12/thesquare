@@ -3,7 +3,7 @@ import { Container, Text, type Application, type TextDropShadow } from 'pixi.js'
 import type { InputKindTracker } from '../input/inputKind';
 import { uiFont } from './fonts';
 import type { Localizer } from './i18n/localizer';
-import type { Insets } from './kit/layout';
+import { minTouchTarget, type Insets } from './kit/layout';
 import { placeholderHudLayout } from './placeholderLayout';
 
 const shadow: Partial<TextDropShadow> = { color: 0x000000, alpha: 0.45, blur: 24, distance: 2, angle: Math.PI / 2 };
@@ -33,15 +33,17 @@ export function createPlaceholderHud(
     const { width, height } = app.screen;
     const { margin, titleSize, hintSize } = placeholderHudLayout(width, height);
     const safe = insets();
+    // Clear of the corner buttons on the right.
+    const textWidth = width - margin * 2 - safe.left - safe.right - minTouchTarget;
 
     title.text = localizer.format('app-title');
     title.style.fontSize = titleSize;
     title.style.letterSpacing = -0.02 * titleSize;
-    title.style.wordWrapWidth = width - margin * 2 - safe.left - safe.right;
+    title.style.wordWrapWidth = textWidth;
 
     hint.text = localizer.format('controls-hint', { input: input.kind });
     hint.style.fontSize = hintSize;
-    hint.style.wordWrapWidth = width - margin * 2 - safe.left - safe.right;
+    hint.style.wordWrapWidth = textWidth;
     hint.y = title.height + titleSize * 0.1;
 
     hud.position.set(margin + safe.left, margin + safe.top);

@@ -23,7 +23,7 @@ export interface TestHook {
   buttonCentre(label: string): { x: number; y: number } | null;
   /** Which loop this is, starting at 1. */
   loopNumber(): number;
-  /** Runs the loop to its end, so the next one starts. */
+  /** Runs the loop to its end, which brings up the reset screen. */
   finishLoop(): void;
   /** How many entries the notebook holds. */
   notes(): number;
@@ -38,7 +38,7 @@ declare global {
 export interface TestHookOptions {
   readonly loop: LoopController;
   readonly notebook: Notebook;
-  /** Runs one tick as the game does, starting the next loop when one ends. */
+  /** Runs one tick as the game does, saving and showing the reset screen when the loop ends. */
   readonly step: () => void;
   readonly heading: () => Direction;
   readonly stage: Container;
@@ -82,16 +82,14 @@ export function installTestHook({ loop, notebook, step, heading, stage }: TestHo
       loop.world.input({ type: 'walk-to', target });
     },
     skipTo(clock) {
-      const start = loop.loopNumber;
       while (loop.world.clock !== clock) {
+        if (loop.outcome) throw new Error(`The loop ended before ${clock}`);
         step();
-        if (loop.loopNumber !== start) throw new Error(`The loop ended before ${clock}`);
       }
     },
     loopNumber: () => loop.loopNumber,
     finishLoop() {
-      const start = loop.loopNumber;
-      while (loop.loopNumber === start) step();
+      while (!loop.outcome) step();
     },
     notes: () => notebook.entries.length,
   };

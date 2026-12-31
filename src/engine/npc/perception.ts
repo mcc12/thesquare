@@ -86,7 +86,7 @@ export class Perception {
       const dy = (b.level - a.level) * storeyHeight;
       const dz = b.z - a.z;
       if (dx * dx + dy * dy + dz * dz <= speechRange ** 2) {
-        this.options.events.emit('heard', { by, from, line: payload.line });
+        this.options.events.emit('heard', { by, from, line: payload.line, ...(payload.to === undefined ? {} : { to: payload.to }) });
       }
     }
   }

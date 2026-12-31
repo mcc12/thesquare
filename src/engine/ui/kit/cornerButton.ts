@@ -4,13 +4,14 @@ import { TapTracker } from '../../input/gestures';
 import { minTouchTarget, safeRect, type Insets } from './layout';
 import { theme } from './theme';
 
-/** A round icon button pinned to the top-right corner, clear of notches. */
+/** A round icon button pinned to the top-right corner, clear of notches. Higher rows sit below row 0. */
 export function createCornerButton(
   app: Application,
   insets: () => Insets,
   name: string,
   icon: (graphics: Graphics, centre: number) => void,
   onTap: () => void,
+  row = 0,
 ): Container {
   const button = new Container({ eventMode: 'static', cursor: 'pointer', label: name });
   const face = new Graphics();
@@ -32,7 +33,7 @@ export function createCornerButton(
 
   const place = (): void => {
     const area = safeRect(app.screen.width, app.screen.height, insets());
-    button.position.set(area.x + area.width - minTouchTarget, area.y);
+    button.position.set(area.x + area.width - minTouchTarget, area.y + row * (minTouchTarget + theme.gap));
   };
   place();
   app.renderer.on('resize', place);
