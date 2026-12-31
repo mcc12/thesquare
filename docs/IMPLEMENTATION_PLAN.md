@@ -120,7 +120,7 @@ Eddie, Doyle and Lou walk the block on their own timetables, notice things and r
 5. [x] **Perception:** NPCs see each other and the detective along lines of sight on their floor, and hear noises in their area and the ones next to it. Headless tests.
 6. [x] **Reactions:** rules that queue tasks on what an NPC perceives, with a suspicion value for criminals. Doyle moves on a detective loitering in the alley at the swap, and Lou delays if he sees he is watched.
 7. [x] **Debug overlay** (in PixiJS, development builds only): the clock, pause and speed controls, each NPC's task, queue and why, and their paths.
-8. [ ] **Browser tests:** the cast moves in the browser, and being seen interrupts one of them, who then goes back to their day.
+8. [x] **Browser tests:** the cast moves in the browser, and being seen interrupts one of them, who then goes back to their day.
 
 **Done when:** interrupting an NPC changes their day and they recover sensibly.
 
