@@ -81,7 +81,7 @@ Each step comes with its own unit tests. Until navigation exists (milestone 2), 
 6. [x] Reusable NPC controller: clock and event-relative schedules, a priority task queue with preemption, interrupt and fallback rules, reservations, and a recorded cause for every task switch
 7. [x] Reusable level loader: story package format, validation with clear errors, and flag-based variants
 8. [x] Loop controller: crime resolution, aftermath, hard limit, win checks on world state, and reset by rebuilding from data
-9. [ ] Test level in `src/stories/test-block/`, separate from Level 1: 3 NPCs and a short criminal chain that can be delayed
+9. [x] Test level in `src/stories/test-block/`, separate from Level 1: 3 NPCs and a short criminal chain that can be delayed
 10. [ ] Tests: determinism, baseline, delay, reuse and a scripted win
 
 **Done when:** a test runs two full loops of the test level with identical event logs, a delayed event extends the loop, and a full loop runs headless in under a second.
