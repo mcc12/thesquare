@@ -170,6 +170,8 @@ The player mixes **any one way of stopping the bomb** with **any one way of catc
 
 These are the designed methods. The game checks what is true at the end, not which route was taken, so other combinations that work also count.
 
+So far only one combination is built (milestone 5): get the diary page from Mrs. Pruitt, then, once the clues add up to Lou being the bomber, show it to Doyle (before he leaves) and to Sal (to empty the room).
+
 ## Who can die in a winning night
 
 Three people can be lost while the level is still won. These shape [Level 2](STORY_SIXPENNY_BLOCK_LEVEL_2.md).

@@ -23,6 +23,8 @@ cancel = Abbrechen
 reset-title = Die Uhr tickt
 reset-body = Die Nacht ist vorbei. Zieh die Uhr auf, und es ist wieder { $start } Uhr. Du erinnerst dich an alles.
 wind-watch = Uhr aufziehen
+won-title = Die Nacht geht gut aus
+won-body = Du hast das Verbrechen verhindert. Diesmal ist es eine Nacht, die man behalten möchte. Zieh die Uhr auf, wenn du sie ab { $start } Uhr noch einmal erleben willst.
 wind-early-title = Die Uhr jetzt aufziehen?
 wind-early-body = Diese Schleife endet hier und die Nacht beginnt von vorn. Dein Notizbuch behält, was du erfahren hast.
 
@@ -35,6 +37,7 @@ by-time = Nach Zeit
 by-person = Nach Person
 close = Schließen
 notebook-empty = Noch nichts notiert.
+notebook-carrying = Dabei
 notebook-conclusions = Schlussfolgerungen
 notebook-clues = Hinweise
 notebook-clue = Hinweis
@@ -66,6 +69,13 @@ replace = Ersetzen
 load-title = Diesen Spielstand laden?
 load-body = Diese Nacht endet hier. Nicht Gespeichertes geht verloren.
 load = Laden
+
+## Notices
+## $text is a clue or conclusion, and $item is an item's name.
+
+notice-noted = Notiert: { $text }
+notice-item = Neu dabei: { $item }
+sound-explosion = [Eine Explosion erschüttert den Block]
 
 ## Talking
 ## $person is a name, $label is something the detective can say and $minutes is how long saying it takes.

@@ -1,9 +1,10 @@
 # The Square
 
 A 1930s mystery game built with [PixiJS](https://pixijs.com/) and
-[`@pixi/3d`](https://www.npmjs.com/package/@pixi/3d). So far you can walk the
-detective around a grey-box Sixpenny Block. See [docs](docs/IMPLEMENTATION_PLAN.md)
-for the plan.
+[`@pixi/3d`](https://www.npmjs.com/package/@pixi/3d). The first level, "Last Call",
+can now be solved one way, on a grey-box Sixpenny Block. See
+[docs](docs/IMPLEMENTATION_PLAN.md) for the plan (the story notes there contain
+spoilers).
 
 ## Run locally
 
@@ -23,8 +24,10 @@ press <kbd>E</kbd> to talk to whoever is nearest; time stands still while you ta
 except for choices marked with how long they take. What you learn can give you
 something new to say in a later loop. Each loop is one night: tap the pocket watch, or
 press <kbd>T</kbd>, to wait until a chosen time, and wind the watch when the night
-ends to live it again. Your progress saves automatically at that point. The
-notebook button, or <kbd>N</kbd>, shows what you've seen and heard. Press
+ends to live it again. Your progress saves automatically at that point. New clues and
+things you pick up are announced at the bottom of the screen. The
+notebook button, or <kbd>N</kbd>, shows what you're carrying and what you've seen and
+heard. Press
 <kbd>Esc</kbd>, or the pause button at the top right, for the pause menu, where time
 stands still, you can switch between English, German and Welsh (the choice is
 saved), save or load a game, or wind the watch early. In menus, the arrows or
@@ -48,7 +51,7 @@ doing and why, and the paths they are walking. Production builds leave it out.
   errors, nothing drawn outside the canvas, the title screen and character creation,
   the pause menu and language switching,
   walking, turning and zooming the camera, waiting, the loop reset and autosave, the
-  notebook, saving and loading, and dialogue that opens up across loops.
+  notebook, new-clue notices, saving and loading, and dialogue that opens up across loops.
   Screenshots are saved in `test-results/` for review. Add
   `--project=phone` to run one device. The first time, run
   `npx playwright install chromium`.

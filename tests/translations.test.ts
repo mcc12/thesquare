@@ -48,6 +48,8 @@ const textArgs = {
   place: 'Alley',
   line: 'Evening.',
   label: 'Buy you a coffee.',
+  text: 'Lou bought a clock.',
+  item: "Page from Mrs. Pruitt's diary",
   minutes: 3,
   part: 'Hat',
   value: 'Cap',

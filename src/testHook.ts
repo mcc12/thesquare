@@ -1,4 +1,4 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container, Graphics, Text } from 'pixi.js';
 
 import type { Notebook } from './engine/notebook/notebook';
 import type { Direction } from './engine/sim/detective';
@@ -29,6 +29,8 @@ export interface TestHook {
   finishLoop(): void;
   /** How many entries the notebook holds. */
   notes(): number;
+  /** The notice showing, or null. */
+  notice(): string | null;
 }
 
 declare global {
@@ -109,5 +111,10 @@ export function installTestHook({ loop, notebook, step, heading, headOf, stage }
       while (!loop.outcome) step();
     },
     notes: () => notebook.entries.length,
+    notice() {
+      const view = stage.getChildByLabel('notices');
+      const label = view?.visible ? view.children.find((child) => child instanceof Text) : undefined;
+      return label ? label.text : null;
+    },
   };
 }

@@ -5,6 +5,7 @@ import { Conversation, conversationWith, talkableNpc } from './engine/dialogue/c
 import { attachControls } from './engine/input/controls';
 import { InputKindTracker } from './engine/input/inputKind';
 import { WalkKeys } from './engine/input/walkKeys';
+import { itemFact, itemGained } from './engine/events/coreRules';
 import { createRuleRegistry, loadLevelOrThrow } from './engine/loader/load';
 import { Notebook } from './engine/notebook/notebook';
 import { NotebookRecorder } from './engine/notebook/recorder';
@@ -32,6 +33,7 @@ import { createSafeAreaReader } from './engine/ui/kit/safeArea';
 import { createScreens } from './engine/ui/kit/screens';
 import { openResetScreen, openWaitMenu } from './engine/ui/loopScreens';
 import { createNotebookScreen } from './engine/ui/notebookScreen';
+import { createNotices } from './engine/ui/notices';
 import { openPauseMenu } from './engine/ui/pauseMenu';
 import { createPlaceholderHud } from './engine/ui/placeholderHud';
 import type { SaveSlots } from './engine/ui/saveScreens';
@@ -91,7 +93,9 @@ const rules = createRuleRegistry(manifest);
 const loop = new LoopController(loadLevelOrThrow(level1, { rules }), rules);
 // Observations within a game minute of each other, in any loop, are the same note.
 const notebook = new Notebook(loop.level.time.ticksPerMinute);
-const recorder = new NotebookRecorder(notebook, loop.level);
+const recorder = new NotebookRecorder(notebook, loop.level, (text) =>
+  notices.push(() => localizer.format('notice-noted', { text: localizer.format(text) })),
+);
 /** Whether a saved game belongs to the story and level being played. */
 const canLoad = (game: SaveGame): boolean => game.story === manifest.id && game.level === loop.level.id;
 /** Takes on a detective's name, pronouns and look. */
@@ -105,6 +109,7 @@ const applySave = (game: SaveGame): void => {
   setDetective(game.detective);
   notebook.load(game.notebook);
   loop.reset(game.loop);
+  notices.clear();
 };
 const currentGame = (number = loop.loopNumber): SaveGame => ({
   story: manifest.id,
@@ -121,11 +126,12 @@ const stepGame = (): void => {
   recorder.record(loop.world, loop.loopNumber);
   if (outcome) {
     writeSlot(store, 'auto', currentGame(loop.loopNumber + 1));
-    openResetScreen(screens, localizer, formatClock(loop.level.time.startMinute), windTheWatch);
+    openResetScreen(screens, localizer, outcome.won, formatClock(loop.level.time.startMinute), windTheWatch);
   }
 };
 const windTheWatch = (): void => {
   loop.reset();
+  notices.clear();
   writeSlot(store, 'auto', currentGame());
 };
 const clock = new FixedClock({ step: stepGame });
@@ -149,6 +155,23 @@ attachControls(app, scene.view, keys, () => screens.isOpen, (screen) => {
 });
 const hud = createPlaceholderHud(app, localizer, input, insets);
 const talkPrompt = createTalkPrompt(app, insets, () => talkToNearest());
+const notices = createNotices(app, insets);
+/** The events already looked at for notices, in the world they happened in. */
+let noticed = { world: loop.world, events: 0 };
+/** Puts up notices for what happened that the notebook doesn't record. */
+const readNotices = (): void => {
+  if (noticed.world !== loop.world) noticed = { world: loop.world, events: 0 };
+  const { log } = loop.world.events;
+  for (; noticed.events < log.length; noticed.events++) {
+    const { type, payload } = log[noticed.events]!;
+    if (type === itemGained) {
+      const item = loop.level.items.find(({ id }) => id === payload.item);
+      if (item) notices.push(() => localizer.format('notice-item', { item: localizer.format(item.name) }));
+    } else if (type === 'sound') {
+      notices.push(() => localizer.format(`sound-${String(payload.sound)}`));
+    }
+  }
+};
 const screens = createScreens(app, insets);
 /** Opens a conversation with someone close by. Time only passes for what options cost. */
 const talkTo = (npc: string): void => {
@@ -176,7 +199,9 @@ const talkToNearest = (): void => {
   const npc = talkableNpc(loop.level, loop.world);
   if (npc) talkTo(npc);
 };
-const openNotebook = createNotebookScreen(screens, localizer, notebook, loop.level.time);
+const openNotebook = createNotebookScreen(screens, localizer, notebook, loop.level.time, () =>
+  loop.level.items.filter(({ id }) => loop.world.facts.get(itemFact(id)) === true).map(({ name }) => name),
+);
 const saveSlots: SaveSlots = {
   read: (slot) => readSlot(store, slot),
   canLoad,
@@ -201,6 +226,7 @@ const startNewGame = (profile: DetectiveProfile): void => {
   setDetective(profile);
   notebook.load(new Notebook(loop.level.time.ticksPerMinute).toJSON());
   loop.reset(1);
+  notices.clear();
   writeSlot(store, 'auto', currentGame());
 };
 const openPause = (): void =>
@@ -288,6 +314,8 @@ app.ticker.add((ticker) => {
     const npc = approach.update(loop.level, loop.world);
     if (npc) talkTo(npc);
   }
+  readNotices();
+  notices.update(ticker.deltaMS, screens.isOpen);
   watch.show(loop.level.time, loop.world.elapsed, waiting.active);
   scene.update(loop.world, clock.alpha, ticker);
   debug?.update();

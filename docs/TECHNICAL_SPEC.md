@@ -101,9 +101,9 @@ Each save slot holds one detective, their notebook and their progress (section 8
 
 ### 4.3 Level format
 
-A level is plain data (`LevelDefinition` in `engine/loader/types.ts`): `id`, `seed`, `time` (start clock and ticks per game minute), `loop` (events that resolve the crime, aftermath, hard limit and win conditions), `flags` (`uses` from the previous level and `exports` for the next), `map` (optional: the block, floor by floor), `places`, `travel` (a default time and two-way routes), `facts`, `npcs`, `triggers`, `clues`, `deductions` and `conversations`.
+A level is plain data (`LevelDefinition` in `engine/loader/types.ts`): `id`, `seed`, `time` (start clock and ticks per game minute), `loop` (events that resolve the crime, aftermath, hard limit and win conditions), `flags` (`uses` from the previous level and `exports` for the next), `map` (optional: the block, floor by floor), `places`, `travel` (a default time and two-way routes), `facts`, `items`, `npcs`, `triggers`, `clues`, `deductions` and `conversations`.
 
-- **Variants.** Places, NPCs, schedule entries, triggers, clues, deductions and conversations take `ifFlags`, such as `ifFlags: { salAlive: false }`, and are included only when every listed flag matches. `factVariants` replace or add facts the same way. (`when` is not used for this, because a trigger's `when` is its event.)
+- **Variants.** Places, NPCs, schedule entries, triggers, items, clues, deductions and conversations take `ifFlags`, such as `ifFlags: { salAlive: false }`, and are included only when every listed flag matches. `factVariants` replace or add facts the same way. (`when` is not used for this, because a trigger's `when` is its event.)
 - **Validation.** Every combination of the flags a level uses is validated, so a reference that only breaks in one variant is still caught. Errors give the path to the field at fault, with the flags that cause it when they don't apply everywhere, such as `with salAlive=false: triggers.visit.then[0].npc: no npc "sal"`. Unknown fields are errors, so misspellings are caught.
 - **Maps** (`MapDefinition` in `engine/nav/map.ts`). Each floor is a text grid at a level: 0 is the street, -1 a cellar, 1 the floor above. Every row of every floor is the same width, so floors line up. North is up the page; columns run east along x and rows south along z.
   - Fixed symbols: space is nothing, `#` a wall, `=` a window (blocks walking, not sight) and `+` a door. The legend names every other character as floor in an area, as a marker (one named cell in an area, used for the start, links and spots NPCs go to), or as solid: the street-level footprint of a closed building that has no way in.
@@ -128,7 +128,7 @@ A level is plain data (`LevelDefinition` in `engine/loader/types.ts`): `id`, `se
 - All randomness comes from a seeded generator owned by the simulation. No `Math.random()` or wall-clock reads in `sim/`.
 - Iteration order of agents and events is fixed.
 - **Reset** discards the world state and rebuilds it from level data. Nothing is "rewound", so state cannot leak between loops.
-  - When a loop ends, time stops on a screen with "wind the watch", which starts the next one. The automatic save is written as that screen appears, so closing the game there loses nothing. The pause menu can wind the watch early, after asking.
+  - When a loop ends, time stops on a screen with "wind the watch", which starts the next one. The screen says whether the night was won. The automatic save is written as that screen appears, so closing the game there loses nothing. The pause menu can wind the watch early, after asking.
 - The notebook lives outside the world state.
 - **Dialogue pauses time**: while the detective is in a conversation, no ticks run, so NPCs, timers and animations hold while the UI stays responsive. The notebook and pause menu do the same.
 - Conversations between NPCs run in game time and can be overheard. Any time cost of talking to the detective must be an explicit effect of the dialogue, such as making an NPC late.
@@ -229,6 +229,7 @@ These hold for every story, so authors can predict what NPCs do.
 - Items never carry over; each must be obtained again in every loop where it is needed.
 - Getting an item is always a deliberate choice: the player picks that option. Nothing is handed over or picked up automatically.
 - Because dialogue pauses time, each acquisition has an explicit game-time cost (fetching, haggling, a small favor), shown before the player commits.
+- Items are level data (`items`: an `id` and a `name` message ID). The `give-item` effect puts one in the detective's pockets as a world fact, so a reset takes it back, and `has-item` tests for it. Picking one up is announced on screen, and the notebook lists what is being carried.
 - Dialogue options can require notebook knowledge. This is how knowledge becomes power.
 - **Conversations** (`engine/dialogue/`) are level data. Each names the NPC (`with`), optional `when` conditions, a `start` node and `nodes`. A node is the line the NPC says and the options offered. An option has a `text`, and may have `needs` (clues or deductions the notebook must hold), `when` conditions, `minutes`, `effects` and a `next` node; without `next` the conversation ends. The first conversation listed for an NPC whose conditions hold is the one offered.
   - The detective can talk to someone on their floor, within 2.5 m, in sight, who has a conversation now. Lines said in one are heard like any other, so they go in the notebook. Effects apply at once, and clues and deductions they lead to unlock options in the same conversation.
@@ -248,7 +249,8 @@ These hold for every story, so authors can predict what NPCs do.
 - Records relevant and irrelevant observations alike. The player can filter by person, pin entries and cross them off.
 - Builds a timeline per NPC showing only what the player has witnessed.
 - Persists across loops, and between visits through save slots, versioned so content updates can migrate it.
-- **Notebook screen** (`engine/ui/notebookScreen.ts`): opened from its corner button, the pause menu or N. Time stands still while it's open. It lists conclusions first, then everything by time of night or grouped by person. People, places and levels are named by the story's `person-`, `place-` and `level-` messages.
+- **Notebook screen** (`engine/ui/notebookScreen.ts`): opened from its corner button, the pause menu or N. Time stands still while it's open. It lists what is being carried, then conclusions, then everything by time of night or grouped by person. People, places and levels are named by the story's `person-`, `place-` and `level-` messages.
+- **Notices** (`engine/ui/notices.ts`): a short banner near the bottom of the screen for a newly learned clue or conclusion, an item picked up, or a `sound` event such as the explosion (`sound-` messages). They queue, wait while a menu or conversation is open, and let taps through to the scene. A new loop clears them.
 
 ### Saves
 

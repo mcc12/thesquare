@@ -23,6 +23,8 @@ cancel = Canslo
 reset-title = Mae'r oriawr yn tician
 reset-body = Mae'r noson ar ben. Weindiwch yr oriawr ac mae'n { $start } eto, a chithau'n cofio popeth.
 wind-watch = Weindio'r oriawr
+won-title = Mae'r noson yn gorffen yn dda
+won-body = Fe wnaethoch chi atal y drosedd. Am unwaith, mae hon yn noson werth ei chadw. Weindiwch yr oriawr os ydych am ei byw eto o { $start }.
 wind-early-title = Weindio'r oriawr nawr?
 wind-early-body = Mae'r cylch hwn yn dod i ben yma a'r noson yn dechrau eto. Mae eich llyfr nodiadau yn cadw'r hyn rydych wedi'i ddysgu.
 
@@ -35,6 +37,7 @@ by-time = Yn ôl amser
 by-person = Yn ôl person
 close = Cau
 notebook-empty = Dim byd wedi'i nodi eto.
+notebook-carrying = Yn eich meddiant
 notebook-conclusions = Casgliadau
 notebook-clues = Cliwiau
 notebook-clue = Cliw
@@ -66,6 +69,13 @@ replace = Disodli
 load-title = Llwytho'r gêm hon?
 load-body = Mae heno'n dod i ben yma. Bydd unrhyw beth heb ei gadw yn cael ei golli.
 load = Llwytho
+
+## Notices
+## $text is a clue or conclusion, and $item is an item's name.
+
+notice-noted = Wedi'i nodi: { $text }
+notice-item = Mae gennych chi: { $item }
+sound-explosion = [Ffrwydrad yn ysgwyd y bloc]
 
 ## Talking
 ## $person is a name, $label is something the detective can say and $minutes is how long saying it takes.

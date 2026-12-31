@@ -6,8 +6,17 @@ import type { ScreenHandle, Screens } from './kit/screens';
 import { theme } from './kit/theme';
 import { notebookSections, type NotebookView } from './notebookSections';
 
-/** Returns a function that opens the notebook, which remembers how it was last viewed. */
-export function createNotebookScreen(screens: Screens, localizer: Localizer, notebook: Notebook, time: TimeScale): () => void {
+/**
+ * Returns a function that opens the notebook, which remembers how it was last viewed. `carried`
+ * gives the names of what is in the detective's pockets, as message IDs.
+ */
+export function createNotebookScreen(
+  screens: Screens,
+  localizer: Localizer,
+  notebook: Notebook,
+  time: TimeScale,
+  carried: () => readonly string[],
+): () => void {
   let view: NotebookView = 'time';
   return () => {
     const toggle = (choice: NotebookView) =>
@@ -23,14 +32,20 @@ export function createNotebookScreen(screens: Screens, localizer: Localizer, not
       maxWidth: 560,
       build: () => {
         const sections = notebookSections(notebook, localizer, time, view);
+        const items = carried();
+        const pockets = items.length
+          ? [
+              textItem(localizer.format('notebook-carrying'), { bold: true, color: theme.accent }),
+              ...items.map((name) => textItem(localizer.format(name))),
+            ]
+          : [];
+        const notes = sections.flatMap(({ title, lines }) => [
+          ...(title ? [textItem(title, { bold: true, color: theme.accent })] : []),
+          ...lines.map(({ meta, text }) => noteItem(meta, text)),
+        ]);
         return {
           title: localizer.format('notebook'),
-          body: sections.length
-            ? sections.flatMap(({ title, lines }) => [
-                ...(title ? [textItem(title, { bold: true, color: theme.accent })] : []),
-                ...lines.map(({ meta, text }) => noteItem(meta, text)),
-              ])
-            : [textItem(localizer.format('notebook-empty'), { color: theme.muted })],
+          body: [...pockets, ...(notes.length ? notes : [textItem(localizer.format('notebook-empty'), { color: theme.muted })])],
           footer: [
             rowItem(
               [toggle('time'), toggle('person'), buttonItem({ label: localizer.format('close'), onTap: () => handle.close() })],

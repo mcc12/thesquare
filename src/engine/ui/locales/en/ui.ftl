@@ -21,6 +21,8 @@ cancel = Cancel
 reset-title = The watch ticks
 reset-body = The night is over. Wind the watch and it's { $start } again, and you remember everything.
 wind-watch = Wind the watch
+won-title = The night ends well
+won-body = You stopped the crime. For once, this is a night worth keeping. Wind the watch if you want to live it again from { $start }.
 wind-early-title = Wind the watch now?
 wind-early-body = This loop ends here and the night starts again. Your notebook keeps what you've learned.
 
@@ -33,6 +35,7 @@ by-time = By time
 by-person = By person
 close = Close
 notebook-empty = Nothing noted yet.
+notebook-carrying = Carrying
 notebook-conclusions = Conclusions
 notebook-clues = Clues
 notebook-clue = Clue
@@ -64,6 +67,13 @@ replace = Replace
 load-title = Load this game?
 load-body = Tonight ends here. Anything not saved is lost.
 load = Load
+
+## Notices
+## $text is a clue or conclusion, and $item is an item's name.
+
+notice-noted = Noted: { $text }
+notice-item = You have { $item }.
+sound-explosion = [An explosion shakes the block]
 
 ## Talking
 ## $person is a name, $label is something the detective can say and $minutes is how long saying it takes.

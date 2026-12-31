@@ -139,14 +139,14 @@ Eddie, Doyle and Lou walk the block on their own timetables, notice things and r
 
 ## Milestone 5: Vertical slice
 
-- [ ] Remaining story NPCs and interiors
-- [ ] Items: deliberate acquisition with a game-time cost, use, lose at reset
-- [ ] Two or three background residents, to test sifting early
-- [ ] Baseline crime at 11:56
-- [ ] One winning combination (convince Sal to empty the room, plus Turn Doyle) with its clues
-- [ ] Headless solution test
+- [x] Remaining story NPCs and interiors
+- [x] Items: deliberate acquisition with a game-time cost, use, lose at reset
+- [x] Two or three background residents, to test sifting early
+- [x] Baseline crime at 11:56
+- [x] One winning combination (convince Sal to empty the room, plus Turn Doyle) with its clues
+- [x] Headless solution test
 
-**Done when:** a new player can discover and complete that path.
+**Done when:** a new player can discover and complete that path. The headless test shows it can be completed; whether a new player can discover it still needs playtesting.
 
 ## Milestone 6: Content and polish
 

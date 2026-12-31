@@ -33,12 +33,15 @@ export function openWaitMenu(screens: Screens, localizer: Localizer, choices: re
   });
 }
 
-/** Shown when a loop ends. There is nothing to do but wind the watch and go again. */
-export function openResetScreen(screens: Screens, localizer: Localizer, start: string, onWind: () => void): void {
+/**
+ * Shown when a loop ends, saying whether the night was won. There is nothing to do but wind the
+ * watch and go again.
+ */
+export function openResetScreen(screens: Screens, localizer: Localizer, won: boolean, start: string, onWind: () => void): void {
   const handle: ScreenHandle = screens.open({
     build: () => ({
-      title: localizer.format('reset-title'),
-      body: [textItem(localizer.format('reset-body', { start }))],
+      title: localizer.format(won ? 'won-title' : 'reset-title'),
+      body: [textItem(localizer.format(won ? 'won-body' : 'reset-body', { start }))],
       footer: [
         buttonItem({
           label: localizer.format('wind-watch'),

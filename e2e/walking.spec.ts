@@ -55,8 +55,9 @@ test('clicking or tapping the floor walks there', async ({ page, isMobile }, tes
   await openGame(page);
   const before = await detective(page);
   const { width, height } = viewport(page);
-  // A little to the left of the detective, who starts in the middle of the screen.
-  const position = { x: width / 2 - height * 0.08, y: height / 2 };
+  // Down and to the left of the detective, who starts in the middle of the screen. Rosie stands
+  // up and to the left.
+  const position = { x: width / 2 - height * 0.1, y: height / 2 + height * 0.08 };
 
   const canvas = page.locator('canvas');
   await (isMobile ? canvas.tap({ position }) : canvas.click({ position }));

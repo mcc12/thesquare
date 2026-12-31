@@ -15,6 +15,8 @@ export class NotebookRecorder {
   constructor(
     private readonly notebook: Notebook,
     private readonly level: ResolvedLevel,
+    /** Told of each clue and deduction the first time it is learned, by its message ID. */
+    private readonly onLearn: (text: string) => void = () => {},
   ) {}
 
   /** Records the tick just run. Returns the keys of any clues and deductions newly learned. */
@@ -35,6 +37,7 @@ export class NotebookRecorder {
         const clue = this.level.clues.find((item) => item.id === payload.clue);
         if (clue && this.notebook.learn(loop, 'clue', clue.id, clue.text, at)) {
           learned.push(clue.id);
+          this.onLearn(clue.text);
         }
       }
     }
@@ -48,7 +51,10 @@ export class NotebookRecorder {
     }
 
     if (learned.length > 0) {
-      learned.push(...this.notebook.deduce(loop, this.level.deductions, tick).map((deduction) => deduction.id));
+      for (const deduction of this.notebook.deduce(loop, this.level.deductions, tick)) {
+        learned.push(deduction.id);
+        this.onLearn(deduction.text);
+      }
     }
     return learned;
   }
