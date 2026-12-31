@@ -48,6 +48,8 @@ export function chooseVariant(level: LevelDefinition, flags: FlagValues): Omit<L
     facts,
     npcs: choose(level.npcs, flags).map((npc) => ({ ...npc, schedule: choose(npc.schedule, flags) })),
     triggers: choose(level.triggers ?? [], flags),
+    clues: choose(level.clues ?? [], flags),
+    deductions: choose(level.deductions ?? [], flags),
   };
 }
 
@@ -67,6 +69,8 @@ export function resolveLevel(level: LevelDefinition, flags: FlagValues): Resolve
     facts: chosen.facts ?? {},
     npcs: chosen.npcs,
     triggers: chosen.triggers ?? [],
+    clues: chosen.clues ?? [],
+    deductions: chosen.deductions ?? [],
   };
 }
 

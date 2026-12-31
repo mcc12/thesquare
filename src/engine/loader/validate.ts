@@ -22,7 +22,22 @@ import { isFactValue } from '../sim/facts';
 import { chooseVariant, describeFlags, flagCombinations } from './resolve';
 import type { FlagValues, LevelDefinition } from './types';
 
-const levelFields = ['id', 'seed', 'time', 'loop', 'flags', 'map', 'places', 'travel', 'facts', 'factVariants', 'npcs', 'triggers'];
+const levelFields = [
+  'id',
+  'seed',
+  'time',
+  'loop',
+  'flags',
+  'map',
+  'places',
+  'travel',
+  'facts',
+  'factVariants',
+  'npcs',
+  'triggers',
+  'clues',
+  'deductions',
+];
 
 /** Facts the engine keeps up to date for every NPC, which levels may not set. */
 const engineFacts = (npc: string): string[] => [`${npc}.place`, `${npc}.task`];
@@ -59,7 +74,9 @@ function validateVariantShape(level: Fields, check: Validator): string[] {
     expectIfFlags(npc, nested);
     expectObjects(npc, nested, 'schedule', (entry, inner) => expectIfFlags(entry, inner));
   });
-  expectObjects(level, check, 'triggers', (trigger, nested) => expectIfFlags(trigger, nested), { optional: true });
+  for (const list of ['triggers', 'clues', 'deductions']) {
+    expectObjects(level, check, list, (item, nested) => expectIfFlags(item, nested), { optional: true });
+  }
   expectObject(level, check, 'facts', { optional: true });
   expectObjects(
     level,
@@ -99,6 +116,8 @@ function validateChosen(level: Fields, uses: readonly string[], rules: RuleRegis
   const places = Array.isArray(level.places) ? level.places : [];
   const npcs = Array.isArray(level.npcs) ? level.npcs : [];
   const triggers = Array.isArray(level.triggers) ? level.triggers : [];
+  const clues = Array.isArray(level.clues) ? level.clues : [];
+  const deductions = Array.isArray(level.deductions) ? level.deductions : [];
   const npcPath = pathFor('npcs', npcs);
   const triggerPath = pathFor('triggers', triggers);
 
@@ -108,6 +127,7 @@ function validateChosen(level: Fields, uses: readonly string[], rules: RuleRegis
     ['marker', isFields(level.map) ? legendMarkers(level.map) : new Set<string>()],
     ['npc', uniqueIds(npcs, silent, npcPath)],
     ['flag', new Set(uses)],
+    ['clue', uniqueIds(clues, silent, pathFor('clues', clues))],
     [
       'task',
       new Set(
@@ -229,6 +249,65 @@ function validateChosen(level: Fields, uses: readonly string[], rules: RuleRegis
   triggers.forEach((trigger, index) => {
     if (isFields(trigger)) {
       validateTrigger(trigger, check.at(triggerPath(index)));
+    }
+  });
+
+  validateNotes(clues, deductions, check);
+}
+
+/** Checks clues and deductions: unique IDs, and every deduction reachable from the clues. */
+function validateNotes(clues: readonly unknown[], deductions: readonly unknown[], check: Validator): void {
+  const clueIds = uniqueIds(clues, check, pathFor('clues', clues));
+  const deductionPath = pathFor('deductions', deductions);
+  const deductionIds = uniqueIds(deductions, check, deductionPath);
+  clues.forEach((clue, index) => {
+    if (!isFields(clue)) return;
+    const nested = check.at(pathFor('clues', clues)(index));
+    expectFields(clue, nested, ['id', 'text']);
+    expectText(clue, nested, 'id');
+    expectText(clue, nested, 'text');
+  });
+
+  const needs = new Map<string, string[]>();
+  deductions.forEach((deduction, index) => {
+    if (!isFields(deduction)) return;
+    const nested = check.at(deductionPath(index));
+    expectFields(deduction, nested, ['id', 'text', 'needs']);
+    expectText(deduction, nested, 'id');
+    expectText(deduction, nested, 'text');
+    if (typeof deduction.id === 'string' && clueIds.has(deduction.id)) {
+      nested.error('id', `"${deduction.id}" is also a clue`);
+    }
+    const list = expectList(deduction, nested, 'needs');
+    if (Array.isArray(deduction.needs) && list.length === 0) {
+      nested.error('needs', 'needs at least one clue');
+    }
+    list.forEach((key, at) => {
+      if (typeof key !== 'string' || (!clueIds.has(key) && !deductionIds.has(key))) {
+        nested.error(`needs[${at}]`, `no clue or deduction "${String(key)}"`);
+      }
+    });
+    if (typeof deduction.id === 'string') {
+      needs.set(deduction.id, list.filter((key): key is string => typeof key === 'string'));
+    }
+  });
+
+  const held = new Set(clueIds);
+  for (let found = true; found; ) {
+    found = false;
+    for (const [id, list] of needs) {
+      if (!held.has(id) && list.every((key) => held.has(key))) {
+        held.add(id);
+        found = true;
+      }
+    }
+  }
+  deductions.forEach((deduction, index) => {
+    const id = isFields(deduction) ? deduction.id : undefined;
+    const list = typeof id === 'string' ? needs.get(id) : undefined;
+    // Missing clues are reported above; what is left is deductions that depend on each other.
+    if (list?.every((key) => clueIds.has(key) || deductionIds.has(key)) && !held.has(id as string)) {
+      check.at(deductionPath(index)).error('needs', 'can never be reached');
     }
   });
 }

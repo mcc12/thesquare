@@ -165,7 +165,7 @@ describe('validateLevel', () => {
     };
 
     expect(validateLevel(broken, rules)).toEqual([
-      'extra: unknown field; expected id, seed, time, loop, flags, map, places, travel, facts, factVariants, npcs or triggers',
+      'extra: unknown field; expected id, seed, time, loop, flags, map, places, travel, facts, factVariants, npcs, triggers, clues or deductions',
       'seed: must be a number or text',
       'time.start: must be a 24-hour time such as "23:05"',
       'time.ticksPerMinute: must be a whole number',
@@ -229,6 +229,29 @@ describe('validateLevel', () => {
       'triggers.odd.once: must be true or false',
       'with salAlive=false: triggers.visit.then[0].npc: no npc "sal"',
       'with salAlive=false: triggers.odd.then[0].npc: no npc "sal"',
+    ]);
+  });
+
+  it('checks clues and deductions, including ones that can never be reached', () => {
+    const level = {
+      ...base(),
+      triggers: [{ id: 'bell', when: { type: 'bell' }, then: [{ type: 'learn', clue: 'noise' }] }],
+      clues: [{ id: 'bell-heard', text: 'clue-bell' }],
+      deductions: [
+        { id: 'a', text: 'a-text', needs: ['b'] },
+        { id: 'b', text: 'b-text', needs: ['a', 'bell-heard'] },
+        { id: 'c', text: 'c-text', needs: ['bell-heard', 'smell'] },
+        { id: 'bell-heard', text: 'c-text', needs: [] },
+      ],
+    };
+
+    expect(validateLevel(level, rules)).toEqual([
+      'triggers.bell.then[0].clue: no clue "noise"',
+      'deductions.c.needs[1]: no clue or deduction "smell"',
+      'deductions.bell-heard.id: "bell-heard" is also a clue',
+      'deductions.bell-heard.needs: needs at least one clue',
+      'deductions.a.needs: can never be reached',
+      'deductions.b.needs: can never be reached',
     ]);
   });
 

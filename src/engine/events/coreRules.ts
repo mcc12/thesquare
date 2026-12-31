@@ -14,10 +14,13 @@ import {
 
 const comparisons = ['equals', 'notEquals', 'atLeast', 'atMost'] as const;
 
+/** Emitted by the `learn` effect, with `clue`; the notebook records it. */
+export const clueLearned = 'clue-learned';
+
 /**
  * Adds the rules every level can use:
  * - conditions `fact`, `all`, `any`, `not` and `chance`
- * - effects `set-fact`, `add-to-fact` and `emit`
+ * - effects `set-fact`, `add-to-fact`, `emit` and `learn {clue}`, which adds a clue to the notebook
  */
 export function defineCoreRules<C extends RuleContext>(rules: RuleRegistry<C>): RuleRegistry<C> {
   rules.defineCondition('fact', {
@@ -110,6 +113,12 @@ export function defineCoreRules<C extends RuleContext>(rules: RuleRegistry<C>): 
       expectPayload(spec, check, 'payload', { optional: true });
       expectNumber(spec, check, 'afterMinutes', { optional: true, min: 0 });
     },
+  });
+
+  rules.defineEffect('learn', {
+    params: ['clue'],
+    apply: (spec, context) => context.emit(clueLearned, { clue: spec.clue as string }),
+    validate: (spec, check) => expectText(spec, check, 'clue', { kind: 'clue' }),
   });
 
   return rules;

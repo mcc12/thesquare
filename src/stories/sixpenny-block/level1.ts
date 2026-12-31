@@ -70,5 +70,44 @@ export const level1 = defineLevel({
         { type: 'npc-add-task', npc: 'lou', task: 'lie-low' },
       ],
     },
+    // What the detective can learn (story notes, "Clues").
+    {
+      id: 'note-lou-clock',
+      while: [
+        { type: 'fact', key: 'lou.task', equals: 'buy-clock' },
+        { type: 'fact', key: 'lou.place', equals: 'pawn-shop' },
+        { type: 'sees', by: 'detective', who: 'lou' },
+      ],
+      then: [{ type: 'learn', clue: 'lou-clock' }],
+    },
+    {
+      id: 'note-lou-swap',
+      while: [
+        { type: 'fact', key: 'lou.task', equals: 'swap' },
+        { type: 'fact', key: 'lou.place', equals: 'alley' },
+        { type: 'sees', by: 'detective', who: 'lou' },
+      ],
+      then: [{ type: 'learn', clue: 'lou-swap' }],
+    },
+    {
+      id: 'note-doyle-stock',
+      when: { type: 'heard', where: { by: 'detective', line: 'doyle-stock' } },
+      then: [{ type: 'learn', clue: 'doyle-stock' }],
+    },
+    {
+      id: 'note-lou-call',
+      when: { type: 'heard', where: { by: 'detective', line: 'lou-call' } },
+      then: [{ type: 'learn', clue: 'lou-call' }],
+    },
+  ],
+  clues: [
+    { id: 'lou-clock', text: 'clue-lou-clock' },
+    { id: 'lou-swap', text: 'clue-lou-swap' },
+    { id: 'doyle-stock', text: 'clue-doyle-stock' },
+    { id: 'lou-call', text: 'clue-lou-call' },
+  ],
+  deductions: [
+    { id: 'lou-bomb', text: 'deduction-lou-bomb', needs: ['lou-clock', 'lou-swap', 'lou-call'] },
+    { id: 'doyle-unaware', text: 'deduction-doyle-unaware', needs: ['doyle-stock', 'lou-bomb'] },
   ],
 });

@@ -1,7 +1,7 @@
 import type { Container } from 'pixi.js';
 
 import type { Direction } from './engine/sim/detective';
-import type { LoopController } from './engine/sim/loop';
+import type { LoopController, LoopOutcome } from './engine/sim/loop';
 
 /** What the browser tests can read. Only builds made with `--mode e2e` have it. */
 export interface TestHook {
@@ -28,7 +28,12 @@ declare global {
   }
 }
 
-export function installTestHook(loop: LoopController, heading: () => Direction, stage: Container): void {
+export function installTestHook(
+  loop: LoopController,
+  step: () => LoopOutcome | null,
+  heading: () => Direction,
+  stage: Container,
+): void {
   window.testHook = {
     buttonCentre(label) {
       const find = (node: Container): Container | null => {
@@ -67,7 +72,7 @@ export function installTestHook(loop: LoopController, heading: () => Direction, 
     },
     skipTo(clock) {
       while (loop.world.clock !== clock) {
-        if (loop.step()) throw new Error(`The loop ended before ${clock}`);
+        if (step()) throw new Error(`The loop ended before ${clock}`);
       }
     },
   };

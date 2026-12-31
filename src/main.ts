@@ -4,6 +4,8 @@ import { attachControls } from './engine/input/controls';
 import { InputKindTracker } from './engine/input/inputKind';
 import { WalkKeys } from './engine/input/walkKeys';
 import { createRuleRegistry, loadLevelOrThrow } from './engine/loader/load';
+import { Notebook } from './engine/notebook/notebook';
+import { NotebookRecorder } from './engine/notebook/recorder';
 import { browserStore, loadSettings, saveSettings } from './engine/persist/settings';
 import { recentLines } from './engine/npc/lines';
 import { createBlockScene } from './engine/render/blockScene';
@@ -66,9 +68,17 @@ host.prepend(app.canvas);
 // The story menu comes later (milestone 6); for now the game opens on the first Sixpenny level.
 const rules = createRuleRegistry(manifest);
 const loop = new LoopController(loadLevelOrThrow(level1, { rules }), rules);
+// Observations within a game minute of each other, in any loop, are the same note.
+const notebook = new Notebook(loop.level.time.ticksPerMinute);
+const recorder = new NotebookRecorder(notebook, loop.level);
+const stepGame = () => {
+  const outcome = loop.step();
+  recorder.record(loop.world, loop.loopNumber);
+  return outcome;
+};
 const clock = new FixedClock({
   step: () => {
-    if (loop.step()) loop.reset();
+    if (stepGame()) loop.reset();
   },
 });
 const scene = await createBlockScene(app, loop.level.map!, loop.level.npcs);
@@ -112,7 +122,7 @@ window.addEventListener('keydown', (event) => {
 });
 // Added last, so it sits above everything else.
 debug = debugModule?.createDebugOverlay({ app, loop, clock, toScreen: scene.toScreen });
-if (import.meta.env.MODE === 'e2e') installTestHook(loop, scene.heading, app.stage);
+if (import.meta.env.MODE === 'e2e') installTestHook(loop, stepGame, scene.heading, app.stage);
 
 function applyLanguage(): void {
   document.documentElement.lang = localizer.language;

@@ -101,9 +101,9 @@ The created detective is saved once and shared by all stories. Notebook and prog
 
 ### 4.3 Level format
 
-A level is plain data (`LevelDefinition` in `engine/loader/types.ts`): `id`, `seed`, `time` (start clock and ticks per game minute), `loop` (events that resolve the crime, aftermath, hard limit and win conditions), `flags` (`uses` from the previous level and `exports` for the next), `map` (optional: the block, floor by floor), `places`, `travel` (a default time and two-way routes), `facts`, `npcs` and `triggers`.
+A level is plain data (`LevelDefinition` in `engine/loader/types.ts`): `id`, `seed`, `time` (start clock and ticks per game minute), `loop` (events that resolve the crime, aftermath, hard limit and win conditions), `flags` (`uses` from the previous level and `exports` for the next), `map` (optional: the block, floor by floor), `places`, `travel` (a default time and two-way routes), `facts`, `npcs`, `triggers`, `clues` and `deductions`.
 
-- **Variants.** Places, NPCs, schedule entries and triggers take `ifFlags`, such as `ifFlags: { salAlive: false }`, and are included only when every listed flag matches. `factVariants` replace or add facts the same way. (`when` is not used for this, because a trigger's `when` is its event.)
+- **Variants.** Places, NPCs, schedule entries, triggers, clues and deductions take `ifFlags`, such as `ifFlags: { salAlive: false }`, and are included only when every listed flag matches. `factVariants` replace or add facts the same way. (`when` is not used for this, because a trigger's `when` is its event.)
 - **Validation.** Every combination of the flags a level uses is validated, so a reference that only breaks in one variant is still caught. Errors give the path to the field at fault, with the flags that cause it when they don't apply everywhere, such as `with salAlive=false: triggers.visit.then[0].npc: no npc "sal"`. Unknown fields are errors, so misspellings are caught.
 - **Maps** (`MapDefinition` in `engine/nav/map.ts`). Each floor is a text grid at a level: 0 is the street, -1 a cellar, 1 the floor above. Every row of every floor is the same width, so floors line up. North is up the page; columns run east along x and rows south along z.
   - Fixed symbols: space is nothing, `#` a wall, `=` a window (blocks walking, not sight) and `+` a door. The legend names every other character as floor in an area, as a marker (one named cell in an area, used for the start, links and spots NPCs go to), or as solid: the street-level footprint of a closed building that has no way in.
@@ -238,10 +238,11 @@ These hold for every story, so authors can predict what NPCs do.
 ## 8. The notebook
 
 - Records observed facts: sightings with times, overheard lines, clues and deductions.
+- Observations of the same thing within about a game minute, in any loop, are one entry, which lists the loops it was seen in. Times are in the hour, not real time.
+- Clues are level data (`clues`), granted by the `learn` effect from a trigger or, later, a conversation or item. Deductions (`deductions`) list the clues or other deductions they need and are made as soon as those are held.
 - Records relevant and irrelevant observations alike. The player can filter by person, pin entries and cross them off.
 - Builds a timeline per NPC showing only what the player has witnessed.
 - Persists across loops, and between visits through save slots, versioned so content updates can migrate it.
-- Deductions unlock when their supporting clues are all held.
 
 ### Saves
 

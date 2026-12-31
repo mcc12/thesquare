@@ -2,6 +2,7 @@ import type { EventPattern } from '../events/events';
 import type { ConditionSpec, RuleRegistry } from '../events/rules';
 import type { TriggerDefinition } from '../events/triggers';
 import type { BlockMap, MapDefinition } from '../nav/map';
+import type { Deduction } from '../notebook/notebook';
 import type { NpcDefinition, NpcRuleContext, ScheduleEntry } from '../npc/types';
 import type { Facts } from '../sim/facts';
 import type { TimeScale } from '../sim/time';
@@ -43,9 +44,16 @@ export interface LevelNpc extends Omit<NpcDefinition, 'schedule'>, Variant {
   readonly schedule: readonly LevelScheduleEntry[];
 }
 
+/** Something the detective can learn, added to the notebook by the `learn` effect. */
+export interface ClueDefinition {
+  readonly id: string;
+  /** A message ID. */
+  readonly text: string;
+}
+
 /**
- * One level of a story, as data (technical spec section 4.1). Places, NPCs, schedule entries and
- * triggers may depend on flags from the previous level through `ifFlags`.
+ * One level of a story, as data (technical spec section 4.1). Places, NPCs, schedule entries,
+ * triggers, clues and deductions may depend on flags from the previous level through `ifFlags`.
  */
 export interface LevelDefinition {
   readonly id: string;
@@ -68,6 +76,9 @@ export interface LevelDefinition {
   readonly factVariants?: readonly { readonly ifFlags: FlagValues; readonly facts: Facts }[];
   readonly npcs: readonly LevelNpc[];
   readonly triggers?: readonly (TriggerDefinition & Variant)[];
+  readonly clues?: readonly (ClueDefinition & Variant)[];
+  /** Made by the notebook once every clue or deduction in `needs` is held. */
+  readonly deductions?: readonly (Deduction & Variant)[];
 }
 
 /** A level with its variants chosen for a set of flags, ready to build a world from. */
@@ -85,6 +96,8 @@ export interface ResolvedLevel {
   readonly facts: Facts;
   readonly npcs: readonly NpcDefinition[];
   readonly triggers: readonly TriggerDefinition[];
+  readonly clues: readonly ClueDefinition[];
+  readonly deductions: readonly Deduction[];
 }
 
 /** A story package: its levels in order, and any rules of its own. */

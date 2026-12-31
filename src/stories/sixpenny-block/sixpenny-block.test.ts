@@ -4,6 +4,8 @@ import { createRuleRegistry, loadLevel, loadLevelOrThrow } from '../../engine/lo
 import { cellAt } from '../../engine/nav/map';
 import { NavGrid } from '../../engine/nav/path';
 import { cellKey, reachableFrom, walkableCells } from '../../engine/nav/reach';
+import { Notebook } from '../../engine/notebook/notebook';
+import { NotebookRecorder } from '../../engine/notebook/recorder';
 import { buildBlockModel, isFlat } from '../../engine/render/blockModel';
 import { tickToClock } from '../../engine/sim/time';
 import { World } from '../../engine/sim/world';
@@ -148,18 +150,70 @@ describe('the Sixpenny Block', () => {
     expect(tickToClock(world.level.time, planted()!.tick) > '23:14').toBe(true);
   });
 
-  it('has every line the cast says in all three languages', () => {
-    const lines = loadLevelOrThrow(level1, { rules }).npcs.flatMap((npc) =>
+  it('records what the detective sees, hears and learns, and keeps it for the next loop', () => {
+    const level = loadLevelOrThrow(level1, { rules });
+    const notebook = new Notebook(level.time.ticksPerMinute);
+    const recorder = new NotebookRecorder(notebook, level);
+    const run = (loop: number, marker: string, from: string, until: string): string[] => {
+      const world = new World(level, rules);
+      const learned: string[] = [];
+      while (world.clock !== until) {
+        if (world.clock === from) world.input({ type: 'walk-to', target: world.detective!.grid.spot(marker)! });
+        world.step();
+        learned.push(...recorder.record(world, loop));
+      }
+      return learned;
+    };
+
+    const first = run(1, 'phone', '23:00', '23:30');
+    const heard = notebook.entries.filter((entry) => entry.kind === 'heard').map((entry) => entry.line);
+    const sightings = notebook.entries.filter((entry) => entry.kind === 'sighting').length;
+    run(2, 'phone', '23:00', '23:30');
+
+    expect(first).toContain('lou-call');
+    expect(heard).toContain('lou-call');
+    expect(sightings).toBeGreaterThan(0);
+    expect(notebook.entries.filter((entry) => entry.kind === 'sighting')).toHaveLength(sightings);
+    expect(notebook.entries.every((entry) => entry.loops.join() === '1,2')).toBe(true);
+  });
+
+  it('learns the clock and the swap by watching Lou, and then that there is a bomb', () => {
+    const level = loadLevelOrThrow(level1, { rules });
+    const notebook = new Notebook(level.time.ticksPerMinute);
+    const recorder = new NotebookRecorder(notebook, level);
+    const learned: string[] = [];
+    const visit = (loop: number, marker: string, until: string): void => {
+      const world = new World(level, rules);
+      world.input({ type: 'walk-to', target: world.detective!.grid.spot(marker)! });
+      while (world.clock !== until) {
+        world.step();
+        learned.push(...recorder.record(world, loop));
+      }
+    };
+
+    visit(1, 'pawn-counter', '23:08');
+    visit(2, 'alley-mouth', '23:20');
+    visit(3, 'phone', '23:30');
+
+    expect(learned).toEqual(expect.arrayContaining(['lou-clock', 'lou-swap', 'lou-call', 'lou-bomb']));
+    expect(notebook.knows('lou-bomb')).toBe(true);
+  });
+
+  it('has every line the cast says and every clue in all three languages', () => {
+    const level = loadLevelOrThrow(level1, { rules });
+    const lines = level.npcs.flatMap((npc) =>
       Object.values(npc.tasks).flatMap((task) => task.steps.flatMap((step) => (step.do === 'say' ? [step.line] : []))),
     );
+    const texts = [...level.clues, ...level.deductions].map((note) => note.text);
     const errors: string[] = [];
     const localizer = new Localizer(messages, { onError: (error) => errors.push(error.message) });
     for (const language of languages) {
       localizer.setLanguage(language);
-      for (const line of lines) localizer.format(line);
+      for (const id of [...lines, ...texts]) localizer.format(id);
     }
 
     expect(lines.length).toBeGreaterThan(0);
+    expect(texts.length).toBeGreaterThan(0);
     expect(errors).toEqual([]);
   });
 
