@@ -24,7 +24,12 @@ Follow the structure of the Sixpenny Block story files.
 
 ## Current state
 
-Milestone 0 (foundations) is done: the `engine/` and `stories/` folders with boundary tests, English, German and Welsh messages through Fluent, and a canvas-only placeholder (the starter cube, with its title drawn in PixiJS). Vitest covers unit tests; Playwright checks the page in a real browser on a desktop and an emulated phone in portrait and landscape. Next is milestone 1.
+Milestones 0 and 1 are done.
+
+- **Foundations:** the `engine/` and `stories/` folders with boundary tests, English, German and Welsh messages through Fluent, and a canvas-only placeholder (the starter cube, with its title drawn in PixiJS). Vitest covers unit tests; Playwright checks the page in a real browser on a desktop and an emulated phone in portrait and landscape.
+- **Simulation core (headless):** ticks and a fixed clock, a seeded random generator, the fact store, the event system with data-defined triggers, the NPC controller, the level loader with flag variants, and the loop controller. A small test level in `stories/test-block/` plays a full loop in milliseconds, with tests for determinism, delays, reuse and a scripted win.
+
+Next is milestone 2.
 
 ## How we'll work
 
@@ -82,7 +87,7 @@ Each step comes with its own unit tests. Until navigation exists (milestone 2), 
 7. [x] Reusable level loader: story package format, validation with clear errors, and flag-based variants
 8. [x] Loop controller: crime resolution, aftermath, hard limit, win checks on world state, and reset by rebuilding from data
 9. [x] Test level in `src/stories/test-block/`, separate from Level 1: 3 NPCs and a short criminal chain that can be delayed
-10. [ ] Tests: determinism, baseline, delay, reuse and a scripted win
+10. [x] Tests: determinism, baseline, delay, reuse and a scripted win
 
 **Done when:** a test runs two full loops of the test level with identical event logs, a delayed event extends the loop, and a full loop runs headless in under a second.
 
