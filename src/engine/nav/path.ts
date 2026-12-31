@@ -97,6 +97,7 @@ export class NavGrid {
   private readonly levels: readonly number[];
   private readonly perFloor: number;
   private readonly walkable: Uint8Array;
+  private readonly opaque: Uint8Array;
   private readonly links = new Map<number, LinkStep[]>();
   /** Which private building each cell is in, counting from 1, or 0 for none. */
   private readonly premises: Uint16Array;
@@ -108,9 +109,11 @@ export class NavGrid {
     this.perFloor = map.columns * map.rows;
     this.storey = map.storeyHeight / map.cellSize;
     this.walkable = new Uint8Array(this.levels.length * this.perFloor);
+    this.opaque = new Uint8Array(this.walkable.length);
     map.floors.forEach((floor, index) => {
       floor.cells.forEach((cell, at) => {
         this.walkable[index * this.perFloor + at] = isWalkable(cell) ? 1 : 0;
+        this.opaque[index * this.perFloor + at] = cell.kind === 'wall' || cell.kind === 'solid' ? 1 : 0;
       });
     });
     this.premises = new Uint16Array(this.walkable.length);
@@ -234,6 +237,14 @@ export class NavGrid {
    */
   lineOfSight(a: NavPoint, b: NavPoint): boolean {
     return this.clearLine(a, b, (node) => this.walkable[node] === 1);
+  }
+
+  /**
+   * Whether someone at one point could see the other: both on one floor, with no wall or closed
+   * building between. Windows and doorways can be seen through.
+   */
+  canSee(a: NavPoint, b: NavPoint): boolean {
+    return this.clearLine(a, b, (node) => this.opaque[node] === 0);
   }
 
   /** Whether a straight line between two points on one floor only crosses passable cells. */

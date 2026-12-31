@@ -56,10 +56,15 @@ export const cast: readonly LevelNpc[] = [
         { do: 'enter', at: 'street-east' },
         { do: 'go', to: 'fire-box' },
       ]),
+      // He watches from the mouth of the alley, and steps up to the truck when Lou arrives.
       watch: task([
         { do: 'go', to: 'alley-mouth' },
         { do: 'wait-until', condition: { type: 'fact', key: 'lou.place', equals: 'alley' }, timeoutMinutes: 5 },
+        { do: 'go', to: 'truck-side' },
         { do: 'say', line: 'doyle-stock', to: 'lou' },
+        // Long enough to get Lou's answer.
+        { do: 'wait', minutes: 1 },
+        { do: 'go', to: 'alley-mouth' },
       ]),
       envelope: task([
         { do: 'go', to: 'barbershop-stair' },
@@ -89,7 +94,7 @@ export const cast: readonly LevelNpc[] = [
       swap: task(
         [
           { do: 'go', to: 'truck' },
-          { do: 'wait', minutes: 0.5 },
+          { do: 'wait', minutes: 1 },
           { do: 'effects', effects: [{ type: 'emit', event: 'bomb-planted' }] },
           { do: 'say', line: 'lou-stock' },
         ],

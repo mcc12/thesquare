@@ -5,8 +5,9 @@ import { travelTime } from '../loader/resolve';
 import type { ResolvedLevel } from '../loader/types';
 import { NavGrid } from '../nav/path';
 import { NpcSystem } from '../npc/controller';
+import { Perception } from '../npc/perception';
 import type { NpcRuleContext } from '../npc/types';
-import { Detective, type DetectiveIntent } from './detective';
+import { Detective, detectiveId, type DetectiveIntent } from './detective';
 import { FactStore } from './facts';
 import { Random } from './random';
 import { tickToClock, type Tick } from './time';
@@ -23,6 +24,8 @@ export class World {
   readonly triggers: TriggerSystem<NpcRuleContext>;
   /** The player's body, on levels with a map. */
   readonly detective?: Detective;
+  /** What people see and hear, on levels with a map. */
+  readonly perception?: Perception;
 
   private ticks: Tick = 0;
 
@@ -47,6 +50,14 @@ export class World {
       grid,
       contextFor,
     });
+    if (grid) {
+      this.perception = new Perception({
+        grid,
+        events: this.events,
+        people: [detectiveId, ...this.npcs.ids],
+        body: (id) => (id === detectiveId ? this.detective : this.npcs.body(id)),
+      });
+    }
     this.triggers = new TriggerSystem(level.triggers, this.events, rules, contextFor);
   }
 
@@ -60,12 +71,16 @@ export class World {
     return tickToClock(this.level.time, this.ticks);
   }
 
-  /** Runs one tick: the player's intents and the detective's walk, then events due, NPCs, and the events they caused. */
+  /**
+   * Runs one tick: the player's intents and the detective's walk, then events due, NPCs, what
+   * everyone now sees, and the events all that caused.
+   */
   step(): void {
     const tick = this.ticks;
     this.detective?.update();
     this.events.process(tick);
     this.npcs.update(tick);
+    this.perception?.update();
     this.events.process(tick);
     this.ticks = tick + 1;
     this.events.advance(this.ticks);

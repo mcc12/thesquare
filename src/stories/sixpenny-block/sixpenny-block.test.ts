@@ -107,6 +107,14 @@ describe('the Sixpenny Block', () => {
     expect(failed.map((event) => event.payload)).toEqual([]);
   });
 
+  it('lets Doyle and Lou hear each other over the stock', () => {
+    const world = new World(loadLevelOrThrow(level1, { rules }), rules);
+    while (world.clock !== '23:16') world.step();
+    const heard = world.events.log.flatMap((event) => (event.type === 'heard' ? [`${event.payload.by} ${event.payload.line}`] : []));
+
+    expect(heard).toEqual(expect.arrayContaining(['lou doyle-stock', 'doyle lou-stock']));
+  });
+
   it('has every line the cast says in all three languages', () => {
     const lines = loadLevelOrThrow(level1, { rules }).npcs.flatMap((npc) =>
       Object.values(npc.tasks).flatMap((task) => task.steps.flatMap((step) => (step.do === 'say' ? [step.line] : []))),

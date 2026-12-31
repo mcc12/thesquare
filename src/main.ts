@@ -8,6 +8,7 @@ import { browserStore, loadSettings, saveSettings } from './engine/persist/setti
 import { recentLines } from './engine/npc/lines';
 import { createBlockScene } from './engine/render/blockScene';
 import { FixedClock } from './engine/sim/clock';
+import { detectiveId } from './engine/sim/detective';
 import { LoopController } from './engine/sim/loop';
 import { secondsToTicks } from './engine/sim/time';
 import { createCaptions } from './engine/ui/captions';
@@ -80,9 +81,9 @@ app.ticker.add((ticker) => {
   scene.update(loop.world, clock.alpha, ticker);
   const { events, elapsed } = loop.world;
   captions.show(
-    recentLines(events.log, elapsed, captionTicks).flatMap(({ npc, line }) => {
-      const head = scene.headOf(npc);
-      return head ? [{ key: npc, text: localizer.format(line), ...head }] : [];
+    recentLines(events.log, detectiveId, elapsed, captionTicks).flatMap(({ from, line }) => {
+      const head = scene.headOf(from);
+      return head ? [{ key: from, text: localizer.format(line), ...head }] : [];
     }),
   );
 });

@@ -81,6 +81,11 @@ export class Detective {
     return this.walker.place;
   }
 
+  /** The spot they stand on. On a link, the point they are leaving. */
+  get position(): NavPoint {
+    return this.walker.position;
+  }
+
   /** The corners still to walk through on the current route, ending at its target. */
   get route(): readonly NavPoint[] {
     return this.walker.route;
