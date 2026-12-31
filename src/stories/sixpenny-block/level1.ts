@@ -1,10 +1,11 @@
 import { defineLevel } from '../../engine/loader/load';
+import { cast } from './cast';
 import { map } from './map';
 
 /**
- * Level 1, "Last Call" (docs/STORY_SIXPENNY_BLOCK_LEVEL_1.md), in grey-box: the block, its places
- * and the loop, with nobody on it yet. The cast arrives in milestone 3 and the bomb in milestone 5,
- * so for now every loop runs to the hard limit.
+ * Level 1, "Last Call" (docs/STORY_SIXPENNY_BLOCK_LEVEL_1.md), in grey-box: the block, its places,
+ * the loop, and Eddie, Doyle and Lou. The rest arrive later, with the bomb in milestone 5, so for
+ * now every loop runs to the hard limit.
  */
 export const level1 = defineLevel({
   id: 'sixpenny-block-1',
@@ -43,5 +44,5 @@ export const level1 = defineLevel({
   ],
   travel: { defaultMinutes: 2 },
   facts: { 'bomb.stopped': false, 'lou.caught': false },
-  npcs: [],
+  npcs: cast,
 });

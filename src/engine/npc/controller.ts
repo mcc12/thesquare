@@ -87,7 +87,9 @@ interface Npc {
   readonly id: string;
   readonly definition: NpcDefinition;
   place: string | null;
-  /** Their body, on levels with a map. */
+  /** Whether they are away from the block, rather than on a timed trip. */
+  offBlock: boolean;
+  /** Their body, on levels with a map, while on the block. */
   walker?: Walker;
   /** Metres they can still walk this tick. */
   budget: number;
@@ -124,7 +126,8 @@ const comesBefore = (a: TaskRun, b: TaskRun): boolean =>
  *
  * On a map, NPCs walk: `<npc>.place` is the area they stand in, and `npc-arrived` is emitted each
  * time they walk into another, with `from`. `npc-departed` is emitted when setting off for another
- * area. An interrupted walk stops where it is.
+ * area. An interrupted walk stops where it is. `enter` also emits `npc-arrived`; `exit` emits
+ * `npc-left` and leaves `<npc>.place` null.
  */
 export class NpcSystem<C extends NpcRuleContext> implements NpcCommands {
   /** Every change of active task, with its cause. */
@@ -146,6 +149,7 @@ export class NpcSystem<C extends NpcRuleContext> implements NpcCommands {
         id: definition.id,
         definition,
         place: definition.place,
+        offBlock: definition.place === null,
         budget: 0,
         active: null,
         queue: [],
@@ -153,7 +157,7 @@ export class NpcSystem<C extends NpcRuleContext> implements NpcCommands {
         cancelled: new Set(),
       };
       this.npcs.set(definition.id, npc);
-      if (options.grid) {
+      if (options.grid && definition.place !== null) {
         npc.walker = this.spawn(npc, options.grid, definition.place);
         npc.place = npc.walker.place;
       }
@@ -188,7 +192,7 @@ export class NpcSystem<C extends NpcRuleContext> implements NpcCommands {
     }
   }
 
-  /** An NPC's body on the map, for drawing and perception. */
+  /** An NPC's body on the map, for drawing and perception. Undefined while off the block. */
   body(npcId: string): Walker | undefined {
     return this.npc(npcId).walker;
   }
@@ -425,7 +429,16 @@ export class NpcSystem<C extends NpcRuleContext> implements NpcCommands {
 
     switch (step.do) {
       case 'go':
+        if (npc.offBlock) {
+          return { failed: 'off-block' };
+        }
         return npc.walker ? this.walkTo(npc, npc.walker, step.to, progress) : this.go(npc, step.to, progress);
+      case 'enter':
+        this.enter(npc, step.at);
+        return 'done';
+      case 'exit':
+        this.exit(npc);
+        return 'done';
       case 'wait':
         progress.until ??= now + this.ticks(step.minutes);
         return now >= progress.until ? 'done' : 'waiting';
@@ -498,6 +511,25 @@ export class NpcSystem<C extends NpcRuleContext> implements NpcCommands {
     if (npc.walker && npc.budget > 0) {
       npc.budget = npc.walker.advance(npc.budget);
     }
+  }
+
+  private enter(npc: Npc, at: string): void {
+    if (!npc.offBlock) return;
+    npc.offBlock = false;
+    if (this.options.grid) {
+      npc.walker = this.spawn(npc, this.options.grid, at);
+    }
+    this.arrive(npc, npc.walker?.place ?? at);
+  }
+
+  private exit(npc: Npc): void {
+    if (npc.offBlock) return;
+    const from = npc.place;
+    npc.offBlock = true;
+    npc.walker = undefined;
+    npc.place = null;
+    this.options.facts.set(`${npc.id}.place`, null);
+    this.emit('npc-left', { npc: npc.id, from });
   }
 
   private spawn(npc: Npc, grid: NavGrid, at: string): Walker {

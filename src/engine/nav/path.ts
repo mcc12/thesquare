@@ -98,6 +98,8 @@ export class NavGrid {
   private readonly perFloor: number;
   private readonly walkable: Uint8Array;
   private readonly links = new Map<number, LinkStep[]>();
+  /** Which private building each cell is in, counting from 1, or 0 for none. */
+  private readonly premises: Uint16Array;
   /** Storey height measured in cells, for distances between floors. */
   private readonly storey: number;
 
@@ -111,6 +113,16 @@ export class NavGrid {
         this.walkable[index * this.perFloor + at] = isWalkable(cell) ? 1 : 0;
       });
     });
+    this.premises = new Uint16Array(this.walkable.length);
+    map.buildings
+      .filter((building) => building.private)
+      .forEach((building, index) => {
+        for (const area of building.areas ?? []) {
+          for (const cell of map.areas.get(area)!.cells) {
+            this.premises[this.node(cell)!] = index + 1;
+          }
+        }
+      });
     for (const { between } of map.links) {
       const [a, b] = between.map((end) => this.node(end)!);
       const cost = this.distance(a, b);
@@ -157,7 +169,8 @@ export class NavGrid {
 
   /**
    * The cheapest chain of cells from one cell to another, both included, or undefined when either
-   * can't be walked on or there is no way between them.
+   * can't be walked on or there is no way between them. It only goes inside a private building
+   * that one of the two cells is in, or opens on to.
    */
   findCells(from: CellPosition, to: CellPosition): CellPosition[] | undefined {
     const start = this.node(from);
@@ -165,6 +178,7 @@ export class NavGrid {
     if (start === undefined || goal === undefined || !this.walkable[start] || !this.walkable[goal]) {
       return undefined;
     }
+    const passable = this.passable(start, goal);
     const cost = new Float64Array(this.walkable.length).fill(Infinity);
     const parent = new Int32Array(this.walkable.length).fill(-1);
     const done = new Uint8Array(this.walkable.length);
@@ -184,7 +198,7 @@ export class NavGrid {
         return cells.reverse();
       }
       const visit = (next: number, step: number): void => {
-        if (done[next] || !this.walkable[next]) return;
+        if (done[next] || !passable(next)) return;
         const reached = cost[current] + step;
         if (reached < cost[next]) {
           cost[next] = reached;
@@ -203,7 +217,7 @@ export class NavGrid {
         if (dc !== 0 && dr !== 0) {
           const across = floorStart + row * this.map.columns + c;
           const along = floorStart + r * this.map.columns + column;
-          if (!this.walkable[across] || !this.walkable[along]) continue;
+          if (!passable(across) || !passable(along)) continue;
         }
         visit(floorStart + r * this.map.columns + c, step);
       }
@@ -219,6 +233,11 @@ export class NavGrid {
    * exactly through a corner needs both cells beside it to be walkable.
    */
   lineOfSight(a: NavPoint, b: NavPoint): boolean {
+    return this.clearLine(a, b, (node) => this.walkable[node] === 1);
+  }
+
+  /** Whether a straight line between two points on one floor only crosses passable cells. */
+  private clearLine(a: NavPoint, b: NavPoint, passable: (node: number) => boolean): boolean {
     if (a.level !== b.level) return false;
     const size = this.map.cellSize;
     const level = a.level;
@@ -230,7 +249,10 @@ export class NavGrid {
     let row = Math.floor(z0);
     const endColumn = Math.floor(x1);
     const endRow = Math.floor(z1);
-    const open = (c: number, r: number): boolean => this.isOpen({ level, column: c, row: r });
+    const open = (c: number, r: number): boolean => {
+      const node = this.node({ level, column: c, row: r });
+      return node !== undefined && passable(node);
+    };
     if (!open(column, row)) return false;
 
     const dx = x1 - x0;
@@ -271,12 +293,13 @@ export class NavGrid {
     const cells = this.findCells(this.cellOf(from), this.cellOf(to));
     if (!cells) return undefined;
     const points = [from, ...cells.slice(1, -1).map((cell) => this.pointAt(cell)), to];
+    const passable = this.passable(this.node(cells[0])!, this.node(cells[cells.length - 1])!);
 
     const route: NavPoint[] = [];
     let runStart = 0;
     for (let index = 1; index <= points.length; index++) {
       if (index === points.length || points[index].level !== points[index - 1].level) {
-        route.push(...this.straighten(points.slice(runStart, index)));
+        route.push(...this.straighten(points.slice(runStart, index), passable));
         runStart = index;
       }
     }
@@ -290,18 +313,35 @@ export class NavGrid {
   }
 
   /** Drops the points of a run on one floor that a straight line can skip. */
-  private straighten(run: readonly NavPoint[]): NavPoint[] {
+  private straighten(run: readonly NavPoint[], passable: (node: number) => boolean): NavPoint[] {
     if (run.length <= 2) return [...run];
     const kept = [run[0]];
     let anchor = 0;
     for (let index = anchor + 2; index < run.length; index++) {
-      if (!this.lineOfSight(run[anchor], run[index])) {
+      if (!this.clearLine(run[anchor], run[index], passable)) {
         anchor = index - 1;
         kept.push(run[anchor]);
       }
     }
     kept.push(run[run.length - 1]);
     return kept;
+  }
+
+  /** Which cells a route between two nodes may use: any but private buildings at neither end. */
+  private passable(start: number, goal: number): (node: number) => boolean {
+    const inside = new Set([...this.premisesAt(start), ...this.premisesAt(goal)]);
+    return (node) => this.walkable[node] === 1 && (this.premises[node] === 0 || inside.has(this.premises[node]));
+  }
+
+  /** The private buildings a cell is in, or, for a doorway, opens on to. */
+  private premisesAt(node: number): number[] {
+    const { level, column, row } = this.position(node);
+    const floor = this.map.floors[this.levels.indexOf(level)];
+    if (floor.cells[node % this.perFloor].kind !== 'door') return [this.premises[node]];
+    return steps.map(([dc, dr]) => {
+      const next = this.node({ level, column: column + dc, row: row + dr });
+      return next === undefined ? 0 : this.premises[next];
+    });
   }
 
   private node(position: CellPosition): number | undefined {

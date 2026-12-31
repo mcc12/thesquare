@@ -4,10 +4,14 @@ import type { Tick } from '../sim/time';
 
 /**
  * One thing a task does (technical spec section 6.1, "actions"). Durations are in game minutes.
- * Until navigation exists, `go` is a timed trip between named places.
+ * With a map, `go` walks to an area or marker; without one, it is a timed trip between places.
  */
 export type StepDefinition =
   | { readonly do: 'go'; readonly to: string }
+  /** Comes onto the block at a spot. Nothing happens if already on it. */
+  | { readonly do: 'enter'; readonly at: string }
+  /** Leaves the block from wherever they are. */
+  | { readonly do: 'exit' }
   | { readonly do: 'wait'; readonly minutes: number }
   /** Waits until the condition holds. Without a timeout it may wait for the rest of the loop. */
   | { readonly do: 'wait-until'; readonly condition: ConditionSpec; readonly timeoutMinutes?: number }
@@ -46,8 +50,8 @@ export type ScheduleEntry =
 
 export interface NpcDefinition {
   readonly id: string;
-  /** Where the NPC is when the loop starts. */
-  readonly place: string;
+  /** Where the NPC is when the loop starts, or null if they are not on the block yet. */
+  readonly place: string | null;
   readonly tasks: Readonly<Record<string, TaskDefinition>>;
   readonly schedule: readonly ScheduleEntry[];
 }

@@ -5,6 +5,7 @@ import { cellAt } from '../../engine/nav/map';
 import { NavGrid } from '../../engine/nav/path';
 import { cellKey, reachableFrom, walkableCells } from '../../engine/nav/reach';
 import { buildBlockModel, isFlat } from '../../engine/render/blockModel';
+import { tickToClock } from '../../engine/sim/time';
 import { World } from '../../engine/sim/world';
 import { level1 } from './level1';
 import { manifest } from './manifest';
@@ -71,6 +72,36 @@ describe('the Sixpenny Block', () => {
     expect(detective.pose).toMatchObject({ level: -1, climbing: null });
     expect(world.facts.get('detective.place')).toBe('speakeasy');
     expect([visited[0], visited.at(-1)]).toEqual(['street', 'speakeasy']);
+  });
+
+  it('has Eddie, Doyle and Lou where the undisturbed timeline says', () => {
+    const world = new World(loadLevelOrThrow(level1, { rules }), rules);
+    // Each time is when the story has them there.
+    const timeline: readonly [string, string, string | null][] = [
+      ['23:00', 'lou', 'phone-booth'],
+      ['23:00', 'eddie', null],
+      ['23:05', 'lou', 'pawn-shop'],
+      ['23:10', 'eddie', 'alley'],
+      ['23:13', 'doyle', 'alley'],
+      ['23:14', 'eddie', 'diner'],
+      ['23:14', 'lou', 'alley'],
+      ['23:18', 'eddie', 'alley'],
+      ['23:23', 'eddie', 'alley'],
+      ['23:27', 'eddie', 'diner'],
+      ['23:27', 'lou', 'phone-booth'],
+      ['23:38', 'doyle', 'barbershop-back'],
+      ['23:49', 'doyle', null],
+    ];
+    const found = timeline.map(([time, npc]) => {
+      while (world.clock !== time) world.step();
+      return [time, npc, world.facts.get(`${npc}.place`)];
+    });
+    const planted = world.events.log.find((event) => event.type === 'bomb-planted')!;
+    const failed = world.events.log.filter((event) => event.type === 'task-failed');
+
+    expect(found).toEqual(timeline);
+    expect(tickToClock(world.level.time, planted.tick)).toBe('23:14');
+    expect(failed.map((event) => event.payload)).toEqual([]);
   });
 
   it('draws a floor under every walkable cell, roofs and a ladder over the diner wall', () => {

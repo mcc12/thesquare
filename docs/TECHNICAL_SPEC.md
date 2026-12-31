@@ -109,7 +109,8 @@ A level is plain data (`LevelDefinition` in `engine/loader/types.ts`): `id`, `se
   - Fixed symbols: space is nothing, `#` a wall, `=` a window (blocks walking, not sight) and `+` a door. The legend names every other character as floor in an area, as a marker (one named cell in an area, used for the start, links and spots NPCs go to), or as solid: the street-level footprint of a closed building that has no way in.
   - An area is on one floor, in one piece. Areas off street level must belong to a building, which lists its areas and storeys; its roof is the floor at `storeys`. A closed building lists no areas.
   - Links join markers on neighbouring floors as a stair, ladder or hatch. The start is a marker and a facing.
-  - With a map, every place must be one of its areas, and NPCs start and `go` at an area or a marker. Levels on the same block import the same map. A marker may not share a name with an area.
+  - With a map, every place must be one of its areas, and NPCs start, `go` and `enter` at an area or a marker. An NPC whose `place` is null starts off the block, until an `enter` step. Levels on the same block import the same map. A marker may not share a name with an area.
+  - A building marked `private` is never cut through: routes only go inside to start or end there.
   - `travel` times are only used on levels without a map, where `go` is a timed trip.
 - **Loading.** `loadLevel` validates, requires a value for every flag in `uses`, then resolves the variant into a `ResolvedLevel`. Rules come from `createRuleRegistry(story)`: the engine's own, then the story's.
 
@@ -210,6 +211,7 @@ These hold for every story, so authors can predict what NPCs do.
 - A finished task leaves the NPC idle until the next tick.
 - An interrupted task follows its `onInterrupt` rule. `resume` repeats the interrupted step from its start, `restart` begins again, and `abandon` drops it.
 - An NPC interrupted on a walk stops where it is, finishing a stair or ladder first. On a level without a map, a timed trip ends at its nearer end.
+- `exit` takes an NPC off the block, leaving `<npc>.place` null and emitting `npc-left` (`npc`, `from`); `enter` brings them back at a spot. A `go` while off the block fails with `off-block`.
 - Interruption, failure and completion release reservations. A resumed task claims its reservations again, and fails with `lost-reservation` if someone else took one.
 - Cancelling a task also skips its remaining schedule entries for the loop. Rules can still add it again.
 - Every change of active task is recorded with its cause: a schedule entry, a trigger, a fallback, or the detective.

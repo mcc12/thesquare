@@ -84,6 +84,37 @@ describe('NPCs walking the map', () => {
     ]);
   });
 
+  it('comes on to the block at a spot and leaves it again', () => {
+    const porter: NpcDefinition = {
+      id: 'porter',
+      place: null,
+      tasks: {
+        early: { priority: 30, steps: [{ do: 'go', to: 'desk' }] },
+        round: { priority: 30, steps: [{ do: 'enter', at: 'gate' }, { do: 'go', to: 'desk' }, { do: 'exit' }] },
+      },
+      schedule: [
+        { task: 'early', at: '23:00' },
+        { task: 'round', at: '23:05' },
+      ],
+    };
+    const { facts, system, runTo, timeline } = npcHarness([porter], { grid });
+    expect(system.body('porter')).toBeUndefined();
+    expect(facts.get('porter.place')).toBeNull();
+
+    runTo(5);
+    expect(system.body('porter')!.pose.x).toBeCloseTo(3.7);
+    runTo(40);
+
+    expect(system.body('porter')).toBeUndefined();
+    expect(facts.get('porter.place')).toBeNull();
+    expect(timeline(['task-failed', 'npc-arrived', 'npc-left'])).toEqual([
+      '0 task-failed npc=porter task=early reason=off-block',
+      '5 npc-arrived npc=porter place=yard',
+      '12 npc-arrived npc=porter place=hall from=yard',
+      '19 npc-left npc=porter from=hall',
+    ]);
+  });
+
   it('fails a walk with no way there', () => {
     const { runTo, timeline } = npcHarness([clerk({ errand: walk('shed') })], { grid });
     runTo(0);

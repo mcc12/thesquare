@@ -1,5 +1,6 @@
 import {
   createValidator,
+  expectBoolean,
   expectFields,
   expectList,
   expectNumber,
@@ -57,6 +58,8 @@ export interface BuildingDefinition {
   readonly storeys: number;
   /** Areas inside it, below it or on its roof. A closed building has none and is drawn solid. */
   readonly areas?: readonly string[];
+  /** Nobody cuts through it: routes only go inside to start or end there. */
+  readonly private?: boolean;
 }
 
 /**
@@ -444,7 +447,8 @@ export function validateMap(map: Fields, check: Validator): void {
     check,
     'buildings',
     (building, nested) => {
-      expectFields(building, nested, ['id', 'storeys', 'areas']);
+      expectFields(building, nested, ['id', 'storeys', 'areas', 'private']);
+      expectBoolean(building, nested, 'private', { optional: true });
       expectText(building, nested, 'id');
       const id = typeof building.id === 'string' ? building.id : '';
       if (buildingIds.has(id)) {

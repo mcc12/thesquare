@@ -79,6 +79,26 @@ describe('navigation', () => {
     expect(grid.route(to, from)?.at(-1)).toEqual(from);
   });
 
+  it('only goes inside a private building to start or end there', () => {
+    const map = parseMap({
+      cellSize: 1,
+      storeyHeight: 3,
+      legend: { s: { area: 'street' }, S: { area: 'street', marker: 'start' }, h: { area: 'shop' } },
+      floors: [{ level: 0, rows: ['sssSsss', 's##+##s', 's#hhh#s', 's##+##s', 'sssssss'] }],
+      buildings: [{ id: 'shop', storeys: 1, areas: ['shop'], private: true }],
+      start: { marker: 'start', facing: 'south' },
+    });
+    const grid = new NavGrid(map);
+    const entersShop = (from: NavPoint, to: NavPoint): boolean =>
+      grid.findCells(grid.cellOf(from), grid.cellOf(to))!.some((cell) => cell.column === 3 && cell.row === 2);
+
+    expect(entersShop(at(3, 0), at(3, 4))).toBe(false);
+    expect(grid.route(at(3, 0), at(3, 4))!.length).toBeGreaterThan(2);
+    expect(entersShop(at(3, 2), at(3, 4))).toBe(true);
+    expect(entersShop(at(3, 0), at(2, 2))).toBe(true);
+    expect(entersShop(at(3, 1), at(3, 4))).toBe(true);
+  });
+
   it('breaks ties between equal routes the same way every time', () => {
     const map = plan('#######', '#.....#', '#S###.#', '#.....#', '#######');
     const from = { level: 0, column: 1, row: 2 };

@@ -16,6 +16,8 @@ import type { StepKind } from './types';
 
 const stepFields: Readonly<Record<StepKind, readonly string[]>> = {
   go: ['to'],
+  enter: ['at'],
+  exit: [],
   wait: ['minutes'],
   'wait-until': ['condition', 'timeoutMinutes'],
   use: ['target', 'minutes', 'timeoutMinutes'],
@@ -57,6 +59,9 @@ function validateStep(step: Fields, check: Validator): void {
   switch (kind) {
     case 'go':
       expectSpot(step, check, 'to');
+      break;
+    case 'enter':
+      expectSpot(step, check, 'at');
       break;
     case 'wait':
       expectNumber(step, check, 'minutes', minutes);
@@ -128,7 +133,9 @@ function validateScheduleEntry(npc: string, entry: Fields, check: Validator): vo
 export function validateNpc(npc: Fields, check: Validator): void {
   expectFields(npc, check, ['id', 'place', 'tasks', 'schedule']);
   expectText(npc, check, 'id');
-  expectSpot(npc, check, 'place');
+  if (npc.place !== null) {
+    expectSpot(npc, check, 'place');
+  }
   const id = typeof npc.id === 'string' ? npc.id : '?';
   const tasks = expectObject(npc, check, 'tasks');
   for (const [name, task] of Object.entries(tasks ?? {})) {
