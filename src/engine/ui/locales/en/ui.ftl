@@ -3,8 +3,8 @@
 
 app-title = The Square
 canvas-label = { app-title }: a city block at night. { $input ->
-        [touch] Drag to orbit, pinch to zoom.
-       *[mouse] Drag to orbit, scroll to zoom.
+        [touch] Tap to walk, drag to look around, pinch to zoom.
+       *[mouse] Click or use the arrow keys to walk, drag to look around, scroll to zoom.
     }
 
 ## Placeholder scene
@@ -12,6 +12,6 @@ canvas-label = { app-title }: a city block at night. { $input ->
 # The name of this language, in this language.
 language-name = English
 controls-hint = { $input ->
-        [touch] Drag to orbit · Pinch to zoom · Tap the title: { language-name }
-       *[mouse] Drag to orbit · Scroll to zoom · L: { language-name }
+        [touch] Tap to walk · Drag to look around · Pinch to zoom · Tap the title: { language-name }
+       *[mouse] Click to walk · WASD or arrows · Drag to look around · Scroll to zoom · L: { language-name }
     }

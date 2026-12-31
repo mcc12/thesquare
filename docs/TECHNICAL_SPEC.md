@@ -246,7 +246,9 @@ These hold for every story, so authors can predict what NPCs do.
   - The simulation uses only arithmetic and square roots for movement, and facing is a direction rather than an angle, so results don't depend on a browser's trig functions.
 - Orbit camera with limited pitch and zoom, following the detective. The starter's free orbit will be replaced or constrained.
 - Buildings between camera and detective fade or cut away. Interiors show when entered.
-- WASD is relative to camera yaw and cancels any click path. Click an object or NPC to walk over and interact. Gamepad is out of scope for the prototype.
+- WASD and the arrow keys walk relative to camera yaw and cancel any click path. Click an object or NPC to walk over and interact. Gamepad is out of scope for the prototype.
+  - Keys are read by physical position, so QWERTZ and other layouts work unchanged.
+  - Clicking a wall walks to its foot. A click with nowhere nearby to stand, such as on a roof, does nothing. Hidden pieces (the cutaway) are clicked through.
 - **Touch:** tap the ground to walk there, or an object or NPC to walk over and interact. Drag with one finger to rotate the camera and pinch to zoom. There is no on-screen joystick; tap-to-move replaces WASD. A tap must be told apart from the start of a drag.
 - Input devices map to the same player intents (move to, interact, rotate camera, zoom), so the simulation never knows which device was used.
 

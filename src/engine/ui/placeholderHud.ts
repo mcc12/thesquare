@@ -25,7 +25,8 @@ export function createPlaceholderHud(app: Application, localizer: Localizer, inp
   const hint = new Text({
     style: { fontFamily: uiFont, fill: 0xebebff, wordWrap: true, dropShadow: shadow },
     alpha: 0.7,
-    eventMode: 'none',
+    // Takes its own taps, so they don't walk the detective to whatever is behind it.
+    eventMode: 'static',
   });
   hud.addChild(title, hint);
   app.stage.addChild(hud);

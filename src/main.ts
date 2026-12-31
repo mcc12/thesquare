@@ -1,6 +1,8 @@
 import { Application } from 'pixi.js';
 
+import { attachControls } from './engine/input/controls';
 import { InputKindTracker } from './engine/input/inputKind';
+import { WalkKeys } from './engine/input/walkKeys';
 import { createRuleRegistry, loadLevelOrThrow } from './engine/loader/load';
 import { browserStore, loadSettings, saveSettings } from './engine/persist/settings';
 import { createBlockScene } from './engine/render/blockScene';
@@ -55,7 +57,14 @@ const clock = new FixedClock({
   },
 });
 const scene = await createBlockScene(app, loop.level.map!);
+const keys = new WalkKeys();
+attachControls(app, scene.view, keys, (screen) => {
+  const target = scene.walkTargetAt(screen);
+  if (target) loop.world.input({ type: 'walk-to', target });
+});
 app.ticker.add((ticker) => {
+  const intent = keys.intent(scene.heading(), loop.world);
+  if (intent) loop.world.input(intent);
   clock.advance(ticker.deltaMS);
   scene.update(loop.world, clock.alpha, ticker);
 });

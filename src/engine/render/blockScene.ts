@@ -4,10 +4,12 @@ import { OrbitCamera } from '@pixi/3d/extras';
 import { Assets, type Application, type Ticker } from 'pixi.js';
 
 import type { BlockMap } from '../nav/map';
-import { walkSpeed } from '../sim/detective';
+import { NavGrid, type NavPoint } from '../nav/path';
+import { walkSpeed, type Direction } from '../sim/detective';
 import type { World } from '../sim/world';
 import { blockSizes, buildBlockModel, isFlat, meshArrays, type BlockMaterial, type BlockModel, type BlockPiece } from './blockModel';
 import { figurePose } from './figurePose';
+import { pickBlock, walkTargetAt } from './pick';
 
 type MaterialOptions = NonNullable<ConstructorParameters<typeof Material3D>[0]>;
 
@@ -41,6 +43,10 @@ export interface BlockScene {
   readonly groups: ReadonlyMap<string, Container3D>;
   /** Draws the world between its last two ticks, `alpha` of the way to the latest. */
   update(world: World, alpha: number, ticker: Ticker): void;
+  /** Where a click or tap at this screen position asks the detective to walk, if anywhere. */
+  walkTargetAt(screen: { x: number; y: number }): NavPoint | null;
+  /** The way the camera looks across the ground, for walking with keys. */
+  heading(): Direction;
 }
 
 /**
@@ -157,11 +163,21 @@ export async function createBlockScene(app: Application, map: BlockMap): Promise
     autoUpdate: false,
   });
   const delta = new Vector3();
+  const grid = new NavGrid(map);
+  const hidden = (piece: BlockPiece): boolean => !groups.get(groupKey(piece.buildings, piece.level))?.visible;
 
   return {
     view,
     model,
     groups,
+    walkTargetAt(screen) {
+      const { origin, direction } = view.screenToRay(screen);
+      const hit = pickBlock(model.pieces, origin, direction, hidden);
+      return hit && walkTargetAt(grid, hit, direction);
+    },
+    heading() {
+      return { x: orbit.target.x - camera.position.x, z: orbit.target.z - camera.position.z };
+    },
     update(world, alpha, ticker) {
       const detective = world.detective;
       if (detective) {

@@ -5,8 +5,8 @@
 
 app-title = The Square
 canvas-label = { app-title }: bloc dinas liw nos. { $input ->
-        [touch] Llusgwch i gylchdroi, pinsiwch i chwyddo.
-       *[mouse] Llusgwch i gylchdroi, sgroliwch i chwyddo.
+        [touch] Tapiwch i gerdded, llusgwch i edrych o gwmpas, pinsiwch i chwyddo.
+       *[mouse] Cliciwch neu defnyddiwch y saethau i gerdded, llusgwch i edrych o gwmpas, sgroliwch i chwyddo.
     }
 
 ## Placeholder scene
@@ -14,6 +14,6 @@ canvas-label = { app-title }: bloc dinas liw nos. { $input ->
 # The name of this language, in this language.
 language-name = Cymraeg
 controls-hint = { $input ->
-        [touch] Llusgwch i gylchdroi · Pinsiwch i chwyddo · Tapiwch y teitl: { language-name }
-       *[mouse] Llusgwch i gylchdroi · Sgroliwch i chwyddo · L: { language-name }
+        [touch] Tapiwch i gerdded · Llusgwch i edrych o gwmpas · Pinsiwch i chwyddo · Tapiwch y teitl: { language-name }
+       *[mouse] Cliciwch i gerdded · WASD neu'r saethau · Llusgwch i edrych o gwmpas · Sgroliwch i chwyddo · L: { language-name }
     }
