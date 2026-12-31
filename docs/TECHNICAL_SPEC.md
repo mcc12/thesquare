@@ -185,6 +185,19 @@ Residents pursue goals unrelated to the story, to make the block feel alive and 
 - They can affect the story only by ordinary means, such as being a witness or standing in a doorway. The undisturbed baseline must still play out the same.
 - Fairness: no solution depends solely on a resident unless clues lead to them.
 
+### 6.7 Controller rules
+
+These hold for every story, so authors can predict what NPCs do.
+
+- NPCs update in the order the level lists them. Each tick: queue tasks whose schedule time has come, fail tasks past their deadline, start the best task, then run the active task's steps. Instant steps chain within one tick.
+- A queued task starts once its preconditions hold. It preempts the active task only if its own priority is **strictly** higher; equal priorities go in the order queued.
+- A finished task leaves the NPC idle until the next tick.
+- An interrupted task follows its `onInterrupt` rule. `resume` repeats the interrupted step from its start, `restart` begins again, and `abandon` drops it.
+- An NPC interrupted mid-trip stops at the nearer end of it.
+- Interruption, failure and completion release reservations. A resumed task claims its reservations again, and fails with `lost-reservation` if someone else took one.
+- Cancelling a task also skips its remaining schedule entries for the loop. Rules can still add it again.
+- Every change of active task is recorded with its cause: a schedule entry, a trigger, a fallback, or the detective.
+
 ## 7. World and interaction model
 
 - World state is a set of typed facts (`barrel_3.location = cellar`, `doyle.suspicion = 2`).

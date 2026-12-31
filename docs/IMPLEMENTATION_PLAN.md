@@ -78,7 +78,7 @@ Each step comes with its own unit tests. Until navigation exists (milestone 2), 
 3. [x] Seeded random generator whose state can be saved
 4. [x] World fact store with change notifications
 5. [x] Reusable event system: typed events, a queue ordered by tick then sequence, data-defined triggers (when, if, then), conditions and effects registered by ID, and an event log
-6. [ ] Reusable NPC controller: clock and event-relative schedules, a priority task queue with preemption, interrupt and fallback rules, reservations, and a recorded cause for every task switch
+6. [x] Reusable NPC controller: clock and event-relative schedules, a priority task queue with preemption, interrupt and fallback rules, reservations, and a recorded cause for every task switch
 7. [ ] Reusable level loader: story package format, validation with clear errors, and flag-based variants
 8. [ ] Loop controller: crime resolution, aftermath, hard limit, win checks on world state, and reset by rebuilding from data
 9. [ ] Test level in `src/stories/test-block/`, separate from Level 1: 3 NPCs and a short criminal chain that can be delayed
