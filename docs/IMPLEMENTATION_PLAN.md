@@ -153,7 +153,8 @@ Eddie, Doyle and Lou walk the block on their own timetables, notice things and r
 - [ ] Remaining solution methods (with a headless test each), criminal contingencies and character threads
   - [x] Lou takes the back stair once he has been spotted
   - [x] Stop the swap, Lou's pawn receipt as proof, and Vivian warning the room
-- [ ] All background residents, with their schedules, items and red herrings
+  - [x] Every other solution method in the Level 1 story notes
+- [x] All background residents, with their schedules, items and red herrings (grey-box; Biscuit has no model yet)
 - [x] Notebook pinning and crossing off (filtering by person is the grouped "By person" view)
 - [ ] Performance test with about 20 characters, on desktop and a real mid-range phone
 - [ ] Low-poly noir art (including final character creation parts), animation, audio and captions

@@ -170,12 +170,22 @@ The player mixes **any one way of stopping the bomb** with **any one way of catc
 
 These are the designed methods. The game checks what is true at the end, not which route was taken, so other combinations that work also count.
 
-Built so far:
+Built so far, every method in both tables, in these forms. Each needs the matching clues in the notebook first.
 
-- **Stop the bomb:** warn Eddie so he stays with his truck (stop the swap), or empty the room through Sal or Vivian.
-- **Catch Lou:** turn Doyle with either Mrs. Pruitt's diary page or Lou's pawn receipt from Otto.
+| Method | As built |
+| --- | --- |
+| Stop the swap | Warn Eddie. Doyle does not have to be moved off the alley. |
+| Switch it back | Tell Eddie, with the diary's account, before the barrels go down. He marks the decoy himself. |
+| Defuse it | Borrow Joe's cutters and stand by the barrels for a game minute. No door is locked. |
+| Carry it out | Show Eddie you hold the diary page or receipt, once the barrel is in the cellar. |
+| Empty the room | Sal (with proof), Vivian (with proof, while she sings) or Amos (once the speakeasy is open). |
+| Turn Doyle | Show him the diary page or Lou's pawn receipt. |
+| Picture it | Borrow Walt's camera, watch the swap, then ask Nora to call the precinct. |
+| Fake call | With Otto's keys, the receipt and the overheard call, ask Nora to ring the booth. |
+| Box him in | With the diary page, ask Nora while Lou is on the telephone. |
+| Public accusation | With the receipt and Ruth's dog treats, tell Sal. Biscuit himself is not yet shown. |
 
-Each needs the matching clues in the notebook first. Stopping the swap does not yet require moving Doyle off the alley. The other methods are not built.
+Not built: the decoy and fire contingency, locked doors, and the pistol in Lou's bag.
 
 ## Who can die in a winning night
 
