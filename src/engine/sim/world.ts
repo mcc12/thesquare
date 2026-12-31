@@ -32,8 +32,9 @@ export class World {
   ) {
     this.facts = new FactStore(level.facts);
     this.random = Random.fromSeed(level.seed);
-    if (level.map) {
-      this.detective = new Detective(new NavGrid(level.map), { facts: this.facts, events: this.events });
+    const grid = level.map && new NavGrid(level.map);
+    if (grid) {
+      this.detective = new Detective(grid, { facts: this.facts, events: this.events });
     }
     const contextFor = (cause: string, event?: GameEvent): NpcRuleContext => this.context(cause, event);
     this.npcs = new NpcSystem({
@@ -43,6 +44,7 @@ export class World {
       rules,
       time: level.time,
       travel: travelTime(level.travel),
+      grid,
       contextFor,
     });
     this.triggers = new TriggerSystem(level.triggers, this.events, rules, contextFor);

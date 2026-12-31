@@ -2,6 +2,7 @@ import { defineCoreRules } from '../events/coreRules';
 import { EventSystem, type GameEvent } from '../events/events';
 import { RuleRegistry } from '../events/rules';
 import { TriggerSystem, type TriggerDefinition } from '../events/triggers';
+import type { NavGrid } from '../nav/path';
 import { FactStore, type Facts } from '../sim/facts';
 import { Random } from '../sim/random';
 import { createTimeScale, type Tick } from '../sim/time';
@@ -14,6 +15,8 @@ export interface NpcHarnessOptions {
   readonly triggers?: readonly TriggerDefinition[];
   /** Defaults to 2 minutes between any two places. */
   readonly travel?: TravelTime;
+  /** With a map, NPCs walk it, at 0.2 m a tick. */
+  readonly grid?: NavGrid;
 }
 
 /**
@@ -43,6 +46,7 @@ export function npcHarness(npcs: readonly NpcDefinition[], options: NpcHarnessOp
     rules,
     time,
     travel: options.travel ?? (() => 2),
+    grid: options.grid,
     contextFor,
   });
   const triggers = new TriggerSystem(options.triggers ?? [], events, rules, contextFor);

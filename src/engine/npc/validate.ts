@@ -35,6 +35,16 @@ function expectTask(spec: Fields, check: Validator, param: string, npc: string):
   }
 }
 
+/** Checks where an NPC starts or goes: a place, or on a map a marker. */
+function expectSpot(spec: Fields, check: Validator, param: string): void {
+  const spot = spec[param];
+  if (typeof spot !== 'string' || spot === '') {
+    check.error(param, 'must be text');
+  } else if (!check.knows('place', spot) && !check.knows('marker', spot)) {
+    check.error(param, `no place "${spot}"`);
+  }
+}
+
 function validateStep(step: Fields, check: Validator): void {
   expectOneOf(step, check, 'do', stepKinds);
   const kind = step.do as StepKind;
@@ -46,7 +56,7 @@ function validateStep(step: Fields, check: Validator): void {
   const timeout = { optional: true, min: 0 };
   switch (kind) {
     case 'go':
-      expectText(step, check, 'to', { kind: 'place' });
+      expectSpot(step, check, 'to');
       break;
     case 'wait':
       expectNumber(step, check, 'minutes', minutes);
@@ -118,7 +128,7 @@ function validateScheduleEntry(npc: string, entry: Fields, check: Validator): vo
 export function validateNpc(npc: Fields, check: Validator): void {
   expectFields(npc, check, ['id', 'place', 'tasks', 'schedule']);
   expectText(npc, check, 'id');
-  expectText(npc, check, 'place', { kind: 'place' });
+  expectSpot(npc, check, 'place');
   const id = typeof npc.id === 'string' ? npc.id : '?';
   const tasks = expectObject(npc, check, 'tasks');
   for (const [name, task] of Object.entries(tasks ?? {})) {

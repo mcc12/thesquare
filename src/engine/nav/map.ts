@@ -168,9 +168,18 @@ export function cellCenter(map: BlockMap, position: CellPosition): { x: number; 
 
 /** The area IDs a map's legend names, read leniently so a level can be checked against a broken map. */
 export function legendAreas(map: Fields): Set<string> {
+  return legendNames(map, 'area');
+}
+
+/** The marker IDs a map's legend names, read as leniently. */
+export function legendMarkers(map: Fields): Set<string> {
+  return legendNames(map, 'marker');
+}
+
+function legendNames(map: Fields, field: 'area' | 'marker'): Set<string> {
   const legend = isFields(map.legend) ? map.legend : {};
   return new Set(
-    Object.values(legend).flatMap((entry) => (isFields(entry) && typeof entry.area === 'string' ? [entry.area] : [])),
+    Object.values(legend).flatMap((entry) => (isFields(entry) && typeof entry[field] === 'string' ? [entry[field]] : [])),
   );
 }
 
@@ -228,6 +237,12 @@ function checkLegend(map: Fields, check: Validator): Map<string, LegendEntry> {
       areaCharacter.set(entry.area, character);
     }
     entries.set(character, { area: entry.area, ...(typeof entry.marker === 'string' ? { marker: entry.marker } : {}) });
+  }
+  const areas = new Set([...entries.values()].flatMap((entry) => ('area' in entry ? [entry.area] : [])));
+  for (const [marker, character] of markerCharacter) {
+    if (areas.has(marker)) {
+      check.at('legend').at(character).error('marker', `"${marker}" is also an area`);
+    }
   }
   return entries;
 }

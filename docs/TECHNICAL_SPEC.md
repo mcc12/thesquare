@@ -109,7 +109,8 @@ A level is plain data (`LevelDefinition` in `engine/loader/types.ts`): `id`, `se
   - Fixed symbols: space is nothing, `#` a wall, `=` a window (blocks walking, not sight) and `+` a door. The legend names every other character as floor in an area, as a marker (one named cell in an area, used for the start, links and spots NPCs go to), or as solid: the street-level footprint of a closed building that has no way in.
   - An area is on one floor, in one piece. Areas off street level must belong to a building, which lists its areas and storeys; its roof is the floor at `storeys`. A closed building lists no areas.
   - Links join markers on neighbouring floors as a stair, ladder or hatch. The start is a marker and a facing.
-  - With a map, every place must be one of its areas. Levels on the same block import the same map.
+  - With a map, every place must be one of its areas, and NPCs start and `go` at an area or a marker. Levels on the same block import the same map. A marker may not share a name with an area.
+  - `travel` times are only used on levels without a map, where `go` is a timed trip.
 - **Loading.** `loadLevel` validates, requires a value for every flag in `uses`, then resolves the variant into a `ResolvedLevel`. Rules come from `createRuleRegistry(story)`: the engine's own, then the story's.
 
 ## 5. Time and the loop
@@ -208,7 +209,7 @@ These hold for every story, so authors can predict what NPCs do.
 - A queued task starts once its preconditions hold. It preempts the active task only if its own priority is **strictly** higher; equal priorities go in the order queued.
 - A finished task leaves the NPC idle until the next tick.
 - An interrupted task follows its `onInterrupt` rule. `resume` repeats the interrupted step from its start, `restart` begins again, and `abandon` drops it.
-- An NPC interrupted mid-trip stops at the nearer end of it.
+- An NPC interrupted on a walk stops where it is, finishing a stair or ladder first. On a level without a map, a timed trip ends at its nearer end.
 - Interruption, failure and completion release reservations. A resumed task claims its reservations again, and fails with `lost-reservation` if someone else took one.
 - Cancelling a task also skips its remaining schedule entries for the loop. Rules can still add it again.
 - Every change of active task is recorded with its cause: a schedule entry, a trigger, a fallback, or the detective.
@@ -244,6 +245,7 @@ These hold for every story, so authors can predict what NPCs do.
   - Walking in a direction moves one axis at a time against the cells, so they slide along walls and never squeeze past a corner. Walking into a stair takes it; ladders and hatches are taken only by routes, and later by interactions.
   - The engine keeps the fact `detective.place` as the area they stand in, unchanged in doorways and on links, and emits `detective-arrived` (`place`, `from`) when it changes. Levels may not set this fact, and no NPC may be called `detective`.
   - The simulation uses only arithmetic and square roots for movement, and facing is a direction rather than an angle, so results don't depend on a browser's trig functions.
+- **NPCs** walk the same way (`engine/sim/walker.ts`, shared with the detective) at 2 m per real second, so the detective can catch them up. A `go` step walks to a marker, or to the middle of an area unless already in it, and fails with `no-way` when there is no route. `<npc>.place` is the area they stand in; `npc-arrived` (`npc`, `place`, `from`) is emitted on entering each one, and `npc-departed` on setting off for another.
 - Orbit camera following the detective (`engine/render/followCamera.ts`). Pitch stays between about 14° and 69° from straight down and distance between 6 and 40 m, with no panning. It starts south of the detective, looking north.
 - **Cutaway** (`engine/render/cutaway.ts`): the camera must see the detective and the floor around them (5 m to each side, 8 m toward the camera). In the building they are in, the roof and floors above are hidden and the walls on the camera side are cut down to 0.6 m stubs. Any other building or loose piece in the way is cut down the same way, and in the cellar this lifts the ground above. Stairs in their building stay whole. Nothing is see-through. Interiors show when entered or when cut down.
 - WASD and the arrow keys walk relative to camera yaw and cancel any click path. Click an object or NPC to walk over and interact. Gamepad is out of scope for the prototype.

@@ -15,7 +15,7 @@ import {
   type Validator,
 } from '../events/rules';
 import { validateTrigger } from '../events/triggers';
-import { legendAreas, validateMap } from '../nav/map';
+import { legendAreas, legendMarkers, validateMap } from '../nav/map';
 import { validateNpc } from '../npc/validate';
 import { detectiveId } from '../sim/detective';
 import { isFactValue } from '../sim/facts';
@@ -105,6 +105,7 @@ function validateChosen(level: Fields, uses: readonly string[], rules: RuleRegis
   const silent = createValidator(rules, () => true, () => {});
   const known = new Map<string, Set<string>>([
     ['place', uniqueIds(places, silent, (index) => `places[${index}]`)],
+    ['marker', isFields(level.map) ? legendMarkers(level.map) : new Set<string>()],
     ['npc', uniqueIds(npcs, silent, npcPath)],
     ['flag', new Set(uses)],
     [

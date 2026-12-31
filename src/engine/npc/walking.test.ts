@@ -1,0 +1,92 @@
+import { describe, expect, it } from 'vitest';
+
+import { parseMap } from '../nav/map';
+import { NavGrid } from '../nav/path';
+import { npcHarness } from './testSupport';
+import type { NpcDefinition, TaskDefinition } from './types';
+
+/** A yard and a hall joined by a door, and a shed with no way in. NPCs walk 0.2 m a tick. */
+const grid = new NavGrid(
+  parseMap({
+    cellSize: 1,
+    storeyHeight: 3,
+    legend: {
+      a: { area: 'yard' },
+      G: { area: 'yard', marker: 'gate' },
+      h: { area: 'hall' },
+      D: { area: 'hall', marker: 'desk' },
+      s: { area: 'shed' },
+    },
+    floors: [{ level: 0, rows: ['##########', '#aaG+hD#s#', '##########'] }],
+    links: [],
+    start: { marker: 'gate', facing: 'north' },
+  }),
+);
+
+const clerk = (tasks: Record<string, TaskDefinition>, at: Record<string, string> = { errand: '23:00' }): NpcDefinition => ({
+  id: 'clerk',
+  place: 'yard',
+  tasks,
+  schedule: Object.entries(at).map(([task, time]) => ({ task, at: time })),
+});
+
+const walk = (to: string, priority = 30): TaskDefinition => ({ priority, steps: [{ do: 'go', to }] });
+
+describe('NPCs walking the map', () => {
+  it('walks to a marker, keeping the area they stand in', () => {
+    const { facts, system, runTo, timeline } = npcHarness([clerk({ errand: walk('desk') })], { grid });
+    const body = system.body('clerk')!;
+    expect(body.pose.x).toBeCloseTo(2.5);
+
+    runTo(5);
+    expect(facts.get('clerk.place')).toBe('yard');
+    runTo(40);
+
+    expect(body.pose.x).toBeCloseTo(6.5);
+    expect(facts.get('clerk.place')).toBe('hall');
+    expect(timeline(['npc-departed', 'npc-arrived', 'task-done'])).toEqual([
+      '0 npc-departed npc=clerk from=yard to=desk',
+      '12 npc-arrived npc=clerk place=hall from=yard',
+      '19 task-done npc=clerk task=errand',
+    ]);
+  });
+
+  it('counts being in the area as there, but walks to a marker in it', () => {
+    const { system, runTo, timeline } = npcHarness(
+      [clerk({ stay: walk('yard'), errand: walk('gate') }, { stay: '23:00', errand: '23:01' })],
+      { grid },
+    );
+    runTo(10);
+
+    expect(system.body('clerk')!.pose.x).toBeCloseTo(3.5);
+    expect(timeline(['npc-departed', 'task-done'])).toEqual(['0 task-done npc=clerk task=stay', '5 task-done npc=clerk task=errand']);
+  });
+
+  it('stops where they are when interrupted, then carries on', () => {
+    const { system, runTo, timeline } = npcHarness(
+      [clerk({ errand: walk('desk'), pause: { priority: 60, steps: [{ do: 'wait', minutes: 10 }] } }, { errand: '23:00', pause: '23:05' })],
+      { grid },
+    );
+    const body = system.body('clerk')!;
+    runTo(5);
+    const stopped = body.pose.x;
+    expect(stopped).toBeGreaterThan(2.5);
+    expect(stopped).toBeLessThan(5);
+
+    runTo(14);
+    expect(body.pose.x).toBe(stopped);
+    runTo(40);
+    expect(body.pose.x).toBeCloseTo(6.5);
+    expect(timeline(['task-resumed', 'task-done']).map((line) => line.slice(line.indexOf(' ') + 1))).toEqual([
+      'task-done npc=clerk task=pause',
+      'task-resumed npc=clerk task=errand',
+      'task-done npc=clerk task=errand',
+    ]);
+  });
+
+  it('fails a walk with no way there', () => {
+    const { runTo, timeline } = npcHarness([clerk({ errand: walk('shed') })], { grid });
+    runTo(0);
+    expect(timeline(['task-failed'])).toEqual(['0 task-failed npc=clerk task=errand reason=no-way']);
+  });
+});

@@ -113,8 +113,8 @@ The detective walks the Sixpenny Block in 3D. Their movement is part of the simu
 
 Eddie, Doyle and Lou walk the block on their own timetables, notice things and react. Other residents come in milestone 7. There is no dialogue UI yet, so anything said shows as a caption over the speaker.
 
-1. [ ] **Shared walking:** move route following, climbing and facing out of the detective into `engine/sim/walker.ts`, used by the detective and, next, by NPCs. No behaviour changes.
-2. [ ] **NPCs walk the map:** on levels with a map, `go` walks a route to a marker or area. `<npc>.place` follows the area they stand in, as `detective.place` does, and an interrupted walk stops where it is. Levels without a map keep timed trips. Headless tests.
+1. [x] **Shared walking:** move route following, climbing and facing out of the detective into `engine/sim/walker.ts`, used by the detective and, next, by NPCs. No behaviour changes.
+2. [x] **NPCs walk the map:** on levels with a map, `go` walks a route to a marker or area. `<npc>.place` follows the area they stand in, as `detective.place` does, and an interrupted walk stops where it is. Levels without a map keep timed trips. Headless tests.
 3. [ ] **The cast's timetables:** Eddie, Doyle and Lou in Level 1, following the undisturbed timeline, with reservations for the phone booth. A baseline test checks where each one is at each time in the story file.
 4. [ ] **Figures:** each NPC is drawn, told apart by colour and hat, smoothed between ticks. Captions show what they say, from the story's `en`, `de` and `cy` files. For now, people inside a building the detective isn't in are not drawn (see spec section 13).
 5. [ ] **Perception:** NPCs see each other and the detective along lines of sight on their floor, and hear noises in their area and the ones next to it. Headless tests.

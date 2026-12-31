@@ -1,7 +1,9 @@
 import type { EventPayload, EventSystem } from '../events/events';
 import type { RuleRegistry } from '../events/rules';
+import type { NavGrid, NavPoint } from '../nav/path';
 import type { FactStore } from '../sim/facts';
-import { clockToTick, minutesToTicks, type Tick, type TimeScale } from '../sim/time';
+import { clockToTick, minutesToTicks, ticksPerSecond, type Tick, type TimeScale } from '../sim/time';
+import { Walker } from '../sim/walker';
 import { Reservations } from './reservations';
 import type {
   NpcCommands,
@@ -21,14 +23,21 @@ export interface NpcSystemOptions<C extends NpcRuleContext> {
   readonly rules: RuleRegistry<C>;
   readonly time: TimeScale;
   readonly travel: TravelTime;
+  /** With a grid, NPCs walk the map instead of taking timed trips, and `travel` is not used. */
+  readonly grid?: NavGrid;
+  /** Walking pace in metres per real second. */
+  readonly speed?: number;
   /** Builds the context for conditions and effects run on an NPC's behalf. */
   readonly contextFor: (cause: string) => C;
 }
 
+/** Walking pace of NPCs in metres per real second: a little slower than the detective, so they can be followed. */
+export const npcWalkSpeed = 2;
+
 /** A read-only view of one NPC, for debugging and tests. */
 export interface NpcState {
   readonly id: string;
-  /** Null while travelling. */
+  /** Null while on a timed trip. */
   readonly place: string | null;
   readonly task: string | null;
   readonly step: number | null;
@@ -47,6 +56,8 @@ interface StepProgress {
   readonly startedAt: Tick;
   until?: Tick;
   trip?: Trip;
+  /** Whether a `go` step has set off on the map. */
+  walking?: boolean;
   /** Whether a `use` step holds its target. */
   using?: boolean;
 }
@@ -76,6 +87,10 @@ interface Npc {
   readonly id: string;
   readonly definition: NpcDefinition;
   place: string | null;
+  /** Their body, on levels with a map. */
+  walker?: Walker;
+  /** Metres they can still walk this tick. */
+  budget: number;
   active: TaskRun | null;
   /** Waiting tasks: highest priority first, then earliest queued. */
   readonly queue: TaskRun[];
@@ -106,6 +121,10 @@ const comesBefore = (a: TaskRun, b: TaskRun): boolean =>
  * `task-interrupted`, `task-done`, `task-failed` and `task-abandoned`, each with `npc` and `task`,
  * plus `npc-departed`, `npc-arrived`, `npc-used` and `npc-said`. Keeps the facts `<npc>.place` and
  * `<npc>.task` up to date.
+ *
+ * On a map, NPCs walk: `<npc>.place` is the area they stand in, and `npc-arrived` is emitted each
+ * time they walk into another, with `from`. `npc-departed` is emitted when setting off for another
+ * area. An interrupted walk stops where it is.
  */
 export class NpcSystem<C extends NpcRuleContext> implements NpcCommands {
   /** Every change of active task, with its cause. */
@@ -113,10 +132,12 @@ export class NpcSystem<C extends NpcRuleContext> implements NpcCommands {
   readonly reservations: Reservations;
 
   private readonly npcs = new Map<string, Npc>();
+  private readonly stride: number;
   private nextOrder = 0;
 
   constructor(private readonly options: NpcSystemOptions<C>) {
     this.reservations = new Reservations(options.facts);
+    this.stride = (options.speed ?? npcWalkSpeed) / ticksPerSecond;
     for (const definition of options.npcs) {
       if (this.npcs.has(definition.id)) {
         throw new Error(`NPC "${definition.id}" is defined twice`);
@@ -125,12 +146,17 @@ export class NpcSystem<C extends NpcRuleContext> implements NpcCommands {
         id: definition.id,
         definition,
         place: definition.place,
+        budget: 0,
         active: null,
         queue: [],
         releases: [],
         cancelled: new Set(),
       };
       this.npcs.set(definition.id, npc);
+      if (options.grid) {
+        npc.walker = this.spawn(npc, options.grid, definition.place);
+        npc.place = npc.walker.place;
+      }
       options.facts.set(`${npc.id}.place`, npc.place);
       options.facts.set(`${npc.id}.task`, null);
       for (const entry of definition.schedule) {
@@ -149,13 +175,22 @@ export class NpcSystem<C extends NpcRuleContext> implements NpcCommands {
       throw new Error(`Handle events up to tick ${tick} before updating NPCs; events are at tick ${this.now}`);
     }
     for (const npc of this.npcs.values()) {
+      npc.walker?.begin();
+      npc.budget = this.stride;
       this.releaseDue(npc);
       this.expireDeadlines(npc);
       this.selectTask(npc);
       if (npc.active) {
         this.advance(npc, npc.active);
       }
+      // Finishes a stair or ladder they were on when interrupted.
+      this.walk(npc);
     }
+  }
+
+  /** An NPC's body on the map, for drawing and perception. */
+  body(npcId: string): Walker | undefined {
+    return this.npc(npcId).walker;
   }
 
   addTask(npcId: string, task: string, cause: string): boolean {
@@ -330,12 +365,13 @@ export class NpcSystem<C extends NpcRuleContext> implements NpcCommands {
     this.insert(npc, run);
   }
 
-  /** Stops the current step: a traveller stops at the nearer end of the trip, and claims are let go. */
+  /** Stops the current step: a walker stops, a traveller ends up at the nearer end, and claims are let go. */
   private halt(npc: Npc, run: TaskRun): void {
     const trip = run.progress?.trip;
     if (trip && npc.place === null) {
       this.arrive(npc, this.now * 2 >= trip.departed + trip.arrives ? trip.to : trip.from);
     }
+    npc.walker?.stop();
     this.reservations.releaseAll(npc.id);
     run.progress = null;
   }
@@ -389,7 +425,7 @@ export class NpcSystem<C extends NpcRuleContext> implements NpcCommands {
 
     switch (step.do) {
       case 'go':
-        return this.go(npc, step.to, progress);
+        return npc.walker ? this.walkTo(npc, npc.walker, step.to, progress) : this.go(npc, step.to, progress);
       case 'wait':
         progress.until ??= now + this.ticks(step.minutes);
         return now >= progress.until ? 'done' : 'waiting';
@@ -434,6 +470,54 @@ export class NpcSystem<C extends NpcRuleContext> implements NpcCommands {
       default:
         throw new Error(`NPC "${npc.id}" task "${run.id}" has an unknown step "${(step as { do: string }).do}"`);
     }
+  }
+
+  /** Walks to a marker, or to the middle of an area unless already in it. */
+  private walkTo(npc: Npc, walker: Walker, to: string, progress: StepProgress): StepResult {
+    if (!progress.walking) {
+      const grid = this.options.grid!;
+      const marker = grid.map.markers.get(to);
+      if (!marker && walker.place === to && walker.pose.climbing === null) {
+        return 'done';
+      }
+      const from = walker.place;
+      const target = this.spot(grid, to);
+      if (!walker.routeTo(target)) {
+        return { failed: 'no-way' };
+      }
+      progress.walking = true;
+      if ((marker?.area ?? to) !== from) {
+        this.emit('npc-departed', { npc: npc.id, from, to });
+      }
+    }
+    this.walk(npc);
+    return walker.walking ? 'waiting' : 'done';
+  }
+
+  private walk(npc: Npc): void {
+    if (npc.walker && npc.budget > 0) {
+      npc.budget = npc.walker.advance(npc.budget);
+    }
+  }
+
+  private spawn(npc: Npc, grid: NavGrid, at: string): Walker {
+    return new Walker({
+      grid,
+      at: this.spot(grid, at),
+      onEnter: (place, from) => {
+        npc.place = place;
+        this.options.facts.set(`${npc.id}.place`, place);
+        this.emit('npc-arrived', { npc: npc.id, place, from });
+      },
+    });
+  }
+
+  private spot(grid: NavGrid, id: string): NavPoint {
+    const spot = grid.spot(id);
+    if (!spot) {
+      throw new Error(`No marker or area "${id}" on the map`);
+    }
+    return spot;
   }
 
   private go(npc: Npc, to: string, progress: StepProgress): StepResult {

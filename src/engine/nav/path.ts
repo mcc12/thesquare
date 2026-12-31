@@ -143,6 +143,18 @@ export class NavGrid {
     };
   }
 
+  /** A marker's cell, or the walkable cell nearest the middle of an area. */
+  spot(id: string): NavPoint | undefined {
+    const marker = this.map.markers.get(id);
+    if (marker) return this.pointAt(marker);
+    const cells = this.map.areas.get(id)?.cells.filter((cell) => this.isOpen(cell));
+    if (!cells?.length) return undefined;
+    const column = cells.reduce((sum, cell) => sum + cell.column, 0) / cells.length;
+    const row = cells.reduce((sum, cell) => sum + cell.row, 0) / cells.length;
+    const distance = (cell: CellPosition) => (cell.column - column) ** 2 + (cell.row - row) ** 2;
+    return this.pointAt(cells.reduce((best, cell) => (distance(cell) < distance(best) ? cell : best)));
+  }
+
   /**
    * The cheapest chain of cells from one cell to another, both included, or undefined when either
    * can't be walked on or there is no way between them.
