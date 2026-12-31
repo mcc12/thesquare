@@ -1,4 +1,4 @@
-import type { Container } from 'pixi.js';
+import { Container, Graphics } from 'pixi.js';
 
 import type { Notebook } from './engine/notebook/notebook';
 import type { Direction } from './engine/sim/detective';
@@ -65,8 +65,18 @@ export function installTestHook({ loop, notebook, step, heading, headOf, stage }
       };
       const button = find(stage);
       if (!button) return null;
-      const { x, y, width, height } = button.getBounds();
-      return { x: x + width / 2, y: y + height / 2 };
+      const bounds = button.getBounds();
+      const x = bounds.x + bounds.width / 2;
+      const y = bounds.y + bounds.height / 2;
+      // Scrolled out of a screen's window, so a tap there would hit something else. Masks have no
+      // bounds of their own, so this asks what was drawn into them.
+      for (let node = button.parent; node; node = node.parent) {
+        const mask = node.mask;
+        if (!(mask instanceof Graphics)) continue;
+        const local = mask.toLocal({ x, y });
+        if (!mask.context.bounds.containsPoint(local.x, local.y)) return null;
+      }
+      return { x, y };
     },
     detective() {
       const detective = loop.world.detective;

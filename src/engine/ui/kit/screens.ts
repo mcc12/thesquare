@@ -2,7 +2,7 @@ import { Container, Graphics, Text, type Application } from 'pixi.js';
 
 import { uiFont } from '../fonts';
 import { layoutStack, type Focusable, type Item } from './items';
-import { panelRect, safeRect, type Insets } from './layout';
+import { panelRect, safeRect, sideRects, type Insets, type Rect } from './layout';
 import { createScrollView, type ScrollView } from './scrollView';
 import { theme } from './theme';
 
@@ -14,21 +14,34 @@ export interface ScreenContent {
   readonly footer?: readonly Item[];
 }
 
+/** A picture sharing the screen with a `side` panel, such as the detective being dressed. */
+export interface Picture {
+  readonly view: Container;
+  layout(rect: Rect): void;
+  destroy(): void;
+}
+
 export interface ScreenDefinition {
   /** Builds the contents afresh, in the current language. Called when opened and on every refresh. */
   build(): ScreenContent;
   readonly maxWidth?: number;
-  readonly placement?: 'center' | 'bottom';
+  /** `side` puts the panel beside or below a `picture`. */
+  readonly placement?: 'center' | 'bottom' | 'side';
+  readonly picture?: Picture;
   /** How dark the game behind goes, from 0 to 1. */
   readonly dim?: number;
   /** What Escape does. Screens without it must be answered. */
   readonly dismiss?: () => void;
+  /** Tidies up after the screen closes. */
+  readonly closed?: () => void;
 }
 
 export interface ScreenHandle {
   /** Rebuilds the screen, keeping its scroll position and keyboard focus. */
   refresh(): void;
   close(): void;
+  /** Scrolls the body so this is at the top, such as a field being typed in on a phone. */
+  scrollToTop(view: Container): void;
 }
 
 export interface Screens {
@@ -98,7 +111,14 @@ export function createScreens(app: Application, insets: () => Insets): Screens {
     const footerHeight = footer.length ? layoutStack(footer, inner) + theme.gap : 0;
 
     const fixed = theme.padding * 2 + titleHeight + footerHeight;
-    const rect = panelRect(area, fixed + bodyHeight, maxWidth, definition.placement);
+    let rect: Rect;
+    if (definition.placement === 'side') {
+      const split = sideRects(area, fixed + bodyHeight, maxWidth, theme.gap);
+      rect = split.panel;
+      definition.picture?.layout(split.picture);
+    } else {
+      rect = panelRect(area, fixed + bodyHeight, maxWidth, definition.placement);
+    }
     const viewHeight = Math.max(0, rect.height - fixed);
     screen.panel
       .clear()
@@ -134,7 +154,9 @@ export function createScreens(app: Application, insets: () => Insets): Screens {
     const index = open.indexOf(screen);
     if (index < 0) return;
     open.splice(index, 1);
+    screen.definition.picture?.destroy();
     screen.root.destroy({ children: true });
+    screen.definition.closed?.();
     showTop();
     const uncovered = top();
     if (uncovered) build(uncovered);
@@ -189,7 +211,7 @@ export function createScreens(app: Application, insets: () => Insets): Screens {
       const panel = new Graphics({ eventMode: 'static' });
       const holder = new Container();
       const scroll = createScrollView();
-      root.addChild(backdrop, panel, holder, scroll.view);
+      root.addChild(backdrop, ...(definition.picture ? [definition.picture.view] : []), panel, holder, scroll.view);
       layer.addChild(root);
       const screen: OpenScreen = { definition, root, backdrop, panel, scroll, holder, content: null, focus: -1 };
       open.push(screen);
@@ -201,6 +223,9 @@ export function createScreens(app: Application, insets: () => Insets): Screens {
           if (open.includes(screen)) build(screen);
         },
         close: () => close(screen),
+        scrollToTop: (view) => {
+          if (open.includes(screen)) scroll.scrollTo(scroll.content.toLocal(view.getGlobalPosition()).y);
+        },
       };
     },
     refresh() {

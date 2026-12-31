@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { clampScroll, columns, panelRect, safeRect, stack } from './layout';
+import { clampScroll, columns, panelRect, safeRect, sideRects, stack } from './layout';
 
 describe('safeRect', () => {
   it('keeps clear of the notch and home bar', () => {
@@ -21,6 +21,24 @@ describe('panelRect', () => {
   it('sits along the bottom when asked, and never overflows', () => {
     expect(panelRect(area, 200, 900, 'bottom')).toEqual({ x: 10, y: 420, width: 800, height: 200 });
     expect(panelRect(area, 2000, 900).height).toBe(600);
+  });
+});
+
+describe('sideRects', () => {
+  const area = { x: 10, y: 10, width: 900, height: 400 };
+
+  it('puts the panel on the right of a wide screen, the picture to its left', () => {
+    const { panel, picture } = sideRects(area, 1000, 480, 10);
+
+    expect(panel).toEqual({ x: 430, y: 10, width: 480, height: 400 });
+    expect(picture).toEqual({ x: 10, y: 10, width: 410, height: 400 });
+  });
+
+  it('puts the panel along the bottom of an upright screen, leaving the picture room above', () => {
+    const { panel, picture } = sideRects({ x: 0, y: 0, width: 400, height: 1000 }, 2000, 480, 10);
+
+    expect(panel).toEqual({ x: 0, y: 380, width: 400, height: 620 });
+    expect(picture).toEqual({ x: 0, y: 0, width: 400, height: 370 });
   });
 });
 

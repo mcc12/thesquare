@@ -43,6 +43,7 @@ export const cast: readonly LevelNpc[] = [
       'guard-truck': task(
         [
           { do: 'go', to: 'truck' },
+          { do: 'say', line: 'eddie-guarding' },
           { do: 'wait', minutes: 10 },
         ],
         { priority: reaction },

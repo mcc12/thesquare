@@ -8,11 +8,14 @@ import { NavGrid } from '../../engine/nav/path';
 import { cellKey, reachableFrom, walkableCells } from '../../engine/nav/reach';
 import { Notebook } from '../../engine/notebook/notebook';
 import { NotebookRecorder } from '../../engine/notebook/recorder';
+import { defaultProfile, pronounSets } from '../../engine/persist/profile';
 import { buildBlockModel, isFlat } from '../../engine/render/blockModel';
 import { LoopController } from '../../engine/sim/loop';
 import { clockToTick, tickToClock } from '../../engine/sim/time';
 import { Waiting } from '../../engine/sim/wait';
 import { World } from '../../engine/sim/world';
+import { detectiveArgs } from '../../engine/ui/i18n/detectiveArgs';
+import { engineMessages } from '../../engine/ui/i18n/engineMessages';
 import { languages } from '../../engine/ui/i18n/languages';
 import { Localizer } from '../../engine/ui/i18n/localizer';
 import { level1 } from './level1';
@@ -261,7 +264,7 @@ describe('the Sixpenny Block', () => {
     conversation.choose(conversation.choices().find((option) => option.text === 'say-coffee-eddie')!);
     runTo(world, '23:18');
 
-    expect(offered).toEqual(['say-ask-barrels', 'say-coffee-eddie']);
+    expect(offered).toEqual(['say-ask-barrels', 'say-introduce', 'say-coffee-eddie']);
     expect(notebook.entries.filter((entry) => entry.kind === 'heard').map((entry) => entry.line)).toContain('eddie-coffee-chat');
     // Without the delay he would be back at his truck by now.
     expect(world.facts.get('eddie.place')).toBe('diner');
@@ -298,10 +301,16 @@ describe('the Sixpenny Block', () => {
       ...level.places.map((place) => `place-${place}`),
     ];
     const errors: string[] = [];
-    const localizer = new Localizer(messages, { onError: (error) => errors.push(error.message) });
+    const localizer = new Localizer(engineMessages, { onError: (error) => errors.push(error.message) });
     for (const language of languages) {
-      localizer.setLanguage(language);
-      for (const id of [...lines, ...talk, ...texts, ...names]) localizer.format(id);
+      for (const source of messages[language]) localizer.addResource(language, source);
+    }
+    for (const pronouns of pronounSets) {
+      localizer.setVariables((language) => detectiveArgs(localizer, { ...defaultProfile(), pronouns }, language));
+      for (const language of languages) {
+        localizer.setLanguage(language);
+        for (const id of [...lines, ...talk, ...texts, ...names]) localizer.format(id);
+      }
     }
 
     expect(lines.length).toBeGreaterThan(0);

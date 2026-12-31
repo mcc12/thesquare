@@ -14,6 +14,8 @@ test('the cast walks about the block', async ({ page }) => {
   const errors = watchErrors(page);
   await openGame(page);
   const doyle = () => page.evaluate(() => window.testHook!.npcPosition('doyle')!);
+  // He arrives with the first tick of the new game.
+  await expect.poll(doyle).not.toBeNull();
   const before = await doyle();
 
   // Doyle starts the night walking his beat.

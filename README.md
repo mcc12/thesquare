@@ -12,6 +12,11 @@ npm install
 npm run dev
 ```
 
+The game opens on the title screen, where you can continue your last night, start a
+new game or load a save, in any language. A new game starts with creating your
+detective: a name, pronouns (or your own) and a look, shown on a figure you can drag
+round. You can change them later from the pause menu.
+
 Click the ground to walk there, or use WASD or the arrow keys. Drag to look around
 and use the mouse wheel to zoom. Click someone to walk over and talk to them, or
 press <kbd>E</kbd> to talk to whoever is nearest; time stands still while you talk,
@@ -40,7 +45,8 @@ doing and why, and the paths they are walking. Production builds leave it out.
 - `npm run test:watch` reruns the tests as files change.
 - `npm run test:e2e` builds the game into `dist-e2e/` and checks it in headless
   Chromium on a desktop and an emulated phone (portrait and landscape): no console
-  errors, nothing drawn outside the canvas, the pause menu and language switching,
+  errors, nothing drawn outside the canvas, the title screen and character creation,
+  the pause menu and language switching,
   walking, turning and zooming the camera, waiting, the loop reset and autosave, the
   notebook, saving and loading, and dialogue that opens up across loops.
   Screenshots are saved in `test-results/` for review. Add

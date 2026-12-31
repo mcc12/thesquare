@@ -15,6 +15,12 @@ export const dialogue: readonly ConversationDefinition[] = [
         options: [
           { text: 'say-ask-barrels', next: 'barrels' },
           {
+            text: 'say-introduce',
+            when: [{ type: 'fact', key: 'eddie.introduced', equals: false }],
+            effects: [{ type: 'set-fact', key: 'eddie.introduced', value: true }],
+            next: 'introduce',
+          },
+          {
             text: 'say-warn-eddie',
             needs: ['lou-swap'],
             when: [{ type: 'fact', key: 'eddie.warned', equals: false }],
@@ -33,6 +39,7 @@ export const dialogue: readonly ConversationDefinition[] = [
         ],
       },
       barrels: { line: 'eddie-barrels' },
+      introduce: { line: 'eddie-introduce' },
       warned: { line: 'eddie-warned' },
       coffee: { line: 'eddie-coffee-chat' },
     },

@@ -6,6 +6,8 @@
 eddie-hello = Abend. Lassen Sie sich nicht stören, ich hab Fässer zu schleppen.
 say-ask-barrels = Was ist in den Fässern?
 eddie-barrels = Bier, falls einer fragt. Am besten fragt keiner.
+say-introduce = Ich heiße { $detectiveName }.
+eddie-introduce = { $detectiveName }, was? Ich bin Eddie. Ich fahr nur den Wagen.
 say-warn-eddie = Während Sie weg waren, war jemand an Ihrem Lastwagen.
 eddie-warned = An meinem Wagen? Danke. Solange ich danebenstehe, fasst den keiner an.
 say-coffee-eddie = Ich spendiere Ihnen noch einen Kaffee.

@@ -8,7 +8,8 @@ import { WalkKeys } from './engine/input/walkKeys';
 import { createRuleRegistry, loadLevelOrThrow } from './engine/loader/load';
 import { Notebook } from './engine/notebook/notebook';
 import { NotebookRecorder } from './engine/notebook/recorder';
-import { defaultProfile } from './engine/persist/profile';
+import { figureLook } from './engine/persist/appearance';
+import { defaultProfile, type DetectiveProfile } from './engine/persist/profile';
 import { readSlot, writeSlot, type SaveGame } from './engine/persist/saves';
 import { browserStore, loadSettings, saveSettings } from './engine/persist/settings';
 import { recentLines } from './engine/npc/lines';
@@ -19,8 +20,10 @@ import { LoopController } from './engine/sim/loop';
 import { formatClock, minutesToTicks, secondsToTicks, tickToClock } from './engine/sim/time';
 import { Waiting, waitTimes } from './engine/sim/wait';
 import { createCaptions } from './engine/ui/captions';
+import { openCharacterScreen } from './engine/ui/characterScreen';
 import { openDialogue } from './engine/ui/dialogueScreen';
 import { loadUiFonts } from './engine/ui/fonts';
+import { detectiveArgs } from './engine/ui/i18n/detectiveArgs';
 import { engineMessages } from './engine/ui/i18n/engineMessages';
 import { detectLanguage, languages } from './engine/ui/i18n/languages';
 import { Localizer } from './engine/ui/i18n/localizer';
@@ -33,6 +36,8 @@ import { openPauseMenu } from './engine/ui/pauseMenu';
 import { createPlaceholderHud } from './engine/ui/placeholderHud';
 import type { SaveSlots } from './engine/ui/saveScreens';
 import { createTalkPrompt } from './engine/ui/talkPrompt';
+import { createTextEntry } from './engine/ui/textEntry';
+import { openTitleScreen } from './engine/ui/titleScreen';
 import { createWatch } from './engine/ui/watch';
 import { level1 } from './stories/sixpenny-block/level1';
 import { manifest } from './stories/sixpenny-block/manifest';
@@ -55,6 +60,11 @@ const localizer = new Localizer(engineMessages, {
 for (const language of languages) {
   for (const source of messages[language]) localizer.addResource(language, source);
 }
+let detective = defaultProfile();
+/** Messages can use the detective's name and pronouns. */
+const updateDetectiveMessages = (): void =>
+  localizer.setVariables((language) => detectiveArgs(localizer, detective, language));
+updateDetectiveMessages();
 /** How long a line someone says stays over their head. */
 const captionTicks = secondsToTicks(5);
 
@@ -82,18 +92,20 @@ const loop = new LoopController(loadLevelOrThrow(level1, { rules }), rules);
 // Observations within a game minute of each other, in any loop, are the same note.
 const notebook = new Notebook(loop.level.time.ticksPerMinute);
 const recorder = new NotebookRecorder(notebook, loop.level);
-let detective = defaultProfile();
 /** Whether a saved game belongs to the story and level being played. */
 const canLoad = (game: SaveGame): boolean => game.story === manifest.id && game.level === loop.level.id;
+/** Takes on a detective's name, pronouns and look. */
+const setDetective = (profile: DetectiveProfile): void => {
+  detective = profile;
+  updateDetectiveMessages();
+  scene.dressDetective(figureLook(profile.appearance));
+};
 /** Restores what the detective knew and starts that loop afresh. */
 const applySave = (game: SaveGame): void => {
-  detective = game.detective;
+  setDetective(game.detective);
   notebook.load(game.notebook);
   loop.reset(game.loop);
 };
-// Carries on from the last reset. The title screen (milestone 4 step 7) will offer this and saved games.
-const resume = readSlot(store, 'auto');
-if (resume && resume !== 'unreadable' && canLoad(resume)) applySave(resume);
 const currentGame = (number = loop.loopNumber): SaveGame => ({
   story: manifest.id,
   level: loop.level.id,
@@ -119,6 +131,7 @@ const windTheWatch = (): void => {
 const clock = new FixedClock({ step: stepGame });
 const waiting = new Waiting(loop, stepGame);
 const scene = await createBlockScene(app, loop.level.map!, loop.level.npcs);
+setDetective(detective);
 const captions = createCaptions(app);
 const keys = new WalkKeys();
 const insets = createSafeAreaReader();
@@ -134,7 +147,7 @@ attachControls(app, scene.view, keys, () => screens.isOpen, (screen) => {
   const target = scene.walkTargetAt(screen);
   if (target) loop.world.input({ type: 'walk-to', target });
 });
-createPlaceholderHud(app, localizer, input, insets);
+const hud = createPlaceholderHud(app, localizer, input, insets);
 const talkPrompt = createTalkPrompt(app, insets, () => talkToNearest());
 const screens = createScreens(app, insets);
 /** Opens a conversation with someone close by. Time only passes for what options cost. */
@@ -174,7 +187,33 @@ const saveSlots: SaveSlots = {
     writeSlot(store, 'auto', currentGame());
   },
 };
-const openPause = (): void => openPauseMenu(screens, localizer, { openNotebook, slots: saveSlots, onWind: windTheWatch });
+const textEntry = createTextEntry(app.canvas);
+const openDetectiveScreen = (mode: 'create' | 'edit', profile: DetectiveProfile, onDone: (profile: DetectiveProfile) => void) =>
+  openCharacterScreen(screens, localizer, {
+    profile,
+    mode,
+    textEntry,
+    preview: scene.createFigurePreview(figureLook(profile.appearance)),
+    input: () => input.kind,
+    onDone,
+  });
+const startNewGame = (profile: DetectiveProfile): void => {
+  setDetective(profile);
+  notebook.load(new Notebook(loop.level.time.ticksPerMinute).toJSON());
+  loop.reset(1);
+  writeSlot(store, 'auto', currentGame());
+};
+const openPause = (): void =>
+  openPauseMenu(screens, localizer, {
+    openNotebook,
+    openDetective: () =>
+      openDetectiveScreen('edit', detective, (profile) => {
+        setDetective(profile);
+        writeSlot(store, 'auto', currentGame());
+      }),
+    slots: saveSlots,
+    onWind: windTheWatch,
+  });
 /** Offers times to wait until, or stops waiting. */
 const toggleWait = (): void => {
   if (waiting.active) {
@@ -196,6 +235,7 @@ screens.onChange((open) => {
   pauseButton.visible = !open;
   notebookButton.visible = !open;
   watch.view.visible = !open;
+  hud.visible = !open;
   scene.hold(open);
   if (open) {
     keys.clear();
@@ -205,6 +245,16 @@ screens.onChange((open) => {
   }
 });
 localizer.onChange(() => screens.refresh());
+// Time stands still until the player chooses how to begin.
+openTitleScreen(screens, localizer, {
+  slots: saveSlots,
+  onContinue: applySave,
+  onNewGame: (started) =>
+    openDetectiveScreen('create', defaultProfile(), (profile) => {
+      started();
+      startNewGame(profile);
+    }),
+});
 // Added after the screen stack, so its Escape has already been handled there.
 window.addEventListener('keydown', (event) => {
   if (event.repeat || event.defaultPrevented || screens.isOpen || event.ctrlKey || event.metaKey || event.altKey) return;

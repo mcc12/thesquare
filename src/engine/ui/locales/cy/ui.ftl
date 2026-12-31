@@ -74,7 +74,116 @@ talk-to = Siarad: { $person }
 goodbye = Hwyl fawr
 option-cost = { $label } · { $minutes } mun
 
-## Placeholder scene
+## Title screen
+
+title-continue = Parhau â'r gêm
+title-new = Gêm newydd
+disclaimer = Arbrawf gyda galluoedd GitHub Copilot yw The Square. Cafodd ei chreu’n llwyr drwy “vibe coding”.
+new-game-title = Dechrau gêm newydd?
+new-game-body = Bydd y cadw awtomatig yn cael ei ddisodli. Mae gemau a gadwyd mewn slotiau yn aros.
+start = Dechrau
+
+## Character creation
+## $form is a pronoun form the player types.
+
+detective = Ditectif
+creation-title = Eich ditectif
+creation-name = Enw
+creation-name-hint = { $input ->
+        [touch] Tapiwch i deipio enw
+       *[mouse] Cliciwch i deipio enw
+    }
+creation-pronouns = Rhagenwau
+pronouns-feminine = Hi
+pronouns-masculine = Fe / fo
+pronouns-neutral = Nhw
+pronouns-custom = Personol
+custom-hint = Nes bod pob ffurf wedi'i llenwi, defnyddir “nhw”.
+custom-verbs = Berfau
+verbs-singular = Unigol: “mae”
+verbs-plural = Lluosog: “maen”
+form-they = Rhagenw (hi, fe, nhw)
+form-them = Gwrthrych (hi, fo, nhw)
+form-themDative = Ar ôl “i” (hi, fo, nhw)
+form-their = Meddiannol (ei, eu)
+form-theirs = Meddiannol ar ei ben ei hun
+form-themself = Atblygol (ei hun, eu hunain)
+creation-appearance = Golwg
+part-value = { $part }: { $value }
+part-build = Corffolaeth
+part-build-average = Cyffredin
+part-build-slight = Main
+part-build-broad = Llydan
+part-skin = Croen
+part-skin-fair = Golau
+part-skin-olive = Olewydd
+part-skin-brown = Brown
+part-skin-deep = Tywyll
+part-hair = Gwallt
+part-hair-short = Byr
+part-hair-bob = Bob
+part-hair-bun = Bynsen
+part-hair-none = Dim
+part-face = Wyneb
+part-face-plain = Plaen
+part-face-glasses = Sbectol
+part-face-moustache = Mwstás
+part-outfit = Dillad
+part-outfit-suit = Siwt
+part-outfit-overcoat = Côt fawr
+part-outfit-dress = Ffrog
+part-coat = Lliw
+part-coat-charcoal = Siarcol
+part-coat-brown = Brown
+part-coat-navy = Glas tywyll
+part-coat-tan = Lliw haul
+part-hat = Het
+part-hat-fedora = Ffedora
+part-hat-cap = Cap
+part-hat-none = Dim
+part-accent = Acen
+part-accent-red = Coch
+part-accent-amber = Ambr
+part-accent-teal = Gwyrddlas
+part-accent-white = Gwyn
+creation-begin = Dechrau arni
+creation-done = Wedi gorffen
+
+## Pronouns
+## $pronouns is "feminine", "masculine" or "neutral".
+
+pronoun-they = { $pronouns ->
+        [feminine] hi
+        [masculine] fe
+       *[neutral] nhw
+    }
+pronoun-them = { $pronouns ->
+        [feminine] hi
+        [masculine] fo
+       *[neutral] nhw
+    }
+pronoun-themDative = { $pronouns ->
+        [feminine] hi
+        [masculine] fo
+       *[neutral] nhw
+    }
+pronoun-their = { $pronouns ->
+        [feminine] ei
+        [masculine] ei
+       *[neutral] eu
+    }
+pronoun-theirs = { $pronouns ->
+        [feminine] ei heiddo hi
+        [masculine] ei eiddo fo
+       *[neutral] eu heiddo nhw
+    }
+pronoun-themself = { $pronouns ->
+        [feminine] ei hun
+        [masculine] ei hun
+       *[neutral] eu hunain
+    }
+
+## Controls and language
 
 # The name of this language, in this language.
 language-name = Cymraeg

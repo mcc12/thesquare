@@ -1,38 +1,32 @@
-import { languages } from './i18n/languages';
 import type { Localizer } from './i18n/localizer';
 import { openConfirm } from './kit/confirm';
 import { buttonItem, rowItem, textItem } from './kit/items';
 import type { ScreenHandle, Screens } from './kit/screens';
 import { theme } from './kit/theme';
+import { languageRow } from './languageRow';
 import { openLoadScreen, openSaveScreen, type SaveSlots } from './saveScreens';
 
 export interface PauseActions {
   readonly openNotebook: () => void;
+  /** Changes the detective's name, pronouns or look. */
+  readonly openDetective: () => void;
   readonly slots: SaveSlots;
   /** Winds the watch early, ending the loop. */
   readonly onWind: () => void;
 }
 
 /** Time stands still while this is open. */
-export function openPauseMenu(screens: Screens, localizer: Localizer, { openNotebook, slots, onWind }: PauseActions): void {
+export function openPauseMenu(screens: Screens, localizer: Localizer, { openNotebook, openDetective, slots, onWind }: PauseActions): void {
   const handle: ScreenHandle = screens.open({
     build: () => ({
       title: localizer.format('pause-title'),
       body: [
         textItem(localizer.format('pause-language'), { color: theme.muted }),
-        rowItem(
-          languages.map((language) =>
-            buttonItem({
-              label: localizer.formatIn(language, 'language-name'),
-              selected: language === localizer.language,
-              onTap: () => localizer.setLanguage(language),
-            }),
-          ),
-          90,
-        ),
+        languageRow(localizer),
         rowItem(
           [
             buttonItem({ label: localizer.format('notebook'), onTap: openNotebook }),
+            buttonItem({ label: localizer.format('detective'), name: 'pause-detective', onTap: openDetective }),
             buttonItem({ label: localizer.format('save-game'), onTap: () => openSaveScreen(screens, localizer, slots) }),
             buttonItem({
               label: localizer.format('load-game'),
@@ -52,7 +46,7 @@ export function openPauseMenu(screens: Screens, localizer: Localizer, { openNote
                 }),
             }),
           ],
-          145,
+          140,
         ),
       ],
       footer: [buttonItem({ label: localizer.format('resume'), onTap: () => handle.close() })],

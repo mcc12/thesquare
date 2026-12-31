@@ -19,6 +19,8 @@ export class Localizer {
   private readonly listeners = new Set<(language: Language) => void>();
   private readonly onError: (error: Error) => void;
   private current: Language;
+  private variables: ((language: Language) => MessageArgs) | null = null;
+  private readonly variableCache = new Map<Language, MessageArgs>();
 
   constructor(sources: MessageSources, options: LocalizerOptions = {}) {
     this.current = options.language ?? fallbackLanguage;
@@ -63,6 +65,25 @@ export class Localizer {
     return () => this.listeners.delete(listener);
   }
 
+  /**
+   * Arguments every message can use, such as the detective's name, worked out per language.
+   * Messages the provider formats itself get none of them.
+   */
+  setVariables(provider: (language: Language) => MessageArgs): void {
+    this.variables = provider;
+    this.variableCache.clear();
+  }
+
+  private variablesFor(language: Language): MessageArgs {
+    let cached = this.variableCache.get(language);
+    if (!cached) {
+      this.variableCache.set(language, {});
+      cached = this.variables?.(language) ?? {};
+      this.variableCache.set(language, cached);
+    }
+    return cached;
+  }
+
   /** Formats a message. A missing message falls back to English, then to its ID. */
   format(id: string, args?: MessageArgs): string {
     return this.formatIn(this.current, id, args);
@@ -70,6 +91,7 @@ export class Localizer {
 
   /** Formats a message in a given language, such as each language's own name. */
   formatIn(preferred: Language, id: string, args?: MessageArgs): string {
+    const all = { ...this.variablesFor(preferred), ...args };
     for (const language of new Set([preferred, fallbackLanguage])) {
       const bundle = this.bundles[language];
       const pattern = bundle.getMessage(id)?.value;
@@ -78,7 +100,7 @@ export class Localizer {
           this.onError(new Error(`Missing message "${id}" in ${preferred}`));
         }
         const errors: Error[] = [];
-        const text = bundle.formatPattern(pattern, args, errors);
+        const text = bundle.formatPattern(pattern, all, errors);
         errors.forEach(this.onError);
         return text;
       }

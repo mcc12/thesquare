@@ -43,6 +43,9 @@ const materials = {
   trousers: [0.045, 0.045, 0.05],
   shoes: [0.02, 0.02, 0.02],
   hat: [0.03, 0.03, 0.032],
+  hair: [0.025, 0.016, 0.01],
+  accent: [0.22, 0.02, 0.02],
+  glass: [0.005, 0.005, 0.007],
 } as const;
 
 type MaterialName = keyof typeof materials;
@@ -82,6 +85,9 @@ const limbs = (side: 'L' | 'R'): Part[] => {
   ];
 };
 
+const hairTop = box('head', 'hair', [0, 1.765, 0], [0.214, 0.035, 0.228]);
+const hairBack = box('head', 'hair', [0, 1.69, -0.105], [0.212, 0.14, 0.02]);
+
 /** Separate meshes, so a character shows only the parts it wears. */
 const meshes: Record<string, readonly Part[]> = {
   body: [
@@ -94,6 +100,31 @@ const meshes: Record<string, readonly Part[]> = {
   ],
   hatFedora: [prism('head', 'hat', [0, 1.75, 0.01], 0.18, 0.02), prism('head', 'hat', [0, 1.81, 0.01], 0.11, 0.11)],
   hatCap: [prism('head', 'hat', [0, 1.78, 0], 0.125, 0.06), box('head', 'hat', [0, 1.76, 0.13], [0.18, 0.02, 0.09])],
+  hairShort: [hairTop, hairBack],
+  hairBob: [
+    hairTop,
+    box('head', 'hair', [0, 1.65, -0.11], [0.234, 0.24, 0.03]),
+    box('head', 'hair', [0.112, 1.65, -0.015], [0.026, 0.22, 0.18]),
+    box('head', 'hair', [-0.112, 1.65, -0.015], [0.026, 0.22, 0.18]),
+  ],
+  hairBun: [hairTop, hairBack, prism('head', 'hair', [0, 1.69, -0.14], 0.065, 0.09)],
+  glasses: [
+    box('head', 'glass', [0.048, 1.665, 0.126], [0.062, 0.042, 0.008]),
+    box('head', 'glass', [-0.048, 1.665, 0.126], [0.062, 0.042, 0.008]),
+    box('head', 'glass', [0, 1.678, 0.126], [0.036, 0.008, 0.006]),
+  ],
+  moustache: [box('head', 'hair', [0, 1.595, 0.127], [0.09, 0.024, 0.016])],
+  // Skirts hang from the hips; the coat colour covers them.
+  overcoat: [box('hips', 'coat', [0, 0.87, 0], [0.38, 0.2, 0.25]), box('hips', 'coat', [0, 0.66, 0], [0.41, 0.23, 0.27])],
+  dress: [
+    box('hips', 'coat', [0, 0.9, 0], [0.36, 0.14, 0.24]),
+    box('hips', 'coat', [0, 0.74, 0], [0.41, 0.2, 0.27]),
+    box('hips', 'coat', [0, 0.57, 0], [0.47, 0.16, 0.31]),
+  ],
+  tie: [
+    box('chest', 'accent', [0, 1.49, 0.123], [0.075, 0.035, 0.012]),
+    box('chest', 'accent', [0, 1.38, 0.122], [0.048, 0.2, 0.008]),
+  ],
 };
 
 /** One rotation about X per key, in degrees. Positive swings a limb backwards. */

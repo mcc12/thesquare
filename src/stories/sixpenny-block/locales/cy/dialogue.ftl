@@ -6,6 +6,8 @@
 eddie-hello = Noswaith dda. Peidiwch â malio amdana i, mae gen i gasgenni i’w symud.
 say-ask-barrels = Beth sydd yn y casgenni?
 eddie-barrels = Cwrw, os bydd rhywun yn gofyn. Gorau oll os na fydd neb yn gofyn.
+say-introduce = { $detectiveName } dw i.
+eddie-introduce = { $detectiveName }, ie? Eddie dw i. Dim ond gyrru’r lori dw i.
 say-warn-eddie = Roedd rhywun wrth eich lorri tra oeddech chi i ffwrdd.
 eddie-warned = Wrth fy lorri? Diolch. Fydd neb yn ei chyffwrdd tra dw i’n sefyll yno.
 say-coffee-eddie = Gadewch i mi nôl paned arall o goffi i chi.

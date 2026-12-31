@@ -66,11 +66,13 @@ export interface ButtonOptions {
   /** Drawn highlighted, such as the chosen language. */
   readonly selected?: boolean;
   readonly disabled?: boolean;
+  /** What tests find it by, if not its label. */
+  readonly name?: string;
 }
 
 /** A button at least a fingertip tall, which only fires for a tap, not for the start of a scroll. */
-export function buttonItem({ label, onTap, selected = false, disabled = false }: ButtonOptions): Item & Focusable {
-  const view = new Container({ eventMode: 'static', cursor: disabled ? 'default' : 'pointer', label });
+export function buttonItem({ label, onTap, selected = false, disabled = false, name = label }: ButtonOptions): Item & Focusable {
+  const view = new Container({ eventMode: 'static', cursor: disabled ? 'default' : 'pointer', label: name });
   const back = new Graphics();
   const text = new Text({
     text: label,
@@ -131,6 +133,90 @@ export function buttonItem({ label, onTap, selected = false, disabled = false }:
     focusables: () => (disabled ? [] : [item]),
   };
   return item;
+}
+
+/** A box of typed text. `show` repaints it as the player types, without rebuilding the screen. */
+export function textFieldItem({
+  name,
+  value,
+  placeholder,
+  onTap,
+}: {
+  readonly name: string;
+  readonly value: string;
+  readonly placeholder: string;
+  readonly onTap: () => void;
+}): Item & Focusable & { show(value: string, editing: boolean): void } {
+  const button = buttonItem({ label: '', name, onTap });
+  const view = button.view;
+  const text = new Text({ style: { fontFamily: uiFont, fontSize: 16, fill: theme.ink } });
+  const caret = new Graphics();
+  view.addChild(text, caret);
+  let current = value;
+  let editing = false;
+  let width = 0;
+
+  const paint = (): void => {
+    const empty = current === '';
+    text.text = empty && !editing ? placeholder : current;
+    text.style.fill = empty && !editing ? theme.muted : theme.ink;
+    // Long values show their end, where the typing is.
+    text.scale.set(Math.min(1, (width - 28) / Math.max(1, text.width / text.scale.x)));
+    text.position.set(12, (minTouchTarget - text.height) / 2);
+    caret.clear();
+    if (editing) caret.rect(text.x + (empty ? 0 : text.width) + 1, 12, 2, minTouchTarget - 24).fill(theme.accent);
+  };
+
+  return {
+    view,
+    layout(next) {
+      width = next;
+      const height = button.layout(next);
+      paint();
+      return height;
+    },
+    focus: (focused) => button.focus(focused),
+    activate: button.activate,
+    focusables() {
+      return [this];
+    },
+    show(next, typing) {
+      current = next;
+      editing = typing;
+      paint();
+    },
+  };
+}
+
+/** A choice stepped through with arrows either side, such as "Hat: Fedora". */
+export function stepperItem({
+  name,
+  label,
+  onStep,
+}: {
+  readonly name: string;
+  readonly label: string;
+  readonly onStep: (step: number) => void;
+}): Item {
+  const view = new Container();
+  const previous = buttonItem({ label: '‹', name: `${name}-prev`, onTap: () => onStep(-1) });
+  const next = buttonItem({ label: '›', name: `${name}-next`, onTap: () => onStep(1) });
+  const value = textItem(label, { align: 'center' });
+  view.addChild(previous.view, value.view, next.view);
+  return {
+    view,
+    layout(width) {
+      const side = minTouchTarget + theme.gap;
+      const textHeight = value.layout(width - side * 2);
+      const height = Math.max(minTouchTarget, textHeight);
+      previous.layout(minTouchTarget, height);
+      next.layout(minTouchTarget, height);
+      value.view.position.set(side, Math.round((height - textHeight) / 2));
+      next.view.x = width - minTouchTarget;
+      return height;
+    },
+    focusables: () => [previous, next],
+  };
 }
 
 /** Items side by side in equal columns, wrapping onto more rows when the screen is narrow. */

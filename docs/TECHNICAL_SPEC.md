@@ -38,7 +38,7 @@ Design pillars, in priority order:
   - UI must handle resizing, high-DPI screens, both orientations and phone safe areas (notches, home bars), and load fonts before drawing text.
   - Touch targets are at least 44 CSS pixels. Every keyboard shortcut has an on-screen equivalent, and prompts name the player's input ("Click" or "Tap").
   - The browser gives no accessibility for canvas content, so text size, contrast and keyboard navigation are our job.
-  - **One exception, for typing:** a canvas can't open a phone's on-screen keyboard. While the player types (the detective's name, custom pronouns), an invisible, off-screen text field holds focus so phones show their keyboard. The typed text is drawn on the canvas; nothing in HTML is visible.
+  - **One exception, for typing:** a canvas can't open a phone's on-screen keyboard. While the player types (the detective's name, custom pronouns), an invisible, one-pixel text field holds focus so phones show their keyboard. The typed text is drawn on the canvas; nothing in HTML is visible.
 
 - **Three languages:** English, German and Welsh, switchable in game (section 10).
 
@@ -297,8 +297,8 @@ A screen shown when starting a new game, drawn entirely in PixiJS, with a live, 
 
 - **Name:** drawn on the canvas, with a length limit, a default for blank entries and only characters the font can draw. Typing goes through the hidden text field (section 3), so phones show their keyboard.
 - **Pronouns:** feminine, masculine and neutral presets plus custom entry, chosen separately from appearance. English uses she/her, he/him and they/them; Welsh uses *hi*, *fe/fo* and *nhw*. German has no settled neutral pronoun, so German neutral lines are written to avoid pronouns. Custom forms are entered for the language in use; other languages use the neutral forms.
-- **Appearance:** modular parts, proposed as body type, skin tone, face, hair, outfit, hat and accent color. Any option combines with any pronouns.
-- **Text:** dialogue and UI use the detective's name and pronouns through per-language message rules (see Languages). In English, custom entry collects each form (`they`, `them`, `their`, `theirs`, `themself`) and whether verbs are singular or plural.
+- **Appearance:** modular parts for build, skin, hair, face, outfit, coat colour, hat and accent colour (`engine/persist/appearance.ts`). Any option combines with any pronouns.
+- **Text:** dialogue and UI use the detective's name and pronouns through per-language message rules (see Languages). Messages can use `{ $detectiveName }`, `{ $they }`, `{ $them }`, `{ $their }`, `{ $theirs }`, `{ $themself }`, `{ $themDative }`, `{ $They }`, `{ $pronouns }` and `{ $verbs }` (singular or plural). In English and German, custom entry also asks whether verbs are singular or plural. Until every custom form is filled in, the neutral forms are used.
 - **Art:** all parts share one skeleton so animations are reused. Skin and hair must stay distinct in the noir palette.
 - **Saving:** stored with the save, outside world state, so it survives loop resets. It is cosmetic and never changes the simulation.
 

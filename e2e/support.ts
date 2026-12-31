@@ -1,5 +1,7 @@
 import { expect, type Page, type TestInfo } from '@playwright/test';
 
+import type {} from '../src/testHook';
+
 /** Collects console errors and uncaught exceptions from the page. */
 export function watchErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -12,11 +14,23 @@ export function watchErrors(page: Page): string[] {
   return errors;
 }
 
-/** Opens the game and waits until the canvas is labelled, which happens after the first scene is built. */
-export async function openGame(page: Page): Promise<void> {
+/** Opens the title screen, waiting until the canvas is labelled, which happens after the first scene is built. */
+export async function openTitle(page: Page): Promise<void> {
   await page.goto('/');
   await expect(page.locator('canvas')).toHaveAttribute('aria-label', /.+/);
   await waitForFrames(page);
+}
+
+/** Opens the game and gets past the title screen, carrying on a saved game or else starting a new one. */
+export async function openGame(page: Page): Promise<void> {
+  await openTitle(page);
+  const touch = await page.evaluate(() => navigator.maxTouchPoints > 0);
+  if (await page.evaluate(() => window.testHook!.buttonCentre('title-continue') !== null)) {
+    await pressButton(page, 'title-continue', touch);
+  } else {
+    await pressButton(page, 'title-new', touch);
+    await pressButton(page, 'creation-begin', touch);
+  }
 }
 
 /** Clicks or taps a button drawn on the canvas, found by its label. */

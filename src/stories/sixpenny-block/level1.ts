@@ -49,6 +49,7 @@ export const level1 = defineLevel({
     'lou.caught': false,
     'lou.suspicion': 0,
     'lou.questioned': false,
+    'eddie.introduced': false,
     'eddie.warned': false,
     'doyle.doubts': false,
   },

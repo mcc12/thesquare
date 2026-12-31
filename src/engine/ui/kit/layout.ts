@@ -42,6 +42,31 @@ export function panelRect(area: Rect, contentHeight: number, maxWidth: number, p
   };
 }
 
+/** Where to put a panel and the picture it shares the screen with. */
+export interface SideLayout {
+  readonly panel: Rect;
+  readonly picture: Rect;
+}
+
+/** The panel on the right, or along the bottom when the screen is upright, with the picture beside it. */
+export function sideRects(area: Rect, contentHeight: number, maxWidth: number, gap: number): SideLayout {
+  if (area.width > area.height) {
+    const width = Math.min(maxWidth, Math.round(area.width * 0.55));
+    const height = Math.min(area.height, contentHeight);
+    return {
+      panel: { x: area.x + area.width - width, y: Math.round(area.y + (area.height - height) / 2), width, height },
+      picture: { x: area.x, y: area.y, width: Math.max(0, area.width - width - gap), height: area.height },
+    };
+  }
+  const width = Math.min(area.width, maxWidth);
+  const height = Math.min(contentHeight, Math.round(area.height * 0.62));
+  const y = area.y + area.height - height;
+  return {
+    panel: { x: Math.round(area.x + (area.width - width) / 2), y, width, height },
+    picture: { x: area.x, y: area.y, width: area.width, height: Math.max(0, y - area.y - gap) },
+  };
+}
+
 /** How far down a scrolled view may sit: never past the last of its content. */
 export function clampScroll(offset: number, contentHeight: number, viewHeight: number): number {
   return clamp(0, offset, Math.max(0, contentHeight - viewHeight));

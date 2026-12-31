@@ -1,7 +1,7 @@
 import { Material3D, Model3D } from '@pixi/3d';
 import type { AnimationState, Container3D, Scene3DSource } from '@pixi/3d';
 
-import { hats, type NpcLook } from '../npc/types';
+import type { FigureLook } from '../persist/appearance';
 import type { WalkerPose } from '../sim/walker';
 import { blockSizes, type BlockLadder } from './blockModel';
 import { figurePose, type FigurePlacement } from './figurePose';
@@ -9,10 +9,11 @@ import { figurePose, type FigurePlacement } from './figurePose';
 const fadeMs = 200;
 /** The walk clip covers about 1.5 m a cycle, so it plays at walking pace and the feet don't slide. */
 const walkStride = 1.5;
-const hatNodes = { fedora: 'hatFedora', cap: 'hatCap' } as const;
 
 export interface Figure {
   readonly model: Model3D;
+  /** Changes what they wear. */
+  dress(look: FigureLook): void;
   /** Stands between a walker's last two poses, blending into its walk while it moves. */
   place(walker: WalkerMotion, alpha: number, ladders: readonly BlockLadder[], deltaMs: number): FigurePlacement;
 }
@@ -29,20 +30,41 @@ export interface FigureOptions {
   readonly label: string;
   /** Metres walked per second, which sets the pace of the walk clip. */
   readonly speed: number;
-  /** A coat colour of its own, rather than the model's, and which hat to wear. */
-  readonly look?: Partial<NpcLook>;
+  readonly look?: FigureLook;
 }
+
+/** Which of the model's optional meshes a look wears. */
+const wornParts = (look: FigureLook): Record<string, boolean> => ({
+  hatFedora: look.hat === 'fedora',
+  hatCap: look.hat === 'cap',
+  hairShort: look.hair === 'short',
+  hairBob: look.hair === 'bob',
+  hairBun: look.hair === 'bun',
+  glasses: !!look.glasses,
+  moustache: !!look.moustache,
+  overcoat: look.outfit === 'overcoat',
+  dress: look.outfit === 'dress',
+  tie: look.accent !== undefined,
+});
 
 /** A person built from the shared figure model (technical spec section 10). */
 export function createFigure({ source, parent, label, speed, look = {} }: FigureOptions): Figure {
   const model = new Model3D({ source, autoPlay: 'idle', label, parent });
-  for (const hat of hats) {
-    const node = model.getChildByLabel(hatNodes[hat], true);
-    if (node) node.visible = hat === look.hat;
-  }
-  if (look.coat !== undefined) {
-    model.materials = { coat: new Material3D({ baseColor: look.coat, roughness: 0.9 }) };
-  }
+  const dress = (next: FigureLook): void => {
+    for (const [name, worn] of Object.entries(wornParts(next))) {
+      const node = model.getChildByLabel(name, true);
+      if (node) node.visible = worn;
+    }
+    const colors = Object.entries({ coat: next.coat, skin: next.skin, accent: next.accent }).filter(
+      (entry): entry is [string, number] => entry[1] !== undefined,
+    );
+    model.materials = colors.length
+      ? Object.fromEntries(colors.map(([name, color]) => [name, new Material3D({ baseColor: color, roughness: 0.9 })]))
+      : undefined;
+    const width = next.width ?? 1;
+    model.scale.set(width, 1, width);
+  };
+  dress(look);
   const idle: AnimationState | undefined = model.player?.getState('idle');
   const walk: AnimationState | undefined = model.player?.getState('walk');
   if (walk) {
@@ -54,6 +76,7 @@ export function createFigure({ source, parent, label, speed, look = {} }: Figure
 
   return {
     model,
+    dress,
     place(walker, alpha, ladders, deltaMs) {
       const placed = figurePose(walker.previous, walker.pose, alpha, ladders);
       model.position.set(placed.x, placed.y + blockSizes.lift, placed.z);

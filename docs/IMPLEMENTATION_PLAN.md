@@ -132,7 +132,7 @@ Eddie, Doyle and Lou walk the block on their own timetables, notice things and r
 4. [x] **Watch and reset:** pocket-watch clock, the reset at the end of a loop with "wind the watch", and a wait control that skips ahead without changing outcomes.
 5. [x] **Pause menu and notebook screen:** both stop time; language control and save slots; the notebook listed by time and person.
 6. [x] **Dialogue:** interaction prompts, data-defined conversations that stop time, options unlocked by notebook knowledge, and their effects and game-time costs.
-7. [ ] **Title and character creation:** new game or load; name entry through a hidden, off-screen text field so phones show their keyboard; preset and custom pronouns; appearance options; live 3D preview rotatable by drag or touch; editable later; name and pronoun placeholders working in dialogue.
+7. [x] **Title and character creation:** continue, new game or load; name entry through a hidden text field so phones show their keyboard; preset and custom pronouns; appearance options; live 3D preview rotatable by drag or touch; editable later; name and pronoun placeholders working in dialogue.
 8. [x] **Browser tests:** something learned in one loop unlocks a dialogue option in the next, on desktop and phone.
 
 **Done when:** something learned in one loop unlocks a dialogue option in the next.
@@ -155,7 +155,7 @@ Eddie, Doyle and Lou walk the block on their own timetables, notice things and r
 - [ ] Notebook filtering, pinning and crossing off
 - [ ] Performance test with about 20 characters, on desktop and a real mid-range phone
 - [ ] Low-poly noir art (including final character creation parts), animation, audio and captions
-- [ ] Title screen, drawn in PixiJS, with a disclaimer saying:
+- [x] Title screen, drawn in PixiJS, with a disclaimer saying (done early, in milestone 4):
   - the project was an experiment with GitHub Copilot's capabilities
   - it was completely vibe coded
 - [ ] Complete German and Welsh translations, reviewed by fluent speakers

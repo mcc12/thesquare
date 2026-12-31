@@ -34,7 +34,7 @@ const files: MessageFile[] = ftlPaths.flatMap((path) => {
 const roots = [...new Set(files.map((file) => file.root))];
 
 /** Arguments every message must format with. Add new arguments here as messages gain them. */
-const pronounPresets = ['feminine', 'masculine', 'neutral'];
+const pronounPresets = ['feminine', 'masculine', 'neutral', 'custom'];
 const counts = [0, 1, 2, 3, 6, 7];
 const inputs = ['mouse', 'touch'];
 const textArgs = {
@@ -49,9 +49,21 @@ const textArgs = {
   line: 'Evening.',
   label: 'Buy you a coffee.',
   minutes: 3,
+  part: 'Hat',
+  value: 'Cap',
+  form: 'they',
+  detectiveName: 'Ŵyn',
+  verbs: 'plural',
+  they: 'they',
+  them: 'them',
+  themDative: 'them',
+  their: 'their',
+  theirs: 'theirs',
+  themself: 'themself',
+  They: 'They',
 };
-const sampleArgs = pronounPresets.flatMap((pronoun) =>
-  counts.flatMap((count) => inputs.map((input) => ({ pronoun, count, input, ...textArgs }))),
+const sampleArgs = pronounPresets.flatMap((pronouns) =>
+  counts.flatMap((count) => inputs.map((input) => ({ pronouns, count, input, ...textArgs }))),
 );
 
 /** Message, term and attribute IDs in a file, such as `title`, `title.aria-label` and `-brand`. */
@@ -139,7 +151,7 @@ describe('translations', () => {
           for (const error of formatErrors) {
             const problem = `${key}: ${error.message}`;
             if (!errors.has(problem)) {
-              errors.set(problem, ` (first seen with ${args.pronoun}, count ${args.count})`);
+              errors.set(problem, ` (first seen with ${args.pronouns}, count ${args.count})`);
             }
           }
         }

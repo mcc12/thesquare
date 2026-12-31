@@ -72,7 +72,116 @@ talk-to = Talk to { $person }
 goodbye = Goodbye
 option-cost = { $label } · { $minutes } min
 
-## Placeholder scene
+## Title screen
+
+title-continue = Continue
+title-new = New game
+disclaimer = The Square is an experiment with GitHub Copilot’s capabilities. It was completely vibe coded.
+new-game-title = Start a new game?
+new-game-body = The autosave will be replaced. Games saved in slots are kept.
+start = Start
+
+## Character creation
+## $form is a pronoun form the player types.
+
+detective = Detective
+creation-title = Your detective
+creation-name = Name
+creation-name-hint = { $input ->
+        [touch] Tap to type a name
+       *[mouse] Click to type a name
+    }
+creation-pronouns = Pronouns
+pronouns-feminine = She / her
+pronouns-masculine = He / him
+pronouns-neutral = They / them
+pronouns-custom = Custom
+custom-hint = Until every form is filled in, they / them is used.
+custom-verbs = Verbs
+verbs-singular = Singular: “is”
+verbs-plural = Plural: “are”
+form-they = Subject (she, he, they)
+form-them = Object (her, him, them)
+form-themDative = Object, after “to” (her, him, them)
+form-their = Possessive (her, his, their)
+form-theirs = Possessive alone (hers, his, theirs)
+form-themself = Reflexive (herself, himself, themself)
+creation-appearance = Appearance
+part-value = { $part }: { $value }
+part-build = Build
+part-build-average = Average
+part-build-slight = Slight
+part-build-broad = Broad
+part-skin = Skin
+part-skin-fair = Fair
+part-skin-olive = Olive
+part-skin-brown = Brown
+part-skin-deep = Deep
+part-hair = Hair
+part-hair-short = Short
+part-hair-bob = Bob
+part-hair-bun = Bun
+part-hair-none = None
+part-face = Face
+part-face-plain = Plain
+part-face-glasses = Glasses
+part-face-moustache = Moustache
+part-outfit = Outfit
+part-outfit-suit = Suit
+part-outfit-overcoat = Overcoat
+part-outfit-dress = Dress
+part-coat = Colour
+part-coat-charcoal = Charcoal
+part-coat-brown = Brown
+part-coat-navy = Navy
+part-coat-tan = Tan
+part-hat = Hat
+part-hat-fedora = Fedora
+part-hat-cap = Cap
+part-hat-none = None
+part-accent = Accent
+part-accent-red = Red
+part-accent-amber = Amber
+part-accent-teal = Teal
+part-accent-white = White
+creation-begin = Begin
+creation-done = Done
+
+## Pronouns
+## $pronouns is "feminine", "masculine" or "neutral".
+
+pronoun-they = { $pronouns ->
+        [feminine] she
+        [masculine] he
+       *[neutral] they
+    }
+pronoun-them = { $pronouns ->
+        [feminine] her
+        [masculine] him
+       *[neutral] them
+    }
+pronoun-themDative = { $pronouns ->
+        [feminine] her
+        [masculine] him
+       *[neutral] them
+    }
+pronoun-their = { $pronouns ->
+        [feminine] her
+        [masculine] his
+       *[neutral] their
+    }
+pronoun-theirs = { $pronouns ->
+        [feminine] hers
+        [masculine] his
+       *[neutral] theirs
+    }
+pronoun-themself = { $pronouns ->
+        [feminine] herself
+        [masculine] himself
+       *[neutral] themself
+    }
+
+## Controls and language
 
 # The name of this language, in this language.
 language-name = English

@@ -36,9 +36,8 @@ test('switches through German and Welsh from the pause menu and remembers the ch
   await pressButton(page, 'Parhau', isMobile);
   await saveScreenshot(page, testInfo, 'cy');
 
-  await page.reload();
+  await openGame(page);
   await expect(html).toHaveAttribute('lang', 'cy');
-  await waitForFrames(page);
 
   await pressButton(page, 'pause', isMobile);
   await pressButton(page, 'English', isMobile);

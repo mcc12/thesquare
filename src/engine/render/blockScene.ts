@@ -6,11 +6,13 @@ import type { BlockMap } from '../nav/map';
 import { NavGrid, type NavPoint } from '../nav/path';
 import { npcWalkSpeed } from '../npc/controller';
 import type { NpcDefinition } from '../npc/types';
+import type { FigureLook } from '../persist/appearance';
 import { walkSpeed, type Direction } from '../sim/detective';
 import type { World } from '../sim/world';
 import { blockSizes, buildBlockModel, type BlockModel } from './blockModel';
 import { cutaway, shownPieces, type Cutaway } from './cutaway';
 import { createFigure } from './figure';
+import { createFigurePreview, type FigurePreview } from './figurePreview';
 import { createFollowCamera } from './followCamera';
 import { pickBlock, walkTargetAt } from './pick';
 import { createPieceMeshes } from './pieceMeshes';
@@ -37,6 +39,9 @@ export interface BlockScene {
   hold(held: boolean): void;
   /** Where a spot in metres is on screen, or null if it is behind the camera. */
   toScreen(point: { x: number; y: number; z: number }): { x: number; y: number } | null;
+  dressDetective(look: FigureLook): void;
+  /** A view of someone dressed this way, for choosing what the detective wears. */
+  createFigurePreview(look: FigureLook): FigurePreview;
 }
 
 /**
@@ -77,8 +82,8 @@ export async function createBlockScene(
 
   const source = await Assets.load<Scene3DSource>(`${import.meta.env.BASE_URL}models/figure.glb`);
   const figureOf = (label: string, speed: number, look?: NpcDefinition['look']) =>
-    createFigure({ source, parent: view.root, label, speed, look });
-  const figure = createFigure({ source, parent: view.root, label: 'detective', speed: walkSpeed, look: { hat: 'fedora' } });
+    createFigure({ source, parent: view.root, label, speed, look: { hair: 'short', ...look } });
+  const figure = createFigure({ source, parent: view.root, label: 'detective', speed: walkSpeed });
   const npcs = new Map(people.map(({ id, look }) => [id, figureOf(id, npcWalkSpeed, look)]));
   for (const { model } of npcs.values()) model.visible = false;
   // A faint light overhead keeps the detective readable against the dark street.
@@ -135,6 +140,8 @@ export async function createBlockScene(
       }
     },
     toScreen,
+    dressDetective: (look) => figure.dress(look),
+    createFigurePreview: (look) => createFigurePreview(source, look),
     update(world, alpha, ticker) {
       const detective = world.detective;
       if (!detective) {
