@@ -8,6 +8,7 @@ export type PropMaterial =
   | 'metal'
   | 'red'
   | 'amber'
+  | 'lamp'
   | 'glass'
   | 'fur'
   | 'fire'
@@ -81,8 +82,8 @@ export const props: Record<PropKind, () => PropPart[]> = {
   'lamp-post': () => [
     part('metal', 0, 0, 0, 0.28, 0.3, 0.28),
     part('metal', 0, 0.3, 0, 0.12, 3, 0.12),
-    part('amber', 0, 3.3, 0, 0.26, 0.3, 0.26),
-    part('dark', 0, 3.6, 0, 0.36, 0.08, 0.36),
+    part('lamp', 0, 3.3, 0, 0.3, 0.3, 0.3),
+    part('dark', 0, 3.6, 0, 0.4, 0.08, 0.4),
   ],
   'fire-box': () => [part('metal', 0, 0, 0, 0.1, 1.1, 0.1), part('red', 0, 1.1, 0, 0.36, 0.46, 0.22)],
   dog: () => [

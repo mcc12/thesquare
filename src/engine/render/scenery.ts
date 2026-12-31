@@ -45,6 +45,7 @@ const looks: Record<PropMaterial, MaterialOptions> = {
   metal: { baseColor: 0x70747e, metallic: 0.6, roughness: 0.45 },
   red: { baseColor: 0x8a1c22, emissive: { color: 0x5a0d10, strength: 0.6 } },
   amber: { baseColor: 0x3a2508, emissive: { color: 0xffb54d, strength: 1.6 } },
+  lamp: { baseColor: 0x3a2508, emissive: { color: 0xffac3d, strength: 2.4 } },
   glass: { baseColor: 0x1b2230, roughness: 0.25 },
   fur: { baseColor: 0x8a7458 },
   fire: { baseColor: 0x401204, emissive: { color: 0xff5a14, strength: 2.2 } },
@@ -58,9 +59,11 @@ const looks: Record<PropMaterial, MaterialOptions> = {
   'neon-teal': neon(0x3fe0d0),
   'neon-amber': neon(0xffb54d),
 };
-const glowing = new Set<PropMaterial>(['fire', 'flame', 'amber', 'neon-red', 'neon-teal', 'neon-amber']);
+const glowing = new Set<PropMaterial>(['fire', 'flame', 'amber', 'lamp', 'neon-red', 'neon-teal', 'neon-amber']);
 /** How far behind its owner a follower trots. */
 const heel = 0.7;
+/** How far up a lamp post its light is. */
+const lampHeight = 3.45;
 
 export interface Scenery {
   /** `cut` names the buildings currently cut away; `people` are where everyone on the block stands. */
@@ -127,6 +130,27 @@ export function createScenery(root: Container3D, map: BlockMap, scenery: readonl
   }
   const still = [...shared.values()].map((batch) => ({ ...batch, mesh: root.addChild(meshOf(batch.material, batch.boxes)) }));
 
+  /** Where dressing that names a marker or a spot stands. */
+  const standing = ({ marker: name, at, offset }: SceneryDefinition): Vec3 | null => {
+    if (name !== undefined) {
+      const marker = map.markers.get(name);
+      if (!marker) throw new Error(`Scenery marker ${name} is not on the map`);
+      const { x = 0, y = 0, z = 0 } = offset ?? {};
+      return {
+        x: (marker.column + 0.5) * map.cellSize + x,
+        y: marker.level * map.storeyHeight + blockSizes.lift + y,
+        z: (marker.row + 0.5) * map.cellSize + z,
+      };
+    }
+    return at ? { x: at.x, y: at.level * map.storeyHeight + blockSizes.lift, z: at.z } : null;
+  };
+  for (const definition of scenery.filter((candidate) => candidate.kind === 'lamp-post')) {
+    const foot = standing(definition);
+    if (!foot) continue;
+    const position = { x: foot.x, y: foot.y + lampHeight, z: foot.z };
+    root.addChild(new PointLight({ color: 0xffb860, intensity: 45, range: 8, position }));
+  }
+
   const placed = scenery.filter((definition) => !fixed(definition)).map((definition) => {
     const group = root.addChild(new Container3D());
     const parts = partsOf(definition);
@@ -135,19 +159,8 @@ export function createScenery(root: Container3D, map: BlockMap, scenery: readonl
     }
     const light =
       definition.kind === 'fire' ? group.addChild(new PointLight({ color: 0xff7a2a, intensity: 12, range: 7, position: { x: 0, y: 1.2, z: 0 } })) : null;
-    if (definition.marker !== undefined) {
-      const marker = map.markers.get(definition.marker);
-      if (!marker) throw new Error(`Scenery marker ${definition.marker} is not on the map`);
-      const { x = 0, y = 0, z = 0 } = definition.offset ?? {};
-      group.position.set(
-        (marker.column + 0.5) * map.cellSize + x,
-        marker.level * map.storeyHeight + blockSizes.lift + y,
-        (marker.row + 0.5) * map.cellSize + z,
-      );
-    } else if (definition.at) {
-      const { level, x, z } = definition.at;
-      group.position.set(x, level * map.storeyHeight + blockSizes.lift, z);
-    }
+    const position = standing(definition);
+    if (position) group.position.set(position.x, position.y, position.z);
     group.rotation.y = ((definition.turn ?? 0) * Math.PI) / 2;
     return { definition, group, light, home: group.position.x, driven: { world: null as World | null, at: 0 } };
   });
