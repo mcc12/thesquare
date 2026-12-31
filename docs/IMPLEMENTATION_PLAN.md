@@ -39,7 +39,7 @@ Next is milestone 2.
 - **Try before building on.** Unproven libraries (`@fluent/bundle` in milestone 0, `@pixi/3d` in milestone 2) are tried on their own first. If one has a blocker, stop and decide together.
 - **Three languages from the start.** Every new string gets English, German and Welsh at the same time. German and Welsh are marked as drafts until reviewed.
 - **Docs stay true.** When a decision changes, update the spec or story file in the same commit.
-- **Detailed steps are written when a milestone starts,** using what earlier ones taught. Milestones 0 and 1 are detailed below.
+- **Detailed steps are written when a milestone starts,** using what earlier ones taught. Milestones 0 to 2 are detailed below.
 
 ## Decisions
 
@@ -93,12 +93,18 @@ Each step comes with its own unit tests. Until navigation exists (milestone 2), 
 
 ## Milestone 2: Grey-box block
 
-- [ ] Spike: `@pixi/3d` model loading, skinned animation, swappable character parts, picking and shadows
-- [ ] Block layout with placeholder geometry
-- [ ] Walkable grid and A* pathfinding
-- [ ] Click-to-move and camera-relative WASD
-- [ ] Touch: tap to move or interact, one-finger drag to rotate, pinch to zoom, with taps told apart from drags
-- [ ] Constrained follow camera and building cutaway
+The detective walks the Sixpenny Block in 3D. Their movement is part of the simulation, so it stays deterministic and NPCs can see them in milestone 3. The renderer only draws what the simulation says, smoothing between ticks. NPCs still make timed trips between places until milestone 3.
+
+1. [ ] **Spike `@pixi/3d`** on a dev-only page left out of the build. A script generates a low-poly test figure as glTF, so no third-party art is needed: one skeleton, idle and walk clips, and a body and hat as separate meshes so parts can be swapped. Check loading, playing and cross-fading clips, swapping parts, picking the figure and the ground, and a shadow-casting light, on a desktop and an emulated phone. A Playwright check records the results and saves screenshots. Findings go in spec section 13; a blocker stops the milestone for a decision.
+2. [ ] **Block map format:** each floor drawn as a text grid with a legend (walls, doors, windows, named areas and markers), stairs and hatches linking floors, buildings with storeys, and the detective's start. Every place in a level must be an area on its map. The loader validates maps with clear errors, as it does levels.
+3. [ ] **The Sixpenny Block in grey-box,** in `src/stories/sixpenny-block/`: every place in the story file, about 8 buildings, interiors for the diner, barbershop and pawn shop, the speakeasy cellar, the tenement stair and the alley. The layout is added to the story file. A test checks that every walkable cell can be reached from the start.
+4. [ ] **Navigation (`engine/nav/`):** a walkable grid per floor, deterministic A* across floors, and paths smoothed by line of sight. Tests cover routes, ties, unreachable targets, and a path across the block found in under 2 ms.
+5. [ ] **The detective in the simulation:** position, facing and walking speed per tick. "Walk to" follows a path; "walk in a direction" slides along walls. The engine sets `detective.place` as they move between areas. Input arrives as intents, applied at the start of the next tick. Headless tests.
+6. [ ] **Grey-box renderer:** low-poly geometry built from the map (ground, walls, floors, roofs, doors and stairs) in noir greys with amber accents, a shadow-casting moon and a fill light. The detective is the spike figure, playing idle or walk, smoothed between ticks. This replaces the starter cube.
+7. [ ] **Click, tap and keys:** clicking or tapping the ground walks there, and a tap is told apart from a drag by how far the pointer moved. WASD and the arrow keys walk relative to the camera and cancel a path. Taps on the HUD never reach the world. Every device produces the same intents. The hint explains the controls for the player's input, in all three languages.
+8. [ ] **Camera:** follows the detective with limited pitch and distance and no panning. Dragging with the mouse or one finger rotates it; the wheel or a pinch zooms.
+9. [ ] **Cutaway:** the roof and upper floors of the building the detective is in are hidden, and walls between the camera and the detective fade.
+10. [ ] **Browser tests:** on a desktop and on phones in both orientations, clicks, taps and keys move the detective, a drag rotates the camera without moving them, a pinch zooms, and screenshots are saved for review.
 
 **Done when:** the detective can walk the whole block with mouse, keyboard or touch, on desktop and on a phone.
 
