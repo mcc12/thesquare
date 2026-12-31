@@ -17,6 +17,7 @@ import {
 import { validateTrigger } from '../events/triggers';
 import { legendAreas, validateMap } from '../nav/map';
 import { validateNpc } from '../npc/validate';
+import { detectiveId } from '../sim/detective';
 import { isFactValue } from '../sim/facts';
 import { chooseVariant, describeFlags, flagCombinations } from './resolve';
 import type { FlagValues, LevelDefinition } from './types';
@@ -202,7 +203,7 @@ function validateChosen(level: Fields, uses: readonly string[], rules: RuleRegis
     );
   }
 
-  const reserved = new Set([...(known.get('npc') ?? [])].flatMap(engineFacts));
+  const reserved = new Set([...(known.get('npc') ?? [])].flatMap(engineFacts).concat(`${detectiveId}.place`));
   for (const [key, value] of Object.entries(isFields(level.facts) ? level.facts : {})) {
     if (reserved.has(key)) {
       check.at('facts').error(key, 'is set by the engine');
@@ -217,6 +218,8 @@ function validateChosen(level: Fields, uses: readonly string[], rules: RuleRegis
     const nested = check.at(npcPath(index));
     if (typeof npc.id === 'string' && known.get('place')?.has(npc.id)) {
       nested.error('id', `"${npc.id}" is also a place`);
+    } else if (npc.id === detectiveId) {
+      nested.error('id', `"${detectiveId}" is the player`);
     }
     validateNpc(npc, nested);
   });

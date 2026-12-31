@@ -37,8 +37,11 @@ describe('navigation', () => {
     const grid = new NavGrid(plan('#######', '#S....#', '#.....#', '#.....#', '#######'));
     const from = { level: 0, x: 1.2, z: 1.3 };
     const to = { level: 0, x: 5.7, z: 3.6 };
+    const near = { level: 0, x: 1.8, z: 1.9 };
 
     expect(grid.route(from, to)).toEqual([from, to]);
+    expect(grid.route(from, near)).toEqual([from, near]);
+    expect(grid.route(from, from)).toEqual([from]);
   });
 
   it('turns at corners without cutting them', () => {

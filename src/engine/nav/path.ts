@@ -258,9 +258,7 @@ export class NavGrid {
   route(from: NavPoint, to: NavPoint): NavPoint[] | undefined {
     const cells = this.findCells(this.cellOf(from), this.cellOf(to));
     if (!cells) return undefined;
-    const points = cells.map((cell) => this.pointAt(cell));
-    points[0] = from;
-    points[points.length - 1] = to;
+    const points = [from, ...cells.slice(1, -1).map((cell) => this.pointAt(cell)), to];
 
     const route: NavPoint[] = [];
     let runStart = 0;

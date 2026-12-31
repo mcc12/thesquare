@@ -115,7 +115,7 @@ A level is plain data (`LevelDefinition` in `engine/loader/types.ts`): `id`, `se
 ## 5. Time and the loop
 
 - The simulation uses a **fixed timestep** of 10 ticks per real second, independent of frame rate. Rendering interpolates between ticks.
-  - Each tick runs the events due, then the NPCs, then the events they caused. The player acts between ticks, and what they do is stamped with the tick about to run, the time on the clock.
+  - Each tick runs the player's intents and the detective's walk, then the events due, then the NPCs, then the events they caused. The player acts between ticks, and what they do is stamped with the tick about to run, the time on the clock.
 - An undisturbed loop is 6,000 ticks (10 minutes). In Level 1 it represents one in-world hour, so 1 game minute = 10 real seconds. Duration and time scale are level data.
 - **Wait:** the player can skip ahead. The simulation runs every tick, only faster, so results are identical to waiting in real time. It stops at a chosen time, on player input, or when someone addresses or confronts the detective. Observations made while waiting are still recorded.
 - **Delays extend the loop.** The loop ends a set aftermath period after the crime resolves (Level 1: 4 game minutes), not at a fixed time. If the player's actions cause a chain of events that delays the criminals, the crime and the reset move later.
@@ -239,6 +239,11 @@ These hold for every story, so authors can predict what NPCs do.
   - Moves go in 8 directions, but a diagonal needs both side cells open, so routes never cut a wall corner and doors are crossed straight on.
   - A stair, ladder or hatch costs its 3D length, so a climb is never free. Ties break in a fixed order, so the same request always gives the same route.
   - Routes are smoothed by line of sight within each floor. `NavGrid.route` returns waypoints in world units; two waypoints in a row on different levels mean the link between them is taken.
+- **The detective** (`engine/sim/detective.ts`) walks at a fixed 2.5 m per real second, following a route or a direction.
+  - Intents (`walk-to`, `walk` in a direction, `stop`) queue up and are applied at the start of the next tick, before anything else in it. A `walk-to` with no way there is ignored. A new intent during a climb applies once the detective is off the link.
+  - Walking in a direction moves one axis at a time against the cells, so they slide along walls and never squeeze past a corner. Walking into a stair takes it; ladders and hatches are taken only by routes, and later by interactions.
+  - The engine keeps the fact `detective.place` as the area they stand in, unchanged in doorways and on links, and emits `detective-arrived` (`place`, `from`) when it changes. Levels may not set this fact, and no NPC may be called `detective`.
+  - The simulation uses only arithmetic and square roots for movement, and facing is a direction rather than an angle, so results don't depend on a browser's trig functions.
 - Orbit camera with limited pitch and zoom, following the detective. The starter's free orbit will be replaced or constrained.
 - Buildings between camera and detective fade or cut away. Interiors show when entered.
 - WASD is relative to camera yaw and cancels any click path. Click an object or NPC to walk over and interact. Gamepad is out of scope for the prototype.

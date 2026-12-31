@@ -144,7 +144,7 @@ describe('validateLevel', () => {
           { from: 'street', to: 'shop', minutes: 2 },
         ],
       },
-      facts: { 'grocer.place': 'shop', crowd: [] },
+      facts: { 'grocer.place': 'shop', 'detective.place': 'street', crowd: [] },
       npcs: [
         {
           id: 'grocer',
@@ -159,6 +159,7 @@ describe('validateLevel', () => {
           schedule: [{ task: 'close', at: '23:00' }, { task: 'open' }],
         },
         { id: 'shop', place: 'street', tasks: {}, schedule: [] },
+        { id: 'detective', place: 'street', tasks: {}, schedule: [] },
       ],
       triggers: [{ id: 'bell', when: { type: 'bell' }, onze: true, then: [{ type: 'npc-add-task', npc: 'grocer', task: 'sleep' }] }],
     };
@@ -174,6 +175,7 @@ describe('validateLevel', () => {
       'travel.routes[0].to: no place "roof"',
       'travel.routes[2].to: the route between street and shop is listed twice',
       'facts.grocer.place: is set by the engine',
+      'facts.detective.place: is set by the engine',
       'facts.crowd: must be text, a finite number, true, false or null',
       'npcs.grocer.tasks.open.priority: must be a number',
       'npcs.grocer.tasks.open.steps[1].minutes: must be from 0 to ∞',
@@ -183,6 +185,7 @@ describe('validateLevel', () => {
       'npcs.grocer.schedule[0].task: grocer has no task "close"',
       'npcs.grocer.schedule[1].at: needs either "at" (a time) or "after" (an event), not both',
       'npcs.shop.id: "shop" is also a place',
+      'npcs.detective.id: "detective" is the player',
       'triggers.bell.onze: unknown field; expected id, when, if, then or once',
       'triggers.bell.then[0].task: grocer has no task "sleep"',
     ]);

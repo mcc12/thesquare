@@ -3,8 +3,10 @@ import type { ConditionSpec, EffectSpec, RuleRegistry } from '../events/rules';
 import { TriggerSystem } from '../events/triggers';
 import { travelTime } from '../loader/resolve';
 import type { ResolvedLevel } from '../loader/types';
+import { NavGrid } from '../nav/path';
 import { NpcSystem } from '../npc/controller';
 import type { NpcRuleContext } from '../npc/types';
+import { Detective, type DetectiveIntent } from './detective';
 import { FactStore } from './facts';
 import { Random } from './random';
 import { tickToClock, type Tick } from './time';
@@ -19,6 +21,8 @@ export class World {
   readonly random: Random;
   readonly npcs: NpcSystem<NpcRuleContext>;
   readonly triggers: TriggerSystem<NpcRuleContext>;
+  /** The player's body, on levels with a map. */
+  readonly detective?: Detective;
 
   private ticks: Tick = 0;
 
@@ -28,6 +32,9 @@ export class World {
   ) {
     this.facts = new FactStore(level.facts);
     this.random = Random.fromSeed(level.seed);
+    if (level.map) {
+      this.detective = new Detective(new NavGrid(level.map), { facts: this.facts, events: this.events });
+    }
     const contextFor = (cause: string, event?: GameEvent): NpcRuleContext => this.context(cause, event);
     this.npcs = new NpcSystem({
       npcs: level.npcs,
@@ -51,14 +58,23 @@ export class World {
     return tickToClock(this.level.time, this.ticks);
   }
 
-  /** Runs one tick: events due, then NPCs, then the events they caused. */
+  /** Runs one tick: the player's intents and the detective's walk, then events due, NPCs, and the events they caused. */
   step(): void {
     const tick = this.ticks;
+    this.detective?.update();
     this.events.process(tick);
     this.npcs.update(tick);
     this.events.process(tick);
     this.ticks = tick + 1;
     this.events.advance(this.ticks);
+  }
+
+  /** Queues something the player wants the detective to do, at the start of the next tick. */
+  input(intent: DetectiveIntent): void {
+    if (!this.detective) {
+      throw new Error(`Level "${this.level.id}" has no map, so there is no detective to move`);
+    }
+    this.detective.queue(intent);
   }
 
   context(cause: string, event?: GameEvent): NpcRuleContext {

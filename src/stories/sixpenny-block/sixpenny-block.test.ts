@@ -4,6 +4,7 @@ import { createRuleRegistry, loadLevel, loadLevelOrThrow } from '../../engine/lo
 import { cellAt } from '../../engine/nav/map';
 import { NavGrid } from '../../engine/nav/path';
 import { cellKey, reachableFrom, walkableCells } from '../../engine/nav/reach';
+import { World } from '../../engine/sim/world';
 import { level1 } from './level1';
 import { manifest } from './manifest';
 
@@ -55,5 +56,19 @@ describe('the Sixpenny Block', () => {
       [0, 1],
     ]);
     expect(each).toBeLessThan(2);
+  });
+
+  it('lets the detective walk from the diner counter down to the speakeasy stage', () => {
+    const world = new World(loadLevelOrThrow(level1, { rules }), rules);
+    const detective = world.detective!;
+    world.input({ type: 'walk-to', target: detective.grid.pointAt(world.level.map!.markers.get('speakeasy-stage')!) });
+
+    for (let tick = 0; tick < 1200 && (tick === 0 || detective.moving); tick++) world.step();
+    const visited = world.events.log.filter((event) => event.type === 'detective-arrived').map((event) => event.payload.place);
+
+    expect(detective.moving).toBe(false);
+    expect(detective.pose).toMatchObject({ level: -1, climbing: null });
+    expect(world.facts.get('detective.place')).toBe('speakeasy');
+    expect([visited[0], visited.at(-1)]).toEqual(['street', 'speakeasy']);
   });
 });
