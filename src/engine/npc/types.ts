@@ -57,7 +57,7 @@ export interface NpcLook {
   readonly hat?: Hat;
 }
 
-export const hats = ['fedora', 'cap'] as const;
+export const hats = ['fedora', 'cap', 'bowler', 'cloche'] as const;
 export type Hat = (typeof hats)[number];
 
 export interface NpcDefinition {

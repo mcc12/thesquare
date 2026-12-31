@@ -66,6 +66,7 @@ export const cast: readonly LevelNpc[] = [
     look: { coat: 0x6b4a2b, hat: 'cap' },
     tasks: {
       deliver: task([
+        { do: 'effects', effects: [{ type: 'emit', event: 'sound', payload: { sound: 'truck' } }] },
         { do: 'enter', at: 'street-west' },
         { do: 'go', to: 'truck' },
       ]),
@@ -264,6 +265,7 @@ export const cast: readonly LevelNpc[] = [
       call: task([
         { do: 'go', to: 'phone' },
         { do: 'reserve', target: 'phone-booth' },
+        { do: 'effects', effects: [{ type: 'emit', event: 'sound', payload: { sound: 'phone' } }] },
         { do: 'say', line: 'lou-call' },
         { do: 'wait', minutes: 5 },
         { do: 'release', target: 'phone-booth' },
@@ -318,7 +320,7 @@ export const cast: readonly LevelNpc[] = [
   {
     id: 'sal',
     place: 'barber-chair',
-    look: { coat: 0x7a2f2a },
+    look: { coat: 0x7a2f2a, hat: 'bowler' },
     tasks: {
       close: task([
         { do: 'say', line: 'sal-closing' },
@@ -386,7 +388,7 @@ export const cast: readonly LevelNpc[] = [
   {
     id: 'vivian',
     place: 'vivian-room',
-    look: { coat: 0x6a2d5c },
+    look: { coat: 0x6a2d5c, hat: 'cloche' },
     tasks: {
       'to-speakeasy': task([{ do: 'go', to: 'speakeasy-stage' }]),
       sing: task([
@@ -453,7 +455,7 @@ export const cast: readonly LevelNpc[] = [
   {
     id: 'pruitt',
     place: 'pruitt-window',
-    look: { coat: 0x4a4a55 },
+    look: { coat: 0x4a4a55, hat: 'cloche' },
     tasks: {
       write: task([{ do: 'say', line: 'pruitt-writes' }]),
       complain: task([
@@ -486,7 +488,7 @@ export const cast: readonly LevelNpc[] = [
   {
     id: 'otto',
     place: 'pawn-counter',
-    look: { coat: 0x5a5046 },
+    look: { coat: 0x5a5046, hat: 'bowler' },
     tasks: {
       rounds: task(walk('tenement-hall')),
       paper: task(walk('newsstand')),
@@ -534,7 +536,7 @@ export const cast: readonly LevelNpc[] = [
   {
     id: 'nora',
     place: null,
-    look: { coat: 0x7b4f63 },
+    look: { coat: 0x7b4f63, hat: 'cloche' },
     tasks: {
       supper: task([
         { do: 'enter', at: 'street-east' },

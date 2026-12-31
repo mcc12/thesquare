@@ -22,3 +22,13 @@ export function recentLines(log: readonly GameEvent[], listener: string, now: Ti
   }
   return [...lines].map(([from, line]) => ({ from, line }));
 }
+
+/** Everyone who has said something anyone heard in the last `ticks`. */
+export function speakers(log: readonly GameEvent[], now: Tick, ticks: Tick): Set<string> {
+  const found = new Set<string>();
+  for (let index = log.length - 1; index >= 0 && log[index].tick > now - ticks; index--) {
+    const { type, payload } = log[index];
+    if (type === 'heard' && payload.line !== undefined) found.add(String(payload.from));
+  }
+  return found;
+}

@@ -14,8 +14,17 @@ export interface Figure {
   readonly model: Model3D;
   /** Changes what they wear. */
   dress(look: FigureLook): void;
-  /** Stands between a walker's last two poses, blending into its walk while it moves. */
-  place(walker: WalkerMotion, alpha: number, ladders: readonly BlockLadder[], deltaMs: number): FigurePlacement;
+  /**
+   * Stands between a walker's last two poses, blending into its walk while it moves, or into
+   * gestures while it stands talking.
+   */
+  place(
+    walker: WalkerMotion,
+    alpha: number,
+    ladders: readonly BlockLadder[],
+    deltaMs: number,
+    talking?: boolean,
+  ): FigurePlacement;
 }
 
 export interface WalkerMotion {
@@ -37,6 +46,8 @@ export interface FigureOptions {
 const wornParts = (look: FigureLook): Record<string, boolean> => ({
   hatFedora: look.hat === 'fedora',
   hatCap: look.hat === 'cap',
+  hatBowler: look.hat === 'bowler',
+  hatCloche: look.hat === 'cloche',
   hairShort: look.hair === 'short',
   hairBob: look.hair === 'bob',
   hairBun: look.hair === 'bun',
@@ -72,25 +83,35 @@ export function createFigure({ source, parent, label, speed, look = {} }: Figure
     walk.loop = true;
     walk.animationSpeed = speed / walkStride;
   }
+  const talk: AnimationState | undefined = model.player?.getState('talk');
+  if (talk) {
+    talk.weight = 0;
+    talk.loop = true;
+  }
   let walking = 0;
+  let gesturing = 0;
+  const blend = (state: AnimationState, weight: number): void => {
+    if (weight > 0 && !state.playing) state.gotoAndPlay(0);
+    state.weight = weight;
+    if (weight === 0) state.stop();
+  };
 
   return {
     model,
     dress,
-    place(walker, alpha, ladders, deltaMs) {
+    place(walker, alpha, ladders, deltaMs, talking = false) {
       const placed = figurePose(walker.previous, walker.pose, alpha, ladders);
       model.position.set(placed.x, placed.y + blockSizes.lift, placed.z);
       model.rotation.y = placed.yaw;
 
       const step = deltaMs / fadeMs;
       walking = Math.min(1, Math.max(0, walking + (walker.moving ? step : -step)));
-      if (idle && walk) {
-        if (walking > 0 && !walk.playing) walk.gotoAndPlay(0);
-        if (walking < 1 && !idle.playing) idle.gotoAndPlay(0);
-        walk.weight = walking;
-        idle.weight = 1 - walking;
-        if (walking === 0) walk.stop();
-        if (walking === 1) idle.stop();
+      gesturing = Math.min(1, Math.max(0, gesturing + (talking ? step : -step)));
+      if (idle && walk && talk) {
+        const standing = 1 - walking;
+        blend(walk, walking);
+        blend(talk, standing * gesturing);
+        blend(idle, standing * (1 - gesturing));
       }
       return placed;
     },

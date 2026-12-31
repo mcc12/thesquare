@@ -16,6 +16,7 @@ import { createFigurePreview, type FigurePreview } from './figurePreview';
 import { createFollowCamera } from './followCamera';
 import { pickBlock, walkTargetAt } from './pick';
 import { createPieceMeshes } from './pieceMeshes';
+import { createScenery, type SceneryDefinition } from './scenery';
 import { isDrawn } from './visibility';
 
 const lampColor = 0xffb54d;
@@ -26,7 +27,7 @@ export interface BlockScene {
   readonly view: View3D;
   readonly model: BlockModel;
   /** Draws the world between its last two ticks, `alpha` of the way to the latest. */
-  update(world: World, alpha: number, ticker: Ticker): void;
+  update(world: World, alpha: number, ticker: Ticker, speaking?: ReadonlySet<string>): void;
   /** Where a click or tap at this screen position asks the detective to walk, if anywhere. */
   walkTargetAt(screen: { x: number; y: number }): NavPoint | null;
   /** The way the camera looks across the ground, for walking with keys. */
@@ -52,6 +53,7 @@ export async function createBlockScene(
   app: Application,
   map: BlockMap,
   people: readonly Pick<NpcDefinition, 'id' | 'look'>[],
+  dressing: readonly SceneryDefinition[] = [],
 ): Promise<BlockScene> {
   const model = buildBlockModel(map);
   const view = new View3D({
@@ -68,6 +70,7 @@ export async function createBlockScene(
     view.root.addChild(new PointLight({ color: lampColor, intensity: 7, range: 8, position: { x, y: y - 0.2, z } }));
   }
 
+  const scenery = createScenery(view.root, map, dressing);
   const { min, max } = model.bounds;
   const center = { x: (min.x + max.x) / 2, y: (min.y + max.y) / 2, z: (min.z + max.z) / 2 };
   const moon = new DirectionalLight({
@@ -142,7 +145,7 @@ export async function createBlockScene(
     toScreen,
     dressDetective: (look) => figure.dress(look),
     createFigurePreview: (look) => createFigurePreview(source, look),
-    update(world, alpha, ticker) {
+    update(world, alpha, ticker, speaking = new Set()) {
       const detective = world.detective;
       if (!detective) {
         camera.update(ticker);
@@ -155,11 +158,12 @@ export async function createBlockScene(
       for (const [id, npc] of npcs) {
         const body = world.npcs.body(id);
         npc.model.visible = !!body && isDrawn(map, body.place, detective.place);
-        if (body) npc.place(body, alpha, model.ladders, elapsed);
+        if (body) npc.place(body, alpha, model.ladders, elapsed, speaking.has(id));
       }
 
       camera.follow(placed);
       camera.update(ticker);
+      scenery.update(world, alpha, elapsed);
       const building = map.areas.get(detective.place)?.building;
       cut = cutaway(meshes.pieces, { detective: placed, camera: view.camera.position, building }, map.storeyHeight);
       meshes.show(cut);

@@ -9,7 +9,8 @@ export const appearanceParts = {
   face: ['plain', 'glasses', 'moustache'],
   outfit: ['suit', 'overcoat', 'dress'],
   coat: ['charcoal', 'brown', 'navy', 'tan'],
-  hat: ['fedora', 'cap', 'none'],
+  // Profiles store positions in these lists, so new options go at the end.
+  hat: ['fedora', 'cap', 'none', 'bowler', 'cloche'],
   accent: ['red', 'amber', 'teal', 'white'],
 } as const;
 
@@ -37,7 +38,7 @@ export interface FigureLook {
   readonly skin?: number;
   /** A tie or scarf in this colour. */
   readonly accent?: number;
-  readonly hat?: 'fedora' | 'cap';
+  readonly hat?: 'fedora' | 'cap' | 'bowler' | 'cloche';
   readonly hair?: 'short' | 'bob' | 'bun';
   readonly glasses?: boolean;
   readonly moustache?: boolean;

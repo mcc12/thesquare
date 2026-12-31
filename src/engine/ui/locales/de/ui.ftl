@@ -94,6 +94,10 @@ load = Laden
 notice-noted = Notiert: { $text }
 notice-item = Neu dabei: { $item }
 sound-explosion = [Eine Explosion erschüttert den Block]
+sound-fire = [Flammen knistern unter dem Friseurladen]
+sound-bark = [Ein Hund bellt wütend]
+sound-truck = [Ein Lastwagen hält rumpelnd an]
+sound-phone = [Eine Wählscheibe rattert]
 
 ## Talking
 ## $person is a name, $label is something the detective can say and $minutes is how long saying it takes.
@@ -168,6 +172,8 @@ part-coat-tan = Hellbraun
 part-hat = Hut
 part-hat-fedora = Fedora
 part-hat-cap = Schiebermütze
+part-hat-bowler = Melone
+part-hat-cloche = Glockenhut
 part-hat-none = Ohne
 part-accent = Akzent
 part-accent-red = Rot

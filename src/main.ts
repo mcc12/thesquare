@@ -13,13 +13,15 @@ import { figureLook } from './engine/persist/appearance';
 import { defaultProfile, type DetectiveProfile } from './engine/persist/profile';
 import { readSlot, writeSlot, type SaveGame } from './engine/persist/saves';
 import { browserStore, defaultSettings, loadSettings, saveSettings, textSizes } from './engine/persist/settings';
-import { recentLines } from './engine/npc/lines';
+import { createSound } from './engine/audio/sound';
+import { recentLines, speakers } from './engine/npc/lines';
 import { createBlockScene } from './engine/render/blockScene';
 import { FixedClock } from './engine/sim/clock';
 import { detectiveId } from './engine/sim/detective';
 import { LoopController } from './engine/sim/loop';
 import { formatClock, minutesToTicks, secondsToTicks, tickToClock } from './engine/sim/time';
 import { Waiting, waitTimes } from './engine/sim/wait';
+import { createAtmosphere } from './engine/ui/atmosphere';
 import { createCaptions } from './engine/ui/captions';
 import { openCharacterScreen } from './engine/ui/characterScreen';
 import { openDialogue } from './engine/ui/dialogueScreen';
@@ -46,6 +48,7 @@ import { createWatch } from './engine/ui/watch';
 import { level1 } from './stories/sixpenny-block/level1';
 import { manifest } from './stories/sixpenny-block/manifest';
 import { messages } from './stories/sixpenny-block/messages';
+import { scenery } from './stories/sixpenny-block/scenery';
 import { installTestHook } from './testHook';
 
 import './style.css';
@@ -140,7 +143,9 @@ const windTheWatch = (): void => {
 };
 const clock = new FixedClock({ step: stepGame });
 const waiting = new Waiting(loop, stepGame);
-const scene = await createBlockScene(app, loop.level.map!, loop.level.npcs);
+const scene = await createBlockScene(app, loop.level.map!, loop.level.npcs, scenery);
+const atmosphere = createAtmosphere(app);
+const sound = createSound();
 setDetective(detective);
 const captions = createCaptions(app);
 const keys = new WalkKeys();
@@ -167,12 +172,16 @@ const readNotices = (): void => {
   if (noticed.world !== loop.world) noticed = { world: loop.world, events: 0 };
   const { log } = loop.world.events;
   for (; noticed.events < log.length; noticed.events++) {
-    const { type, payload } = log[noticed.events]!;
+    const { type, payload, tick } = log[noticed.events]!;
     if (type === itemGained) {
       const item = loop.level.items.find(({ id }) => id === payload.item);
       if (item) notices.push(() => localizer.format('notice-item', { item: localizer.format(item.name) }));
-    } else if (type === 'sound' && (settings.soundCaptions ?? defaultSettings.soundCaptions)) {
-      notices.push(() => localizer.format(`sound-${String(payload.sound)}`));
+    } else if (type === 'sound') {
+      // Audio and captions are chosen separately; what happened long ago (a loaded game) is silent.
+      if (tick > loop.world.elapsed - captionTicks) sound.play(String(payload.sound));
+      if (settings.soundCaptions ?? defaultSettings.soundCaptions) {
+        notices.push(() => localizer.format(`sound-${String(payload.sound)}`));
+      }
     }
   }
 };
@@ -328,7 +337,11 @@ app.ticker.add((ticker) => {
   readNotices();
   notices.update(ticker.deltaMS, screens.isOpen);
   watch.show(loop.level.time, loop.world.elapsed, waiting.active);
-  scene.update(loop.world, clock.alpha, ticker);
+  scene.update(loop.world, clock.alpha, ticker, speakers(loop.world.events.log, loop.world.elapsed, captionTicks));
+  const place = loop.world.detective?.place;
+  const outdoors = !place || !loop.level.map!.areas.get(place)?.building;
+  atmosphere.update(screens.isOpen ? 0 : ticker.deltaMS, outdoors);
+  sound.update(settings.volume ?? defaultSettings.volume, outdoors);
   debug?.update();
   const nearby = screens.isOpen || waiting.active ? null : talkableNpc(loop.level, loop.world);
   talkPrompt.show(nearby && localizer.format('talk-to', { person: localizer.format(`person-${nearby}`) }));

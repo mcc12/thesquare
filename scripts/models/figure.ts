@@ -100,6 +100,16 @@ const meshes: Record<string, readonly Part[]> = {
   ],
   hatFedora: [prism('head', 'hat', [0, 1.75, 0.01], 0.18, 0.02), prism('head', 'hat', [0, 1.81, 0.01], 0.11, 0.11)],
   hatCap: [prism('head', 'hat', [0, 1.78, 0], 0.125, 0.06), box('head', 'hat', [0, 1.76, 0.13], [0.18, 0.02, 0.09])],
+  hatBowler: [
+    prism('head', 'hat', [0, 1.755, 0.01], 0.145, 0.018),
+    prism('head', 'hat', [0, 1.795, 0.005], 0.115, 0.065),
+    prism('head', 'hat', [0, 1.84, 0.005], 0.08, 0.026),
+  ],
+  hatCloche: [
+    prism('head', 'hat', [0, 1.73, -0.015], 0.15, 0.03),
+    prism('head', 'hat', [0, 1.775, 0], 0.135, 0.065),
+    prism('head', 'hat', [0, 1.822, 0], 0.095, 0.03),
+  ],
   hairShort: [hairTop, hairBack],
   hairBob: [
     hairTop,
@@ -164,6 +174,17 @@ const clips: readonly Clip[] = [
       { joint: 'lowerArmR', degrees: [-25, -15, -15, -15, -25] },
     ],
     hipsHeight: [0.95, 0.97, 0.95, 0.97, 0.95],
+  },
+  {
+    name: 'talk',
+    times: [0, 0.4, 0.8, 1.2, 1.6],
+    rotations: [
+      { joint: 'chest', degrees: [0, 2, 0, -2, 0] },
+      { joint: 'head', degrees: [0, 9, -3, 6, 0] },
+      { joint: 'upperArmL', degrees: [2, 4, 2, 4, 2] },
+      { joint: 'upperArmR', degrees: [-18, -34, -20, -38, -18] },
+      { joint: 'lowerArmR', degrees: [-50, -78, -52, -72, -50] },
+    ],
   },
 ];
 

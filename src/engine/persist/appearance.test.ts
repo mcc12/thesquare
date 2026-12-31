@@ -8,7 +8,7 @@ import { appearanceParts, chosen, cycleChoice, figureLook, partNames } from './a
 describe('detective appearance', () => {
   it('cycles round each part both ways, starting from the first', () => {
     expect(chosen({}, 'hat')).toBe('fedora');
-    expect(chosen(cycleChoice({}, 'hat', -1), 'hat')).toBe('none');
+    expect(chosen(cycleChoice({}, 'hat', -1), 'hat')).toBe('cloche');
     expect(chosen(cycleChoice(cycleChoice({}, 'hat', -1), 'hat', 1), 'hat')).toBe('fedora');
     // Saves from a version with more options fall back to the first.
     expect(chosen({ hat: 99 }, 'hat')).toBe('fedora');

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { GameEvent } from '../events/events';
-import { recentLines } from './lines';
+import { recentLines, speakers } from './lines';
 
 const heard = (tick: number, from: string, line: string, by = 'detective'): GameEvent => ({
   tick,
@@ -25,5 +25,11 @@ describe('recent lines', () => {
       { from: 'rosie', line: 'hello' },
     ]);
     expect(recentLines(log, 'detective', 22, 10)).toEqual([{ from: 'eddie', line: 'second' }]);
+  });
+
+  it('counts anyone heard by anybody as speaking, while it is fresh', () => {
+    const log = [heard(1, 'sal', 'old'), heard(16, 'lou', 'secret', 'doyle')];
+
+    expect([...speakers(log, 20, 10)]).toEqual(['lou']);
   });
 });

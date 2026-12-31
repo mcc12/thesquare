@@ -94,6 +94,10 @@ load = Llwytho
 notice-noted = Wedi'i nodi: { $text }
 notice-item = Mae gennych chi: { $item }
 sound-explosion = [Ffrwydrad yn ysgwyd y bloc]
+sound-fire = [Fflamau’n clecian o dan y siop farbwr]
+sound-bark = [Ci’n cyfarth yn ffyrnig]
+sound-truck = [Lori’n rhuo i stop]
+sound-phone = [Deial teliffon yn clicio]
 
 ## Talking
 ## $person is a name, $label is something the detective can say and $minutes is how long saying it takes.
@@ -168,6 +172,8 @@ part-coat-tan = Lliw haul
 part-hat = Het
 part-hat-fedora = Ffedora
 part-hat-cap = Cap
+part-hat-bowler = Het fowler
+part-hat-cloche = Het gloch
 part-hat-none = Dim
 part-accent = Acen
 part-accent-red = Coch
