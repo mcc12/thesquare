@@ -174,18 +174,20 @@ Built so far, every method in both tables, in these forms. Each needs the matchi
 
 | Method | As built |
 | --- | --- |
-| Stop the swap | Warn Eddie. Doyle does not have to be moved off the alley. |
-| Switch it back | Tell Eddie, with the diary's account, before the barrels go down. He marks the decoy himself. |
-| Defuse it | Borrow Joe's cutters and stand by the barrels for a game minute. No door is locked. |
+| Stop the swap | Warn Eddie. Doyle moves him along unless Mickey has drawn Doyle off or Doyle has been turned. |
+| Switch it back | Before the barrels go down, tell Eddie, with the diary's account. Choose whether he marks a decoy or just dumps the barrel. |
+| Defuse it | Borrow Joe's cutters, open the padlocked cage (Otto's keys, Vivian or Sal) and stand by the barrels for a game minute. |
 | Carry it out | Show Eddie you hold the diary page or receipt, once the barrel is in the cellar. |
 | Empty the room | Sal (with proof), Vivian (with proof, while she sings) or Amos (once the speakeasy is open). |
-| Turn Doyle | Show him the diary page or Lou's pawn receipt. |
+| Turn Doyle | Show him the diary page or Lou's pawn receipt, or tell him what Vivian knows about his two envelopes. |
 | Picture it | Borrow Walt's camera, watch the swap, then ask Nora to call the precinct. |
 | Fake call | With Otto's keys, the receipt and the overheard call, ask Nora to ring the booth. |
 | Box him in | With the diary page, ask Nora while Lou is on the telephone. |
-| Public accusation | With the receipt and Ruth's dog treats, tell Sal. Biscuit himself is not yet shown. |
+| Public accusation | With the receipt and Ruth's dog treats, tell Sal. Biscuit follows Ruth and barks at Lou. |
 
-Not built: the decoy and fire contingency, locked doors, and the pistol in Lou's bag.
+Removing the barrel with no decoy (dumping or carrying it out) makes Lou notice and set a fire in the cellar. Stand by it to smother it within six game minutes, or clear the room.
+
+Not built: the pistol in Lou's bag, which belongs to the Level 2 perils.
 
 ## Who can die in a winning night
 

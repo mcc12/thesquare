@@ -154,15 +154,24 @@ Eddie, Doyle and Lou walk the block on their own timetables, notice things and r
   - [x] Lou takes the back stair once he has been spotted
   - [x] Stop the swap, Lou's pawn receipt as proof, and Vivian warning the room
   - [x] Every other solution method in the Level 1 story notes
-- [x] All background residents, with their schedules, items and red herrings (grey-box; Biscuit has no model yet)
+  - [x] Lou's fire when the barrel goes with no decoy, the padlocked cage, Doyle moving Eddie along
+  - [x] The Vivian, Eddie and Rosie, and Mrs. Pruitt threads
+- [x] All background residents, with their schedules, items and red herrings (grey-box)
 - [x] Notebook pinning and crossing off (filtering by person is the grouped "By person" view)
 - [ ] Performance test with about 20 characters, on desktop and a real mid-range phone
+  - [x] Desktop: 60fps at busy moments, about 2ms of main thread a frame (RTX 5080)
+  - [x] Emulated phone (4x CPU throttle, desktop GPU): 60fps, about 6-10ms of main thread a frame
+  - [ ] A real mid-range phone, which is the only test of its GPU
 - [ ] Low-poly noir art (including final character creation parts), animation, audio and captions
+  - [x] Set dressing, fire, Biscuit, rain and vignette
+  - [x] Talking gestures, bowler and cloche hats
+  - [x] Sound synthesised in the browser, with captions for story sounds
+  - [ ] An art and sound review by playing it: the models and effects are deliberately simple
 - [x] Title screen, drawn in PixiJS, with a disclaimer saying (done early, in milestone 4):
   - the project was an experiment with GitHub Copilot's capabilities
   - it was completely vibe coded
 - [ ] Complete German and Welsh translations, reviewed by fluent speakers
-- [ ] Settings (including the language control), keyboard navigation and performance pass
+- [x] Settings (language, text size, sound volume, sound captions) and keyboard navigation
 
 ## Milestone 7: Level 2
 
