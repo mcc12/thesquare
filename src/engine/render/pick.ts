@@ -5,6 +5,8 @@ export interface PickHit {
   readonly point: Vec3;
   /** Whether the ray came down onto a top surface, rather than into a side. */
   readonly top: boolean;
+  /** The stair, ladder or hatch hit, if it was one. */
+  readonly link?: number;
 }
 
 /** Where a ray enters a box, and whether through a horizontal face, or null when it misses. */
@@ -31,28 +33,33 @@ export function rayEntry(box: Box, origin: Vec3, direction: Vec3): { distance: n
 
 /** The first piece of the block a ray hits. */
 export function pickBlock(pieces: readonly BlockPiece[], origin: Vec3, direction: Vec3): PickHit | null {
-  let best: { distance: number; top: boolean } | null = null;
+  let best: { distance: number; top: boolean; link?: number } | null = null;
   for (const piece of pieces) {
     const hit = rayEntry(piece.box, origin, direction);
-    if (hit && (!best || hit.distance < best.distance)) best = hit;
+    if (hit && (!best || hit.distance < best.distance)) best = { ...hit, link: piece.link };
   }
   if (!best) return null;
-  const { distance, top } = best;
+  const { distance, top, link } = best;
   const point = {
     x: origin.x + direction.x * distance,
     y: origin.y + direction.y * distance,
     z: origin.z + direction.z * distance,
   };
-  return { point, top };
+  return { point, top, link };
 }
 
 /**
- * Where to walk for a click that hit the block. A click on a floor walks there. One on the side
- * of something walks to the floor at its foot, and one on a wall top to the nearest floor beside
- * it. A roof with nowhere to stand is ignored.
+ * Where to walk for a click that hit the block. A click on a stair, ladder or hatch takes it, to
+ * the end away from `from`, the floor the walker is on. A click on a floor walks there. One on the
+ * side of something walks to the floor at its foot, and one on a wall top to the nearest floor
+ * beside it. A roof with nowhere to stand is ignored.
  */
-export function walkTargetAt(grid: NavGrid, hit: PickHit, direction: Vec3): NavPoint | null {
-  const { cellSize, storeyHeight, floors } = grid.map;
+export function walkTargetAt(grid: NavGrid, hit: PickHit, direction: Vec3, from?: number): NavPoint | null {
+  const { cellSize, storeyHeight, floors, links } = grid.map;
+  if (hit.link !== undefined && from !== undefined) {
+    const [lower, upper] = [...links[hit.link]!.between].sort((a, b) => a.level - b.level);
+    return grid.pointAt(from <= lower!.level ? upper! : lower!);
+  }
   // Step back toward the viewer, so a hit on a face lands in the cell in front of it.
   const x = hit.point.x - direction.x * 0.05;
   const y = hit.point.y - direction.y * 0.05;

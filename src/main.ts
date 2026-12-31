@@ -48,7 +48,7 @@ import { createWatch } from './engine/ui/watch';
 import { level1 } from './stories/sixpenny-block/level1';
 import { manifest } from './stories/sixpenny-block/manifest';
 import { messages } from './stories/sixpenny-block/messages';
-import { scenery } from './stories/sixpenny-block/scenery';
+import { scenery, tints } from './stories/sixpenny-block/scenery';
 import { installTestHook } from './testHook';
 
 import './style.css';
@@ -143,7 +143,7 @@ const windTheWatch = (): void => {
 };
 const clock = new FixedClock({ step: stepGame });
 const waiting = new Waiting(loop, stepGame);
-const scene = await createBlockScene(app, loop.level.map!, loop.level.npcs, scenery);
+const scene = await createBlockScene(app, loop.level.map!, loop.level.npcs, scenery, tints);
 const atmosphere = createAtmosphere(app);
 const sound = createSound();
 setDetective(detective);
@@ -159,7 +159,7 @@ attachControls(app, scene.view, keys, () => screens.isOpen, (screen) => {
     return;
   }
   approach.cancel();
-  const target = scene.walkTargetAt(screen);
+  const target = scene.walkTargetAt(screen, loop.world.detective?.position.level);
   if (target) loop.world.input({ type: 'walk-to', target });
 });
 const hud = createPlaceholderHud(app, localizer, input, insets);

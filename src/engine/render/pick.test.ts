@@ -42,4 +42,25 @@ describe('clicking the block', () => {
   it('misses everything when looking at the sky', () => {
     expect(pickBlock(model.pieces, { x: 4, y: 20, z: 4 }, { x: 0, y: 1, z: 0 })).toBeNull();
   });
+
+  it('takes a stair that is clicked, to the floor the detective is not on', () => {
+    const step = model.pieces.find((piece) => piece.link === 0)!;
+    const down = { x: 0, y: -1, z: 0 };
+    const above = { x: (step.box.min.x + step.box.max.x) / 2, y: 20, z: (step.box.min.z + step.box.max.z) / 2 };
+    const hit = pickBlock([step], above, down)!;
+
+    expect(walkTargetAt(grid, hit, down, 0)).toEqual(grid.pointAt(map.links[0]!.between[1]));
+    expect(walkTargetAt(grid, hit, down, -1)).toEqual(grid.pointAt(map.links[0]!.between[0]));
+  });
+
+  it('catches a tap between the rungs of a ladder', () => {
+    const definition = shopMap();
+    const laddered = buildBlockModel(parseMap({ ...definition, links: [{ ...definition.links![0]!, kind: 'ladder' }] }));
+    const [tap] = laddered.tapTargets;
+    const mid = (axis: 'x' | 'y' | 'z') => (tap!.box.min[axis] + tap!.box.max[axis]) / 2;
+
+    const hit = pickBlock(laddered.tapTargets, { x: mid('x') - 5, y: mid('y'), z: mid('z') }, { x: 1, y: 0, z: 0 });
+
+    expect(hit?.link).toBe(0);
+  });
 });

@@ -15,7 +15,7 @@ import { createFigure } from './figure';
 import { createFigurePreview, type FigurePreview } from './figurePreview';
 import { createFollowCamera } from './followCamera';
 import { pickBlock, walkTargetAt } from './pick';
-import { createPieceMeshes } from './pieceMeshes';
+import { createPieceMeshes, type Tints } from './pieceMeshes';
 import { createScenery, type SceneryDefinition } from './scenery';
 import { isDrawn } from './visibility';
 
@@ -28,8 +28,11 @@ export interface BlockScene {
   readonly model: BlockModel;
   /** Draws the world between its last two ticks, `alpha` of the way to the latest. */
   update(world: World, alpha: number, ticker: Ticker, speaking?: ReadonlySet<string>): void;
-  /** Where a click or tap at this screen position asks the detective to walk, if anywhere. */
-  walkTargetAt(screen: { x: number; y: number }): NavPoint | null;
+  /**
+   * Where a click or tap at this screen position asks the detective to walk, if anywhere.
+   * `from` is the floor the detective is on, for taps on stairs and ladders.
+   */
+  walkTargetAt(screen: { x: number; y: number }, from?: number): NavPoint | null;
   /** The way the camera looks across the ground, for walking with keys. */
   heading(): Direction;
   /** Where an NPC's head is on screen, or null if they are not being drawn. */
@@ -54,16 +57,17 @@ export async function createBlockScene(
   map: BlockMap,
   people: readonly Pick<NpcDefinition, 'id' | 'look'>[],
   dressing: readonly SceneryDefinition[] = [],
+  tints: Tints = {},
 ): Promise<BlockScene> {
   const model = buildBlockModel(map);
   const view = new View3D({
     autoResize: true,
     shadowQuality: 'high',
-    environment: { skyColor: 0x4a5580, groundColor: 0x1a1a24, intensity: 0.9 },
+    environment: { skyColor: 0x6676aa, groundColor: 0x2a2630, intensity: 1.5 },
   });
   app.stage.addChild(view);
 
-  const meshes = createPieceMeshes(view.root, model);
+  const meshes = createPieceMeshes(view.root, model, tints);
   let cut: Cutaway = { cuts: meshes.pieces.map(() => 'solid'), top: 0 };
   meshes.show(cut);
   for (const { position: { x, y, z } } of model.lamps) {
@@ -75,7 +79,7 @@ export async function createBlockScene(
   const center = { x: (min.x + max.x) / 2, y: (min.y + max.y) / 2, z: (min.z + max.z) / 2 };
   const moon = new DirectionalLight({
     color: 0xc4d0ff,
-    intensity: 1.6,
+    intensity: 2.3,
     castShadow: true,
     shadow: { bounds: Bounds.fromCenterSize(center, { x: max.x - min.x + 8, y: max.y - min.y + 8, z: max.z - min.z + 8 }) },
   });
@@ -115,11 +119,11 @@ export async function createBlockScene(
   return {
     view,
     model,
-    walkTargetAt(screen) {
+    walkTargetAt(screen, from) {
       const { origin, direction } = view.screenToRay(screen);
       // Only what is drawn can be clicked, so clicks reach into whatever has been cut away.
-      const hit = pickBlock(shownPieces(model.pieces, cut), origin, direction);
-      return hit && walkTargetAt(grid, hit, direction);
+      const hit = pickBlock(shownPieces([...model.pieces, ...model.tapTargets], cut), origin, direction);
+      return hit && walkTargetAt(grid, hit, direction, from);
     },
     heading: camera.heading,
     headOf: (npc) => onScreen(npc)?.head ?? null,
@@ -163,10 +167,11 @@ export async function createBlockScene(
 
       camera.follow(placed);
       camera.update(ticker);
-      scenery.update(world, alpha, elapsed);
       const building = map.areas.get(detective.place)?.building;
       cut = cutaway(meshes.pieces, { detective: placed, camera: view.camera.position, building }, map.storeyHeight);
       meshes.show(cut);
+      const gone = new Set(meshes.pieces.flatMap((piece, i) => (cut.cuts[i] === 'solid' ? [] : piece.buildings)));
+      scenery.update(world, alpha, elapsed, gone);
     },
   };
 }

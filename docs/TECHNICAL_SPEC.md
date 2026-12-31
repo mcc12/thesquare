@@ -278,6 +278,7 @@ These hold for every story, so authors can predict what NPCs do.
   - Clicking or tapping someone walks over, following if they move, and starts talking on arrival. Walking elsewhere cancels it. When someone can be talked to, a "talk" button shows at the bottom, and E talks to the nearest.
   - Keys are read by physical position, so QWERTZ and other layouts work unchanged.
   - Clicking a wall walks to its foot. A click with nowhere nearby to stand, such as on a roof, does nothing. Clicks hit only what is drawn, so they reach into whatever has been cut away.
+  - Clicking or tapping a stair, ladder or hatch takes the detective up or down it, to the end on the other floor. Ladders have a generous hit area for fingertips.
 - **Touch:** tap the ground to walk there, or an object or NPC to walk over and interact. Drag with one finger to rotate the camera and pinch to zoom. There is no on-screen joystick; tap-to-move replaces WASD. A tap must be told apart from the start of a drag.
 - Input devices map to the same player intents (move to, interact, rotate camera, zoom), so the simulation never knows which device was used.
 

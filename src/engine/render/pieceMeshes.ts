@@ -5,15 +5,15 @@ import { shownBox, type Cutaway } from './cutaway';
 
 type MaterialOptions = NonNullable<ConstructorParameters<typeof Material3D>[0]>;
 
-/** Night-time grey-box colours (technical spec section 10): near-grey, with amber only for light. */
+/** Night-time colours (technical spec section 10): muted, with a wet sheen on the pavement. */
 const looks: Record<BlockMaterial, MaterialOptions> = {
-  ground: { baseColor: 0x0f1116 },
-  pavement: { baseColor: 0x3b3e46 },
-  floor: { baseColor: 0x54463a },
-  roof: { baseColor: 0x2b2d33 },
-  wall: { baseColor: 0x6c6f77 },
-  facade: { baseColor: 0x585b63 },
-  trim: { baseColor: 0x7a5c3a },
+  ground: { baseColor: 0x14161d },
+  pavement: { baseColor: 0x40454f, roughness: 0.45 },
+  floor: { baseColor: 0x6a5846 },
+  roof: { baseColor: 0x33353d },
+  wall: { baseColor: 0x7a7e88 },
+  facade: { baseColor: 0x666a74 },
+  trim: { baseColor: 0x9a7448 },
   glass: { baseColor: 0x1b2230, roughness: 0.25 },
   'lit-glass': { baseColor: 0x3a2508, roughness: 0.4, emissive: { color: 0xffb54d, strength: 1.4 } },
   stair: { baseColor: 0x5e5044 },
@@ -37,11 +37,22 @@ export interface PieceMeshes {
   show(cutaway: Cutaway): void;
 }
 
+/** A story's colours for its buildings, by building ID. */
+export type Tints = Readonly<Record<string, { readonly wall: number; readonly floor: number }>>;
+
+/** How a tint applies to each material; anything left out keeps its own colour. */
+const tinted: Partial<Record<BlockMaterial, (tint: Tints[string]) => number>> = {
+  wall: (tint) => tint.wall,
+  facade: (tint) => tint.wall,
+  floor: (tint) => tint.floor,
+  roof: (tint) => (tint.wall >> 1) & 0x7f7f7f,
+};
+
 /**
  * Draws the block's pieces. Pieces of the same buildings and level that look alike share a mesh,
  * which is only rebuilt when the cutaway changes which of them show.
  */
-export function createPieceMeshes(root: Container3D, model: BlockModel): PieceMeshes {
+export function createPieceMeshes(root: Container3D, model: BlockModel, tints: Tints = {}): PieceMeshes {
   const shades: BlockPiece[] = model.lamps.map(({ position: { x, y, z }, buildings, level }) => ({
     material: 'metal',
     buildings,
@@ -50,12 +61,19 @@ export function createPieceMeshes(root: Container3D, model: BlockModel): PieceMe
   }));
   const pieces = [...model.pieces, ...shades];
 
-  const materials = new Map<BlockMaterial | 'lamp', Material3D>();
-  const materialFor = (name: BlockMaterial | 'lamp'): Material3D => {
-    let made = materials.get(name);
+  const materials = new Map<string, Material3D>();
+  const materialFor = (name: BlockMaterial | 'lamp', building: string | undefined): Material3D => {
+    const tint = building === undefined ? undefined : tints[building];
+    const color = name !== 'lamp' && tint ? tinted[name]?.(tint) : undefined;
+    const key = `${name}|${color ?? ''}`;
+    let made = materials.get(key);
     if (!made) {
-      made = new Material3D({ roughness: 0.9, ...(name === 'lamp' ? lampShade : looks[name]) });
-      materials.set(name, made);
+      made = new Material3D({
+        roughness: 0.9,
+        ...(name === 'lamp' ? lampShade : looks[name]),
+        ...(color !== undefined && { baseColor: color }),
+      });
+      materials.set(key, made);
     }
     return made;
   };
@@ -66,7 +84,7 @@ export function createPieceMeshes(root: Container3D, model: BlockModel): PieceMe
     const key = `${piece.buildings.join('+')}|${piece.level}|${name}|${shadow}`;
     let batch = batches.get(key);
     if (!batch) {
-      batch = { look: materialFor(name), shadow, indices: [] };
+      batch = { look: materialFor(name, piece.buildings[0]), shadow, indices: [] };
       batches.set(key, batch);
     }
     batch.indices.push(index);

@@ -1,7 +1,25 @@
 import type { Box } from './blockModel';
 
-/** Noir greys, with red saved for danger and amber for light (technical spec section 10). */
-export type PropMaterial = 'body' | 'dark' | 'wood' | 'metal' | 'red' | 'amber' | 'glass' | 'fur' | 'fire' | 'flame';
+/** Noir greys lifted by muted colour; bright red is for danger and neon, amber for light. */
+export type PropMaterial =
+  | 'body'
+  | 'dark'
+  | 'wood'
+  | 'metal'
+  | 'red'
+  | 'amber'
+  | 'glass'
+  | 'fur'
+  | 'fire'
+  | 'flame'
+  | 'white'
+  | 'green'
+  | 'teal'
+  | 'paving'
+  | 'rug'
+  | 'neon-red'
+  | 'neon-teal'
+  | 'neon-amber';
 
 export type PropKind = 'truck' | 'barrel' | 'barrels' | 'car' | 'crates' | 'lamp-post' | 'fire-box' | 'dog' | 'fire';
 
@@ -11,7 +29,7 @@ export interface PropPart {
 }
 
 /** A box centred on `x` and `z`, standing on `y`. */
-const part = (material: PropMaterial, x: number, y: number, z: number, w: number, h: number, d: number): PropPart => ({
+export const part = (material: PropMaterial, x: number, y: number, z: number, w: number, h: number, d: number): PropPart => ({
   material,
   box: { min: { x: x - w / 2, y, z: z - d / 2 }, max: { x: x + w / 2, y: y + h, z: z + d / 2 } },
 });

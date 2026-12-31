@@ -33,6 +33,8 @@ export interface BlockPiece {
   readonly level: number;
   /** A box, or a surface facing up when `min.y` equals `max.y`. */
   readonly box: Box;
+  /** For part of a stair, ladder or hatch, its index in the map's links, so tapping it takes it. */
+  readonly link?: number;
 }
 
 /** A lamp over a door from the street into a building. */
@@ -53,6 +55,8 @@ export interface BlockModel {
   readonly pieces: readonly BlockPiece[];
   readonly lamps: readonly BlockLamp[];
   readonly ladders: readonly BlockLadder[];
+  /** Unseen boxes that only catch taps, around things too thin to hit with a fingertip. */
+  readonly tapTargets: readonly BlockPiece[];
   /** Everything but the ground around the map. */
   readonly bounds: Box;
 }
@@ -695,6 +699,7 @@ function linkEnds(block: Block, between: readonly [MapMarker, MapMarker]): LinkE
 interface Openings {
   readonly pieces: BlockPiece[];
   readonly ladders: BlockLadder[];
+  readonly tapTargets: BlockPiece[];
   /** Wall cells a stair runs through on its lower floor, by `level,column,row`. */
   readonly suppressed: Set<string>;
   /** Quarters cut from floors above stairs and hatches, by level. */
@@ -704,11 +709,11 @@ interface Openings {
 /** Stairs and hatches as flights of solid steps, and ladders as rails and rungs up a wall. */
 function links(block: Block): Openings {
   const { s } = block;
-  const result: Openings = { pieces: [], ladders: [], suppressed: new Set(), cut: new Map() };
-  for (const link of block.map.links) {
+  const result: Openings = { pieces: [], ladders: [], tapTargets: [], suppressed: new Set(), cut: new Map() };
+  for (const [index, link] of block.map.links.entries()) {
     const ends = linkEnds(block, link.between);
     if (link.kind === 'ladder') {
-      result.ladders.push(ladder(block, ends, result.pieces));
+      result.ladders.push(ladder(block, ends, index, result));
       continue;
     }
     const { lower, upper, a, b, buildings } = ends;
@@ -734,7 +739,7 @@ function links(block: Block): Openings {
       const step = alongX
         ? box(p0.x, a.y, mid.z - halfWidth, p1.x, top, mid.z + halfWidth)
         : box(mid.x - halfWidth, a.y, p0.z, mid.x + halfWidth, top, p1.z);
-      result.pieces.push({ material: 'stair', buildings, level: lower.level, box: step });
+      result.pieces.push({ material: 'stair', buildings, level: lower.level, box: step, link: index });
     }
 
     // Walls the flight runs through on its lower floor give way to it.
@@ -766,7 +771,9 @@ function links(block: Block): Openings {
         }
       }
     }
-    if (link.kind === 'hatch') result.pieces.push(...hatchFrame(block, holes, upper, ends));
+    if (link.kind === 'hatch') {
+      result.pieces.push(...hatchFrame(block, holes, upper, ends).map((piece) => ({ ...piece, link: index })));
+    }
   }
   return result;
 }
@@ -796,7 +803,7 @@ function hatchFrame(block: Block, holes: ReadonlySet<number>, upper: MapMarker, 
 }
 
 /** Rails and rungs on the lower side of the wall between a ladder's ends, and the path up it. */
-function ladder(block: Block, ends: LinkEnds, pieces: BlockPiece[]): BlockLadder {
+function ladder(block: Block, ends: LinkEnds, link: number, result: Openings): BlockLadder {
   const { s, h, t } = block;
   const { a, b, lower, buildings } = ends;
   const run = Math.hypot(b.x - a.x, b.z - a.z);
@@ -826,7 +833,8 @@ function ladder(block: Block, ends: LinkEnds, pieces: BlockPiece[]): BlockLadder
   for (let y = a.y + blockSizes.rungSpacing; y < railTop - 0.1; y += blockSizes.rungSpacing) {
     parts.push(part(0, y - 0.02, y + 0.02, 0.02, spread));
   }
-  for (const piece of parts) pieces.push({ material: 'metal', buildings, level: lower.level, box: piece });
+  for (const piece of parts) result.pieces.push({ material: 'metal', buildings, level: lower.level, box: piece, link });
+  result.tapTargets.push({ material: 'metal', buildings, level: lower.level, box: part(0, a.y, railTop + 0.3, 0.2, 0.5), link });
 
   const foot = { x: mid.x - d.x * (t / 2 + 0.3), z: mid.z - d.z * (t / 2 + 0.3) };
   const over = { x: mid.x + d.x * (t / 2 + 0.3), z: mid.z + d.z * (t / 2 + 0.3) };
@@ -881,6 +889,7 @@ function mergeBoxes(pieces: readonly BlockPiece[]): BlockPiece[] {
         piece.material,
         piece.level,
         piece.buildings.join(','),
+        piece.link ?? '',
         ...others.flatMap((other) => [piece.box.min[other].toFixed(4), piece.box.max[other].toFixed(4)]),
       ].join('|');
       const group = groups.get(key) ?? [];
@@ -930,7 +939,7 @@ export function buildBlockModel(map: BlockMap): BlockModel {
       max[axis] = Math.max(max[axis], point[axis]);
     }
   }
-  return { pieces, lamps: lampList, ladders: openings.ladders, bounds: { min, max } };
+  return { pieces, lamps: lampList, ladders: openings.ladders, tapTargets: openings.tapTargets, bounds: { min, max } };
 }
 
 export interface MeshArrays {
