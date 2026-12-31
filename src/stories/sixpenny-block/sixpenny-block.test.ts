@@ -175,7 +175,12 @@ describe('the Sixpenny Block', () => {
       }
       conversation.choose(option);
     };
-    return { loop, world, step, talkTo, say };
+    const waitFor = (done: () => boolean) => {
+      while (!done() && !loop.outcome) step();
+    };
+    const at = (clock: string) => waitFor(() => world.clock === clock);
+    const walkTo = (marker: string) => world.input({ type: 'walk-to', target: world.detective!.grid.spot(marker)! });
+    return { loop, world, step, talkTo, say, waitFor, at, walkTo };
   };
 
   /** A notebook from three loops spent watching Lou. */
@@ -241,6 +246,112 @@ describe('the Sixpenny Block', () => {
 
     expect([world.facts.get('crowd.safe'), world.facts.get('lou.caught')]).toEqual([true, true]);
     expect(loop.outcome!.won).toBe(true);
+  });
+
+  /** Starts a fourth loop and reports how it turned out. */
+  const attempt = (plan: (loop: ReturnType<typeof play>) => void) => {
+    const level = loadLevelOrThrow(level1, { rules });
+    const playing = play(level, studied(level), 4);
+    plan(playing);
+    playing.waitFor(() => false);
+    const fact = (key: string) => playing.world.facts.get(key);
+    return { stopped: fact('bomb.stopped'), safe: fact('crowd.safe'), caught: fact('lou.caught'), won: playing.loop.outcome!.won };
+  };
+
+  it('can be won by having Eddie switch the barrels back', () => {
+    const result = attempt(({ world, talkTo, say, waitFor, at }) => {
+      at('23:06');
+      say(talkTo('otto'), 'say-ask-receipt');
+      const pruitt = talkTo('pruitt');
+      say(pruitt, 'say-listen');
+      waitFor(() => world.facts.get('bomb.swapped') === true);
+      say(pruitt, 'say-read-diary');
+      say(talkTo('eddie'), 'say-switch-back');
+      say(talkTo('doyle'), 'say-show-receipt-doyle');
+    });
+
+    expect(result).toMatchObject({ stopped: true, caught: true, won: true });
+  });
+
+  it('can be won by having Eddie carry the bomb out', () => {
+    const result = attempt(({ world, talkTo, say, waitFor, at }) => {
+      at('23:06');
+      say(talkTo('otto'), 'say-ask-receipt');
+      say(talkTo('doyle'), 'say-show-receipt-doyle');
+      waitFor(() => world.facts.get('bomb.cellar') === true);
+      say(talkTo('eddie'), 'say-carry-out');
+    });
+
+    expect(result).toMatchObject({ stopped: true, caught: true, won: true });
+  });
+
+  it('can be won by cutting the wire', () => {
+    const result = attempt(({ world, talkTo, say, waitFor, at, walkTo }) => {
+      at('23:06');
+      say(talkTo('otto'), 'say-ask-receipt');
+      say(talkTo('doyle'), 'say-show-receipt-doyle');
+      say(talkTo('joe'), 'say-ask-cutters');
+      waitFor(() => world.facts.get('bomb.cellar') === true);
+      walkTo('barrels');
+      waitFor(() => world.facts.get('bomb.stopped') === true);
+    });
+
+    expect(result).toMatchObject({ stopped: true, caught: true, won: true });
+  });
+
+  it('can be won with a photograph, a telephone operator and a false raid', () => {
+    const result = attempt(({ world, talkTo, say, waitFor, at, walkTo }) => {
+      at('23:06');
+      say(talkTo('walt'), 'say-borrow-camera');
+      walkTo('alley-mouth');
+      waitFor(() => world.facts.get('item.photo') === true);
+      at('23:22');
+      say(talkTo('nora'), 'say-call-photo');
+      at('23:32');
+      say(talkTo('amos'), 'say-amos-raid');
+    });
+
+    expect(result).toMatchObject({ safe: true, caught: true, won: true });
+  });
+
+  it('can catch Lou by jamming him in the phone booth', () => {
+    const result = attempt(({ world, talkTo, say, waitFor }) => {
+      const pruitt = talkTo('pruitt');
+      say(pruitt, 'say-listen');
+      waitFor(() => world.facts.get('bomb.swapped') === true);
+      say(pruitt, 'say-read-diary');
+      waitFor(() => world.facts.get('lou.task') === 'call');
+      say(talkTo('nora'), 'say-box-him-in');
+    });
+
+    expect(result).toMatchObject({ caught: true });
+  });
+
+  it('can catch Lou with a call from Keller and a locked door', () => {
+    const result = attempt(({ talkTo, say, at }) => {
+      at('23:06');
+      const otto = talkTo('otto');
+      say(otto, 'say-ask-receipt');
+      say(talkTo('otto'), 'say-ask-keys');
+      at('23:22');
+      say(talkTo('nora'), 'say-call-keller');
+    });
+
+    expect(result).toMatchObject({ caught: true });
+  });
+
+  it('can be won by stopping the swap and having Sal accuse Lou', () => {
+    const result = attempt(({ world, talkTo, say, waitFor, at }) => {
+      at('23:06');
+      say(talkTo('otto'), 'say-ask-receipt');
+      say(talkTo('ruth'), 'say-ask-treats');
+      at('23:10');
+      say(talkTo('eddie'), 'say-warn-eddie');
+      waitFor(() => world.facts.get('bomb.stopped') === true);
+      say(talkTo('sal'), 'say-accuse-lou');
+    });
+
+    expect(result).toMatchObject({ stopped: true, caught: true, won: true });
   });
 
   it('gets a detective who warns Sal without proof barred', () => {

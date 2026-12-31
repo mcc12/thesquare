@@ -16,7 +16,18 @@ person-emil = Emil
 
 item-diary = Mrs. Pruitt’s diary page
 item-receipt = Lou’s pawn receipt
+item-keys = Otto’s ring of keys
+item-cutters = Joe’s wire cutters
+item-camera = Walt’s flash camera
+item-photo = A photograph of the swap
+item-treats = Dog treats
 person-otto = Otto
+person-walt = Walt
+person-nora = Nora
+person-amos = Amos
+person-ruth = Ruth
+person-hattie = Hattie
+person-sergeant = The sergeant
 
 place-street = Street
 place-newsstand = Newsstand

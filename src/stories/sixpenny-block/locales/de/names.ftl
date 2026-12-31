@@ -16,7 +16,18 @@ person-emil = Emil
 
 item-diary = Mrs. Pruitts Tagebuchseite
 item-receipt = Lous Pfandhausquittung
+item-keys = Ottos Schlüsselbund
+item-cutters = Joes Drahtschere
+item-camera = Walts Blitzkamera
+item-photo = Ein Foto vom Tausch
+item-treats = Hundekuchen
 person-otto = Otto
+person-walt = Walt
+person-nora = Nora
+person-amos = Amos
+person-ruth = Ruth
+person-hattie = Hattie
+person-sergeant = Der Sergeant
 
 place-street = Straße
 place-newsstand = Zeitungskiosk

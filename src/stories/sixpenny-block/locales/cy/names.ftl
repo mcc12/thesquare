@@ -16,7 +16,18 @@ person-emil = Emil
 
 item-diary = Tudalen o ddyddiadur Mrs Pruitt
 item-receipt = Derbynneb gwystlo Lou
+item-keys = Allweddi Otto
+item-cutters = Torrwr gwifren Joe
+item-camera = Camera fflach Walt
+item-photo = Llun o’r cyfnewid
+item-treats = Bisgedi ci
 person-otto = Otto
+person-walt = Walt
+person-nora = Nora
+person-amos = Amos
+person-ruth = Ruth
+person-hattie = Hattie
+person-sergeant = Y rhingyll
 
 place-street = Stryd
 place-newsstand = Stondin bapurau

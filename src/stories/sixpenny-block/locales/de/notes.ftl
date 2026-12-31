@@ -8,5 +8,7 @@ clue-lou-clock = Lou hat im Pfandhaus einen Wecker gekauft.
 clue-lou-swap = Lou war an Eddies Lastwagen, während Eddie weg war.
 clue-doyle-stock = Wachtmeister Doyle hat Lou gefragt, ob es „nur die Ware“ sei.
 clue-lou-call = Lou sagte am Telefon: „Es ist drin“, und dass jemandes Freunde heute früh Schluss machen.
+clue-defused = Ich habe den Draht bei den Fässern durchgeschnitten. Die Uhr steht; die Bombe geht nicht hoch.
+clue-photo = Ein Foto von Lou, wie er ein Fass auf Eddies Lastwagen vertauscht.
 deduction-lou-bomb = Lou hat etwas mit Zeitschaltung zwischen die Fässer geschmuggelt. Die Flüsterkneipe wird den Feierabend nicht erleben.
 deduction-doyle-unaware = Doyle glaubt, Lou habe nur Schnaps gebracht. Er weiß nicht, was in dem Fass ist.

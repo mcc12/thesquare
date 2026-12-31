@@ -17,8 +17,7 @@ const inCellar = (who: string) => ({
 
 /**
  * Level 1, "Last Call" (docs/STORY_SIXPENNY_BLOCK_LEVEL_1.md), in grey-box: the block, its places,
- * the loop, the story cast and a couple of residents, and the bomb. This is the vertical slice: one
- * way to save the crowd (show Sal Mrs. Pruitt's diary) and one to catch Lou (turn Doyle).
+ * the loop, the cast and residents, the bomb, and the ways of stopping it and of catching Lou.
  */
 export const level1 = defineLevel({
   id: 'sixpenny-block-1',
@@ -61,6 +60,9 @@ export const level1 = defineLevel({
     'bomb.swapped': false,
     'bomb.exploded': false,
     'bomb.stopped': false,
+    'bomb.cellar': false,
+    'barrels.down': false,
+    'speakeasy.open': false,
     'clock.sold': false,
     'crowd.safe': false,
     'lou.caught': false,
@@ -77,6 +79,11 @@ export const level1 = defineLevel({
   items: [
     { id: 'diary', name: 'item-diary' },
     { id: 'receipt', name: 'item-receipt' },
+    { id: 'keys', name: 'item-keys' },
+    { id: 'cutters', name: 'item-cutters' },
+    { id: 'camera', name: 'item-camera' },
+    { id: 'photo', name: 'item-photo' },
+    { id: 'treats', name: 'item-treats' },
   ],
   npcs: cast,
   conversations: dialogue,
@@ -94,6 +101,47 @@ export const level1 = defineLevel({
       id: 'clock-sold',
       when: { type: 'clock-bought' },
       then: [{ type: 'set-fact', key: 'clock.sold', value: true }],
+    },
+    {
+      id: 'barrels-are-down',
+      when: { type: 'barrels-down' },
+      then: [{ type: 'set-fact', key: 'barrels.down', value: true }],
+    },
+    {
+      id: 'bomb-in-cellar',
+      when: { type: 'barrels-down' },
+      if: [factIs('bomb.swapped', true), factIs('bomb.stopped', false)],
+      then: [{ type: 'set-fact', key: 'bomb.cellar', value: true }],
+    },
+    // With wire cutters and a quiet minute by the barrels, the detective can defuse it.
+    {
+      id: 'defuse',
+      while: [
+        factIs('detective.place', 'speakeasy-store'),
+        factIs('item.cutters', true),
+        factIs('bomb.cellar', true),
+        factIs('bomb.stopped', false),
+      ],
+      forMinutes: 1,
+      then: [
+        { type: 'set-fact', key: 'bomb.stopped', value: true },
+        { type: 'learn', clue: 'defused' },
+        { type: 'emit', event: 'bomb-stopped', afterMinutes: 10 },
+      ],
+    },
+    // Walt's camera, used on the swap.
+    {
+      id: 'photograph-swap',
+      while: [
+        factIs('item.camera', true),
+        { type: 'fact', key: 'lou.task', equals: 'swap' },
+        { type: 'fact', key: 'lou.place', equals: 'alley' },
+        { type: 'sees', by: 'detective', who: 'lou' },
+      ],
+      then: [
+        { type: 'give-item', item: 'photo' },
+        { type: 'learn', clue: 'photo' },
+      ],
     },
     // With Eddie guarding it, the barrels go in as they left the brewery, and Lou gives up.
     {
@@ -216,6 +264,8 @@ export const level1 = defineLevel({
     { id: 'lou-swap', text: 'clue-lou-swap' },
     { id: 'doyle-stock', text: 'clue-doyle-stock' },
     { id: 'lou-call', text: 'clue-lou-call' },
+    { id: 'defused', text: 'clue-defused' },
+    { id: 'photo', text: 'clue-photo' },
   ],
   deductions: [
     { id: 'lou-bomb', text: 'deduction-lou-bomb', needs: ['lou-clock', 'lou-swap', 'lou-call'] },

@@ -7,6 +7,10 @@ const noDiary: ConditionSpec = { type: 'not', condition: hasDiary };
 const hasReceipt: ConditionSpec = { type: 'has-item', item: 'receipt' };
 const hasProof: ConditionSpec = { type: 'any', conditions: [hasDiary, hasReceipt] };
 const noProof: ConditionSpec = { type: 'not', condition: hasProof };
+const has = (item: string): ConditionSpec => ({ type: 'has-item', item });
+const lacks = (item: string): ConditionSpec => ({ type: 'not', condition: has(item) });
+/** There is a bomb to hang Lou with, or one he was stopped from planting. */
+const bombKnown: ConditionSpec = { type: 'any', conditions: [factIs('bomb.planted', true), factIs('bomb.stopped', true)] };
 
 // Showing Doyle proof turns him: he drops his envelope and waits to take Lou.
 const showDoyle = (text: string, proof: ConditionSpec): DialogueOption => ({
@@ -78,6 +82,25 @@ export const dialogue: readonly ConversationDefinition[] = [
             next: 'warned',
           },
           {
+            text: 'say-switch-back',
+            needs: ['lou-swap', 'diary-swap'],
+            when: [
+              factIs('bomb.swapped', true),
+              factIs('barrels.down', false),
+              factIs('bomb.stopped', false),
+              factIs('eddie.place', 'alley'),
+            ],
+            effects: [{ type: 'npc-add-task', npc: 'eddie', task: 'switch-back' }],
+            next: 'switching',
+          },
+          {
+            text: 'say-carry-out',
+            needs: ['lou-bomb'],
+            when: [hasProof, factIs('bomb.cellar', true), factIs('bomb.stopped', false)],
+            effects: [{ type: 'npc-add-task', npc: 'eddie', task: 'carry-out' }],
+            next: 'carrying',
+          },
+          {
             text: 'say-coffee-eddie',
             when: [{ type: 'fact', key: 'eddie.place', equals: 'diner' }],
             minutes: 3,
@@ -85,6 +108,8 @@ export const dialogue: readonly ConversationDefinition[] = [
           },
         ],
       },
+      switching: { line: 'eddie-switching' },
+      carrying: { line: 'eddie-carrying' },
       barrels: { line: 'eddie-barrels' },
       introduce: { line: 'eddie-introduce' },
       warned: { line: 'eddie-warned' },
@@ -165,8 +190,17 @@ export const dialogue: readonly ConversationDefinition[] = [
           },
           showSal('say-show-diary-sal', hasDiary),
           showSal('say-show-receipt-sal', hasReceipt),
+          {
+            // The receipt, a witness to the swap and Ruth's dog going for him.
+            text: 'say-accuse-lou',
+            needs: ['lou-bomb'],
+            when: [hasReceipt, has('treats'), factIs('lou.caught', false), bombKnown],
+            effects: [{ type: 'npc-add-task', npc: 'sal', task: 'accuse' }],
+            next: 'accused',
+          },
         ],
       },
+      accused: { line: 'sal-accused' },
       cellar: { line: 'sal-cellar' },
       'thrown-out': { line: 'sal-thrown-out' },
       convinced: { line: 'sal-convinced' },
@@ -242,9 +276,18 @@ export const dialogue: readonly ConversationDefinition[] = [
             effects: [{ type: 'give-item', item: 'receipt' }],
             next: 'receipt',
           },
+          {
+            text: 'say-ask-keys',
+            needs: ['lou-bomb'],
+            when: [lacks('keys')],
+            minutes: 2,
+            effects: [{ type: 'give-item', item: 'keys' }],
+            next: 'keys',
+          },
         ],
       },
       receipt: { line: 'otto-receipt' },
+      keys: { line: 'otto-keys' },
     },
   },
   {
@@ -311,10 +354,18 @@ export const dialogue: readonly ConversationDefinition[] = [
         options: [
           { text: 'say-ask-work', next: 'work' },
           { text: 'say-ask-repairman', next: 'repairman' },
+          {
+            text: 'say-ask-cutters',
+            needs: ['lou-bomb'],
+            when: [lacks('cutters')],
+            effects: [{ type: 'give-item', item: 'cutters' }],
+            next: 'cutters',
+          },
         ],
       },
       work: { line: 'joe-work' },
       repairman: { line: 'joe-repairman' },
+      cutters: { line: 'joe-cutters' },
     },
   },
   {
@@ -331,6 +382,116 @@ export const dialogue: readonly ConversationDefinition[] = [
       },
       parcel: { line: 'emil-parcel' },
       alarm: { line: 'emil-alarm' },
+    },
+  },
+  {
+    id: 'walt',
+    with: 'walt',
+    start: 'hello',
+    nodes: {
+      hello: {
+        line: 'walt-hello',
+        options: [
+          {
+            text: 'say-borrow-camera',
+            needs: ['lou-swap'],
+            when: [lacks('camera')],
+            minutes: 1,
+            effects: [{ type: 'give-item', item: 'camera' }],
+            next: 'camera',
+          },
+        ],
+      },
+      camera: { line: 'walt-camera' },
+    },
+  },
+  {
+    id: 'nora',
+    with: 'nora',
+    start: 'hello',
+    nodes: {
+      hello: {
+        line: 'nora-hello',
+        options: [
+          {
+            text: 'say-call-photo',
+            needs: ['lou-bomb'],
+            when: [has('photo'), factIs('lou.caught', false)],
+            effects: [{ type: 'npc-add-task', npc: 'sergeant', task: 'arrest' }],
+            next: 'calling',
+          },
+          {
+            // Jam him in the booth while he talks, with Mrs. Pruitt as the second witness.
+            text: 'say-box-him-in',
+            needs: ['lou-call'],
+            when: [hasDiary, factIs('lou.task', 'call'), factIs('lou.caught', false)],
+            effects: [
+              { type: 'npc-add-task', npc: 'lou', task: 'boxed' },
+              { type: 'npc-add-task', npc: 'sergeant', task: 'arrest' },
+            ],
+            next: 'calling',
+          },
+          {
+            text: 'say-call-keller',
+            needs: ['lou-call'],
+            when: [has('keys'), hasReceipt, factIs('lou.caught', false), bombKnown],
+            minutes: 2,
+            effects: [{ type: 'npc-add-task', npc: 'lou', task: 'lured' }],
+            next: 'keller',
+          },
+        ],
+      },
+      calling: { line: 'nora-calling' },
+      keller: { line: 'nora-keller' },
+    },
+  },
+  {
+    id: 'amos',
+    with: 'amos',
+    start: 'hello',
+    nodes: {
+      hello: {
+        line: 'amos-hello',
+        options: [
+          {
+            text: 'say-amos-raid',
+            needs: ['lou-bomb'],
+            when: [factIs('speakeasy.open', true), factIs('crowd.safe', false)],
+            effects: [{ type: 'npc-add-task', npc: 'amos', task: 'raid' }],
+            next: 'deal',
+          },
+        ],
+      },
+      deal: { line: 'amos-deal' },
+    },
+  },
+  {
+    id: 'ruth',
+    with: 'ruth',
+    start: 'hello',
+    nodes: {
+      hello: {
+        line: 'ruth-hello',
+        options: [
+          {
+            text: 'say-ask-treats',
+            needs: ['lou-bomb'],
+            when: [lacks('treats')],
+            effects: [{ type: 'give-item', item: 'treats' }],
+            next: 'treats',
+          },
+        ],
+      },
+      treats: { line: 'ruth-treats' },
+    },
+  },
+  {
+    id: 'hattie',
+    with: 'hattie',
+    start: 'hello',
+    nodes: {
+      hello: { line: 'hattie-hello', options: [{ text: 'say-ask-vivian', next: 'vivian' }] },
+      vivian: { line: 'hattie-vivian' },
     },
   },
 ];
