@@ -40,7 +40,7 @@ Next is milestone 3.
 - **Try before building on.** Unproven libraries (`@fluent/bundle` in milestone 0, `@pixi/3d` in milestone 2) are tried on their own first. If one has a blocker, stop and decide together.
 - **Three languages from the start.** Every new string gets English, German and Welsh at the same time. German and Welsh are marked as drafts until reviewed.
 - **Docs stay true.** When a decision changes, update the spec or story file in the same commit.
-- **Detailed steps are written when a milestone starts,** using what earlier ones taught. Milestones 0 to 2 are detailed below.
+- **Detailed steps are written when a milestone starts,** using what earlier ones taught. Milestones 0 to 3 are detailed below.
 
 ## Decisions
 
@@ -50,7 +50,7 @@ Next is milestone 3.
 | Browser smoke test | Playwright, so Copilot can check the canvas actually renders |
 | Level data format | TypeScript data files: type-checked while writing, with no logic in them, and still validated by the loader |
 
-Other open questions in section 13 of the spec are needed from milestone 4 onwards.
+Other open questions in section 13 of the spec are needed from milestone 3 onwards.
 
 ## Milestone 0: Foundations
 
@@ -111,9 +111,16 @@ The detective walks the Sixpenny Block in 3D. Their movement is part of the simu
 
 ## Milestone 3: Living NPCs
 
-- [ ] Eddie, Doyle and Lou follow their timetables
-- [ ] Perception, reactions and reservations
-- [ ] Debug overlay (in PixiJS): time scale, task queues, paths
+Eddie, Doyle and Lou walk the block on their own timetables, notice things and react. Other residents come in milestone 7. There is no dialogue UI yet, so anything said shows as a caption over the speaker.
+
+1. [ ] **Shared walking:** move route following, climbing and facing out of the detective into `engine/sim/walker.ts`, used by the detective and, next, by NPCs. No behaviour changes.
+2. [ ] **NPCs walk the map:** on levels with a map, `go` walks a route to a marker or area. `<npc>.place` follows the area they stand in, as `detective.place` does, and an interrupted walk stops where it is. Levels without a map keep timed trips. Headless tests.
+3. [ ] **The cast's timetables:** Eddie, Doyle and Lou in Level 1, following the undisturbed timeline, with reservations for the phone booth. A baseline test checks where each one is at each time in the story file.
+4. [ ] **Figures:** each NPC is drawn, told apart by colour and hat, smoothed between ticks. Captions show what they say, from the story's `en`, `de` and `cy` files. For now, people inside a building the detective isn't in are not drawn (see spec section 13).
+5. [ ] **Perception:** NPCs see each other and the detective along lines of sight on their floor, and hear noises in their area and the ones next to it. Headless tests.
+6. [ ] **Reactions:** rules that queue tasks on what an NPC perceives, with a suspicion value for criminals. Doyle moves on a detective loitering in the alley at the swap, and Lou delays if he sees he is watched.
+7. [ ] **Debug overlay** (in PixiJS, development builds only): the clock, pause and speed controls, each NPC's task, queue and why, and their paths.
+8. [ ] **Browser tests:** the cast moves in the browser, and being seen interrupts one of them, who then goes back to their day.
 
 **Done when:** interrupting an NPC changes their day and they recover sensibly.
 
