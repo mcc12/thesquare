@@ -150,9 +150,11 @@ Eddie, Doyle and Lou walk the block on their own timetables, notice things and r
 
 ## Milestone 6: Content and polish
 
-- [ ] Remaining solution methods (with a headless test each), criminal contingencies and character threads. These include Lou carrying the bomb down the back stair at 11:35 when he has been spotted; until then, watching him can put off the swap indefinitely.
+- [ ] Remaining solution methods (with a headless test each), criminal contingencies and character threads
+  - [x] Lou takes the back stair once he has been spotted
+  - [x] Stop the swap, Lou's pawn receipt as proof, and Vivian warning the room
 - [ ] All background residents, with their schedules, items and red herrings
-- [ ] Notebook filtering, pinning and crossing off
+- [x] Notebook pinning and crossing off (filtering by person is the grouped "By person" view)
 - [ ] Performance test with about 20 characters, on desktop and a real mid-range phone
 - [ ] Low-poly noir art (including final character creation parts), animation, audio and captions
 - [x] Title screen, drawn in PixiJS, with a disclaimer saying (done early, in milestone 4):
