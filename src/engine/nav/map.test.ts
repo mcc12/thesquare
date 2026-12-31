@@ -6,10 +6,10 @@ import { smallMap } from './testSupport';
 
 /** The small map as plain, editable data. */
 interface Draft {
-  legend: Record<string, { area: string; marker?: string }>;
+  legend: Record<string, { area?: string; marker?: string; building?: string }>;
   floors: { level: number; rows: string[] }[];
   links: { id: string; kind: string; between: string[] }[];
-  buildings: { id: string; storeys: number; areas: string[] }[];
+  buildings: { id: string; storeys: number; areas?: string[] }[];
   start: { marker: string; facing: string };
 }
 
@@ -45,6 +45,20 @@ describe('block maps', () => {
     expect(cellCenter(map, { level: -1, column: 4, row: 1 })).toEqual({ x: 4.5, y: -3, z: 1.5 });
   });
 
+  it('reads closed buildings as solid cells', () => {
+    const base = smallMap();
+    const map = parseMap({
+      ...base,
+      legend: { ...base.legend, k: { building: 'kiosk' } },
+      floors: [{ level: 0, rows: base.floors[0].rows.map((row, index) => (index === 4 ? 'kssSsss' : row)) }, base.floors[1]],
+      buildings: [...base.buildings!, { id: 'kiosk', storeys: 1 }],
+    });
+
+    expect(cellAt(map, { level: 0, column: 0, row: 4 })).toEqual({ kind: 'solid', building: 'kiosk' });
+    expect(isWalkable(cellAt(map, { level: 0, column: 0, row: 4 }))).toBe(false);
+    expect(map.areas.get('street')?.cells).toHaveLength(6);
+  });
+
   it('accepts the small map', () => {
     expect(errorsIn(() => {})).toEqual([]);
   });
@@ -76,7 +90,7 @@ describe('block maps', () => {
       'links[0].between: "shop-stair" and "start" must be on floors next to each other',
     ],
     ['a link of an unknown kind', (map) => (map.links[0].kind = 'slide'), 'links[0].kind: must be "stair", "ladder" or "hatch"'],
-    ['a building with an unknown area', (map) => map.buildings[0].areas.push('attic'), 'buildings[0].areas[2]: no area "attic" on the map'],
+    ['a building with an unknown area', (map) => map.buildings[0].areas!.push('attic'), 'buildings[0].areas[2]: no area "attic" on the map'],
     [
       'an area in two buildings',
       (map) => map.buildings.push({ id: 'store', storeys: 1, areas: ['cellar'] }),
@@ -90,6 +104,40 @@ describe('block maps', () => {
         map.links = [];
       },
       'buildings[0].areas[1]: "cellar" is on floor 2, above the roof (floor 1)',
+    ],
+    [
+      'a solid cell of an unlisted building',
+      (map) => {
+        map.legend.k = { building: 'kiosk' };
+        map.floors[0].rows[4] = 'kssSsss';
+      },
+      'legend.k.building: no building "kiosk"',
+    ],
+    [
+      'a solid cell with an area',
+      (map) => (map.legend.k = { building: 'kiosk', area: 'street' }),
+      'legend.k.building: marks solid cells, so it cannot have an area or marker',
+    ],
+    [
+      'a building with no areas or solid cells',
+      (map) => map.buildings.push({ id: 'kiosk', storeys: 1 }),
+      'buildings[1].areas: needs at least one area, unless the legend draws the building solid',
+    ],
+    [
+      'a solid cell off the street',
+      (map) => {
+        map.legend.k = { building: 'shop' };
+        map.floors[1].rows[4] = 'k      ';
+      },
+      'legend.k: building "shop" is drawn solid off the street; solid cells are its footprint on floor 0',
+    ],
+    [
+      'a door blocked by a solid cell',
+      (map) => {
+        map.legend.k = { building: 'shop' };
+        map.floors[0].rows[2] = '#hhkhh=';
+      },
+      'floors[0].rows[3]: the door at column 3 needs walkable cells on opposite sides',
     ],
     ['a cellar outside any building', (map) => (map.buildings = []), 'legend: area "cellar" is on floor -1, off the street, so it must be in a building'],
     ['an unknown start', (map) => (map.start.marker = 'roof'), 'start.marker: no marker "roof"'],

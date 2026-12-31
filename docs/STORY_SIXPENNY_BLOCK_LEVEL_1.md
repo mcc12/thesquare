@@ -39,6 +39,36 @@ The detective is a private investigator, hired by an anonymous note: *"Be at Fly
 | Newsstand | Mickey's post |
 | Phone booth | Lou's line to Keller |
 
+### Layout
+
+The grey-box map is `src/stories/sixpenny-block/map.ts`, shared by both levels. It is 48 by 34 metres, north at the top. The main street runs along the north and west sides; the alley runs east–west between two rows of buildings.
+
+```
+                          north street
+     +----------+------------+-----------+-----------+
+  w  | Diner    | Barbershop | Pawn      | Shuttered |
+  e  | (corner) | (cellar:   |           | store     |
+  s  |          | speakeasy) |           |           |
+  t  +----------+------------+-----------+-----------+
+        the alley                       gate  empty  |
+  s  +----------+---------+-------------+     lot    |
+  t  | Tenement | Laundry | Boarding    |            |
+     |          |         | house       |            |
+     +----------+---------+-------------+------------+
+```
+
+| Building | Storeys | Inside |
+| --- | --- | --- |
+| Flynn's Diner | 1 | Dining room with the counter (the loop start) and a window booth; kitchen with a back door to the alley. A ladder in the alley climbs to the flat roof, where Joe works on the sign. |
+| Moretti's Barbershop | 2 | Shop; back room with a back door to the alley and the stair down to the speakeasy. |
+| The speakeasy | Cellar | Bar and stage; a store room with the barrels, the foot of the back stair and the hatch up to the alley. |
+| Zielinski's Pawn | 2 | Shop with a counter; back room with a back door to the alley. |
+| Tenement | 4 | Ground floor: hall with front and back doors and the stair, and a flat. First floor: a landing, Mrs. Pruitt's room (its window overlooks the alley) and Vivian's room. Higher floors are closed. |
+| Shuttered store, laundry, boarding house | 3, 2, 3 | Closed: no way in. |
+| Newsstand kiosk, phone booth | 1 | The kiosk stands on the north pavement in front of the barbershop, with Mickey beside it. The booth is on the west street by the tenement and fits one caller. |
+
+The alley opens onto the west street and has a gate east into the empty lot. Named spots: the fire box on the north pavement, the alley mouth, where the truck parks, and the cellar hatch behind the barbershop.
+
 ## Cast
 
 | Name | Role | Wants | Secret |

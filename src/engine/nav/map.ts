@@ -25,12 +25,17 @@ const linkKinds: readonly LinkKind[] = ['stair', 'ladder', 'hatch'];
 export const mapSymbols = { nothing: ' ', wall: '#', window: '=', door: '+' } as const;
 const symbols: ReadonlySet<string> = new Set(Object.values(mapSymbols));
 
-/** A legend character: floor in an area, or one cell of an area marked with a name. */
-export interface LegendEntry {
-  readonly area: string;
-  /** Names this cell, for the start, links and spots NPCs use. Its character is drawn once. */
-  readonly marker?: string;
-}
+/** A legend character: floor in an area, one named cell of an area, or part of a closed building. */
+export type LegendEntry =
+  | {
+      readonly area: string;
+      /** Names this cell, for the start, links and spots NPCs use. Its character is drawn once. */
+      readonly marker?: string;
+    }
+  | {
+      /** A building with no way in, drawn solid up to its roof. */
+      readonly building: string;
+    };
 
 export interface FloorDefinition {
   /** 0 is street level, -1 a cellar, 1 the floor above the street. */
@@ -50,8 +55,8 @@ export interface BuildingDefinition {
   readonly id: string;
   /** Storeys above the street, which set the height of its walls. Its roof is at level `storeys`. */
   readonly storeys: number;
-  /** Areas inside it, below it or on its roof. */
-  readonly areas: readonly string[];
+  /** Areas inside it, below it or on its roof. A closed building has none and is drawn solid. */
+  readonly areas?: readonly string[];
 }
 
 /**
@@ -72,13 +77,15 @@ export interface MapDefinition {
   readonly start: { readonly marker: string; readonly facing: Facing };
 }
 
-export type CellKind = 'nothing' | 'wall' | 'window' | 'door' | 'floor';
+export type CellKind = 'nothing' | 'wall' | 'window' | 'door' | 'floor' | 'solid';
 
 export interface MapCell {
   readonly kind: CellKind;
   /** The area a floor cell is in. */
   readonly area?: string;
   readonly marker?: string;
+  /** The closed building a solid cell is part of. */
+  readonly building?: string;
 }
 
 /** A cell's place on the map: its floor, then column (west to east) and row (north to south). */
@@ -194,7 +201,16 @@ function checkLegend(map: Fields, check: Validator): Map<string, LegendEntry> {
       continue;
     }
     const inner = nested.at(character);
-    expectFields(entry, inner, ['area', 'marker']);
+    expectFields(entry, inner, ['area', 'marker', 'building']);
+    if (entry.building !== undefined) {
+      expectText(entry, inner, 'building');
+      if (entry.area !== undefined || entry.marker !== undefined) {
+        inner.error('building', 'marks solid cells, so it cannot have an area or marker');
+      } else if (typeof entry.building === 'string' && entry.building !== '') {
+        entries.set(character, { building: entry.building });
+      }
+      continue;
+    }
     expectText(entry, inner, 'area');
     expectText(entry, inner, 'marker', { optional: true });
     if (typeof entry.area !== 'string' || entry.area === '') continue;
@@ -211,7 +227,7 @@ function checkLegend(map: Fields, check: Validator): Map<string, LegendEntry> {
       }
       areaCharacter.set(entry.area, character);
     }
-    entries.set(character, entry as unknown as LegendEntry);
+    entries.set(character, { area: entry.area, ...(typeof entry.marker === 'string' ? { marker: entry.marker } : {}) });
   }
   return entries;
 }
@@ -266,6 +282,8 @@ interface Drawn {
   readonly areas: Map<string, CellPosition[]>;
   /** Cells of each marker character. */
   readonly markers: Map<string, CellPosition[]>;
+  /** Solid cells of each closed building. */
+  readonly solids: Map<string, CellPosition[]>;
 }
 
 function addTo<K, V>(lists: Map<K, V[]>, key: K, value: V): void {
@@ -276,18 +294,21 @@ function addTo<K, V>(lists: Map<K, V[]>, key: K, value: V): void {
 
 /** Reads every cell, reporting characters the legend lacks and doors that lead nowhere. */
 function readFloors(floors: readonly CheckedFloor[], legend: ReadonlyMap<string, LegendEntry>, check: Validator): Drawn {
-  const drawn: Drawn = { areas: new Map(), markers: new Map() };
+  const drawn: Drawn = { areas: new Map(), markers: new Map(), solids: new Map() };
   for (const { index, level, grid } of floors) {
     const rows = check.at(`floors[${index}]`).at('rows');
     const walkable = (column: number, row: number): boolean => {
       const character = grid[row]?.[column];
-      return character === mapSymbols.door || (character !== undefined && legend.has(character));
+      const entry = character === undefined ? undefined : legend.get(character);
+      return character === mapSymbols.door || (entry !== undefined && 'area' in entry);
     };
     grid.forEach((cells, row) => {
       cells.forEach((character, column) => {
         const entry = legend.get(character);
-        if (entry) {
-          const position = { level, column, row };
+        const position = { level, column, row };
+        if (entry && !('area' in entry)) {
+          addTo(drawn.solids, entry.building, position);
+        } else if (entry) {
           addTo(drawn.areas, entry.area, position);
           if (entry.marker !== undefined) {
             addTo(drawn.markers, character, position);
@@ -340,12 +361,13 @@ export function validateMap(map: Fields, check: Validator): void {
 
   const markers = new Map<string, CellPosition>();
   for (const [character, entry] of legend) {
+    const marker = 'marker' in entry ? entry.marker : undefined;
     const marked = drawn.markers.get(character)?.length ?? 0;
-    if (entry.marker !== undefined && marked > 1) {
-      check.at('legend').error(character, `marker "${entry.marker}" is drawn ${marked} times; a marker is one cell`);
+    if (marker !== undefined && marked > 1) {
+      check.at('legend').error(character, `marker "${marker}" is drawn ${marked} times; a marker is one cell`);
     }
-    if (entry.marker !== undefined && marked === 1) {
-      markers.set(entry.marker, drawn.markers.get(character)![0]);
+    if (marker !== undefined && marked === 1) {
+      markers.set(marker, drawn.markers.get(character)![0]);
     }
     if (floors.length > 0 && !floors.some(({ grid }) => grid.some((cells) => cells.includes(character)))) {
       check.at('legend').error(character, 'is not drawn on any floor');
@@ -416,9 +438,9 @@ export function validateMap(map: Fields, check: Validator): void {
       buildingIds.add(id);
       expectNumber(building, nested, 'storeys', { min: 1, whole: true });
       const storeys = typeof building.storeys === 'number' ? building.storeys : Infinity;
-      const areas = expectList(building, nested, 'areas');
-      if (Array.isArray(building.areas) && areas.length === 0) {
-        nested.error('areas', 'needs at least one area');
+      const areas = expectList(building, nested, 'areas', { optional: true });
+      if (areas.length === 0 && !drawn.solids.has(id)) {
+        nested.error('areas', 'needs at least one area, unless the legend draws the building solid');
       }
       areas.forEach((area, index) => {
         const inner = nested.at('areas');
@@ -444,6 +466,16 @@ export function validateMap(map: Fields, check: Validator): void {
       check.error('legend', `area "${area}" is on floor ${level}, off the street, so it must be in a building`);
     }
   }
+  for (const [character, entry] of legend) {
+    if ('area' in entry) continue;
+    if (!buildingIds.has(entry.building)) {
+      check.at('legend').at(character).error('building', `no building "${entry.building}"`);
+    }
+    const levels = new Set((drawn.solids.get(entry.building) ?? []).map((cell) => cell.level));
+    if ([...levels].some((level) => level !== 0)) {
+      check.at('legend').error(character, `building "${entry.building}" is drawn solid off the street; solid cells are its footprint on floor 0`);
+    }
+  }
 
   const start = expectObject(map, check, 'start');
   if (start) {
@@ -466,12 +498,15 @@ export function parseMap(definition: MapDefinition): BlockMap {
   }
 
   const legendCells = new Map<string, MapCell>(
-    Object.entries(definition.legend).map(([character, entry]): [string, MapCell] => [character, { kind: 'floor', ...entry }]),
+    Object.entries(definition.legend).map(([character, entry]): [string, MapCell] => [
+      character,
+      'area' in entry ? { kind: 'floor', ...entry } : { kind: 'solid', building: entry.building },
+    ]),
   );
   const columns = characters(definition.floors[0].rows[0]).length;
   const rows = definition.floors[0].rows.length;
   const buildingOf = new Map(
-    (definition.buildings ?? []).flatMap((building) => building.areas.map((area): [string, string] => [area, building.id])),
+    (definition.buildings ?? []).flatMap((building) => (building.areas ?? []).map((area): [string, string] => [area, building.id])),
   );
   const areas = new Map<string, { id: string; level: number; building?: string; cells: CellPosition[] }>();
   const markers = new Map<string, MapMarker>();
