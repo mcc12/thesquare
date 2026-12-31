@@ -4,12 +4,15 @@ import type { ConditionSpec } from '../../engine/events/rules';
 const factIs = (key: string, value: string | boolean): ConditionSpec => ({ type: 'fact', key, equals: value });
 const hasDiary: ConditionSpec = { type: 'has-item', item: 'diary' };
 const noDiary: ConditionSpec = { type: 'not', condition: hasDiary };
+const hasReceipt: ConditionSpec = { type: 'has-item', item: 'receipt' };
+const hasProof: ConditionSpec = { type: 'any', conditions: [hasDiary, hasReceipt] };
+const noProof: ConditionSpec = { type: 'not', condition: hasProof };
 
-// Showing Doyle the diary turns him: he drops his envelope and waits to take Lou.
-const showDoyleDiary: DialogueOption = {
-  text: 'say-show-diary-doyle',
+// Showing Doyle proof turns him: he drops his envelope and waits to take Lou.
+const showDoyle = (text: string, proof: ConditionSpec): DialogueOption => ({
+  text,
   needs: ['lou-bomb'],
-  when: [hasDiary, factIs('doyle.turned', false)],
+  when: [proof, factIs('doyle.turned', false)],
   effects: [
     { type: 'set-fact', key: 'doyle.turned', value: true },
     { type: 'npc-cancel-task', npc: 'doyle', task: 'envelope' },
@@ -18,7 +21,21 @@ const showDoyleDiary: DialogueOption = {
     { type: 'npc-add-task', npc: 'doyle', task: 'arrest' },
   ],
   next: 'turned',
-};
+});
+const showDoyleDiary = showDoyle('say-show-diary-doyle', hasDiary);
+const showDoyleReceipt = showDoyle('say-show-receipt-doyle', hasReceipt);
+
+// With proof, Sal clears the room himself.
+const showSal = (text: string, proof: ConditionSpec): DialogueOption => ({
+  text,
+  needs: ['lou-bomb'],
+  when: [proof, factIs('sal.convinced', false)],
+  effects: [
+    { type: 'set-fact', key: 'sal.convinced', value: true },
+    { type: 'npc-add-task', npc: 'sal', task: 'clear-room' },
+  ],
+  next: 'convinced',
+});
 
 const giveDiary = (option: Omit<DialogueOption, 'effects' | 'next'>): DialogueOption => ({
   ...option,
@@ -92,11 +109,12 @@ export const dialogue: readonly ConversationDefinition[] = [
             next: 'doubts',
           },
           showDoyleDiary,
+          showDoyleReceipt,
         ],
       },
       quiet: { line: 'doyle-quiet' },
       stock: { line: 'doyle-brush-off' },
-      doubts: { line: 'doyle-doubts', options: [showDoyleDiary] },
+      doubts: { line: 'doyle-doubts', options: [showDoyleDiary, showDoyleReceipt] },
       turned: { line: 'doyle-turned' },
     },
   },
@@ -141,20 +159,12 @@ export const dialogue: readonly ConversationDefinition[] = [
             // Without proof, he takes it for a shakedown and has the detective thrown out.
             text: 'say-warn-sal',
             needs: ['lou-bomb'],
-            when: [noDiary, factIs('sal.convinced', false)],
+            when: [noProof, factIs('sal.convinced', false)],
             effects: [{ type: 'set-fact', key: 'sal.barred', value: true }],
             next: 'thrown-out',
           },
-          {
-            text: 'say-show-diary-sal',
-            needs: ['lou-bomb'],
-            when: [hasDiary, factIs('sal.convinced', false)],
-            effects: [
-              { type: 'set-fact', key: 'sal.convinced', value: true },
-              { type: 'npc-add-task', npc: 'sal', task: 'clear-room' },
-            ],
-            next: 'convinced',
-          },
+          showSal('say-show-diary-sal', hasDiary),
+          showSal('say-show-receipt-sal', hasReceipt),
         ],
       },
       cellar: { line: 'sal-cellar' },
@@ -213,6 +223,48 @@ export const dialogue: readonly ConversationDefinition[] = [
       },
       early: { line: 'pruitt-early' },
       diary: { line: 'pruitt-diary' },
+    },
+  },
+  {
+    id: 'otto',
+    with: 'otto',
+    start: 'hello',
+    nodes: {
+      hello: {
+        line: 'otto-hello',
+        options: [
+          {
+            // Copying out the stub takes him a while.
+            text: 'say-ask-receipt',
+            needs: ['lou-clock'],
+            when: [factIs('clock.sold', true), { type: 'not', condition: hasReceipt }],
+            minutes: 3,
+            effects: [{ type: 'give-item', item: 'receipt' }],
+            next: 'receipt',
+          },
+        ],
+      },
+      receipt: { line: 'otto-receipt' },
+    },
+  },
+  {
+    id: 'vivian',
+    with: 'vivian',
+    start: 'hello',
+    nodes: {
+      hello: {
+        line: 'vivian-hello',
+        options: [
+          {
+            text: 'say-show-proof-vivian',
+            needs: ['lou-bomb'],
+            when: [hasProof, factIs('crowd.safe', false), factIs('vivian.place', 'speakeasy')],
+            effects: [{ type: 'npc-add-task', npc: 'vivian', task: 'warn-room' }],
+            next: 'believes',
+          },
+        ],
+      },
+      believes: { line: 'vivian-believes' },
     },
   },
   {

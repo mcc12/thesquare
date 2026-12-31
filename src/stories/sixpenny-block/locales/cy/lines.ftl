@@ -18,6 +18,7 @@ sal-clear = Pawb ar eu traed ac allan! Rŵan! Trwy’r ffrynt, a pheidiwch ag ar
 vivian-song = ♪ Tywallt un arall ar gyfer y daith, cariad, mae’r trên olaf yn gadael cyn hir ♪
 vivian-till = Yn brin? Ella nad wyt ti’n gallu cyfri, Sal.
 vivian-flee = Allan? Does dim rhaid dweud wrtha i ddwywaith.
+vivian-warn = Sori, hogia, mae’r sioe ar ben. Pawb i fyny’r grisiau. Rŵan!
 rosie-coffee = Dyma chdi, Eddie. Du, a phaid â chysgu arna i.
 rosie-blast = Bobol bach! Be oedd hwnna?
 pruitt-writes = Pedwar munud ar ddeg wedi un ar ddeg, a’r dyn ffôn wrth y lori. Wedi’i nodi.

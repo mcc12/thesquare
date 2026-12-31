@@ -21,6 +21,7 @@ sal-clear = Everybody up and out! Now! Use the front, and don’t stop to finish
 vivian-song = ♪ Pour me one more for the road, love, the last train’s leaving soon ♪
 vivian-till = Short? Maybe you can’t count, Sal.
 vivian-flee = Out? You don’t have to tell me twice.
+vivian-warn = Sorry, boys, the show’s over. Everybody upstairs. Now!
 rosie-coffee = Here you go, Eddie. Black, and don’t fall asleep on me.
 rosie-blast = Lord! What was that?
 pruitt-writes = Eleven fourteen, and the telephone man at the truck. Noted.

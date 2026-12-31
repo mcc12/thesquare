@@ -170,7 +170,12 @@ The player mixes **any one way of stopping the bomb** with **any one way of catc
 
 These are the designed methods. The game checks what is true at the end, not which route was taken, so other combinations that work also count.
 
-So far only one combination is built (milestone 5): get the diary page from Mrs. Pruitt, then, once the clues add up to Lou being the bomber, show it to Doyle (before he leaves) and to Sal (to empty the room).
+Built so far:
+
+- **Stop the bomb:** warn Eddie so he stays with his truck (stop the swap), or empty the room through Sal or Vivian.
+- **Catch Lou:** turn Doyle with either Mrs. Pruitt's diary page or Lou's pawn receipt from Otto.
+
+Each needs the matching clues in the notebook first. Stopping the swap does not yet require moving Doyle off the alley. The other methods are not built.
 
 ## Who can die in a winning night
 

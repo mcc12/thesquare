@@ -23,6 +23,7 @@ sal-clear = Alle aufstehen und raus! Sofort! Nach vorne raus, und trinkt gar nic
 vivian-song = ♪ Schenk mir noch einen für den Weg, mein Schatz, der letzte Zug fährt bald ♪
 vivian-till = Was fehlt? Vielleicht kannst du einfach nicht zählen, Sal.
 vivian-flee = Raus? Das brauchst du mir nicht zweimal zu sagen.
+vivian-warn = Tut mir leid, Jungs, die Show ist aus. Alle nach oben. Sofort!
 rosie-coffee = Hier, Eddie. Schwarz, und dass du mir nicht einschläfst.
 rosie-blast = Herrje! Was war das?
 pruitt-writes = Elf Uhr vierzehn, und der Telefonmann am Lastwagen. Notiert.

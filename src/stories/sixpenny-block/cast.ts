@@ -40,12 +40,16 @@ export const cast: readonly LevelNpc[] = [
         { do: 'wait', minutes: 4 },
       ]),
       'wait-at-diner': task([{ do: 'go', to: 'diner-booth' }], { priority: routine }),
-      // Once the detective has warned him someone is after the truck.
+      // Once the detective has warned him someone is after the truck, he sees the barrels in himself.
       'guard-truck': task(
         [
           { do: 'go', to: 'truck' },
           { do: 'say', line: 'eddie-guarding' },
-          { do: 'wait', minutes: 10 },
+          { do: 'wait', minutes: 8 },
+          { do: 'go', to: 'alley-hatch' },
+          { do: 'say', line: 'eddie-unload' },
+          { do: 'wait', minutes: 4 },
+          { do: 'effects', effects: [{ type: 'emit', event: 'barrels-in' }] },
         ],
         { priority: reaction },
       ),
@@ -115,7 +119,10 @@ export const cast: readonly LevelNpc[] = [
           { do: 'go', to: 'street-east' },
           { do: 'exit' },
         ],
-        { priority: reaction, preconditions: [{ type: 'fact', key: 'bomb.planted', equals: true }] },
+        { priority: reaction, preconditions: [{ type: 'any', conditions: [
+          { type: 'fact', key: 'bomb.planted', equals: true },
+          { type: 'fact', key: 'bomb.stopped', equals: true },
+        ] }] },
       ),
     },
     schedule: [
@@ -280,6 +287,25 @@ export const cast: readonly LevelNpc[] = [
         [{ do: 'say', line: 'vivian-flee' }, { do: 'go', to: 'street-west' }, { do: 'exit' }],
         { priority: reaction },
       ),
+      // Once she believes the detective, she clears the room from the stage.
+      'warn-room': task(
+        [
+          { do: 'go', to: 'speakeasy-stage' },
+          { do: 'say', line: 'vivian-warn' },
+          {
+            do: 'effects',
+            effects: [
+              { type: 'set-fact', key: 'crowd.safe', value: true },
+              { type: 'npc-cancel-task', npc: 'vivian', task: 'sing' },
+              { type: 'npc-cancel-task', npc: 'vivian', task: 'till' },
+              { type: 'npc-cancel-task', npc: 'vivian', task: 'leave' },
+              { type: 'npc-add-task', npc: 'vivian', task: 'flee' },
+              { type: 'npc-add-task', npc: 'sal', task: 'clear-room' },
+            ],
+          },
+        ],
+        { priority: reaction },
+      ),
       'caught-in-blast': task([{ do: 'exit' }], { priority: danger }),
     },
     schedule: [
@@ -334,6 +360,13 @@ export const cast: readonly LevelNpc[] = [
       { task: 'cry-again', at: '23:20' },
       { task: 'cry-late', at: '23:40' },
     ],
+  },
+  {
+    id: 'otto',
+    place: 'pawn-counter',
+    look: { coat: 0x5a5046 },
+    tasks: {},
+    schedule: [],
   },
   // Background residents, with business of their own (story notes, "Background residents").
   {

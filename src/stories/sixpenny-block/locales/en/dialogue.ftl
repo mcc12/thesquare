@@ -26,6 +26,14 @@ say-alarm-clock = Odd thing for a telephone man to buy: an alarm clock.
 lou-clock-answer = A fellow’s got to wake up, doesn’t he? Mind your own business.
 
 say-show-diary-doyle = Read this. It’s from the widow’s diary.
+say-show-receipt-doyle = Lou bought an alarm clock tonight. Here’s the stub.
+say-show-receipt-sal = That man bought an alarm clock tonight. No tools, just a clock.
+say-ask-receipt = I’ll need a copy of Lou’s receipt.
+otto-hello = Pawned or buying? We’re open late, and I ask no questions.
+otto-receipt = One alarm clock, two bells, paid cash. Don’t say where you got this.
+vivian-hello = If it’s an autograph, you’ll have to wait for the set to end.
+say-show-proof-vivian = There’s a bomb under this floor. Look.
+vivian-believes = Oh, God. All right. They listen to me. Watch.
 doyle-turned = He swapped a barrel… A bomb. Nobody said anything about a bomb. All right. Leave him to me.
 
 sal-hello = Shop’s closed. You want a shave, come back Monday.

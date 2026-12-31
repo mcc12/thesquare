@@ -28,6 +28,14 @@ say-alarm-clock = Seltsam, dass ein Telefonmann einen Wecker kauft.
 lou-clock-answer = Irgendwie muss man ja wach werden. Kümmern Sie sich um Ihren eigenen Kram.
 
 say-show-diary-doyle = Lesen Sie das. Aus dem Tagebuch der Witwe.
+say-show-receipt-doyle = Lou hat heute Abend einen Wecker gekauft. Hier ist der Beleg.
+say-show-receipt-sal = Der Mann hat heute Abend einen Wecker gekauft. Kein Werkzeug, nur einen Wecker.
+say-ask-receipt = Ich brauche eine Kopie von Lous Quittung.
+otto-hello = Versetzen oder kaufen? Wir haben lange auf, und ich frage nicht.
+otto-receipt = Ein Wecker, zwei Glocken, bar bezahlt. Sagen Sie nicht, woher Sie das haben.
+vivian-hello = Für ein Autogramm musst du warten, bis das Set vorbei ist.
+say-show-proof-vivian = Unter diesem Boden liegt eine Bombe. Sehen Sie.
+vivian-believes = Oh Gott. Gut. Auf mich hören sie. Pass auf.
 doyle-turned = Er hat ein Fass vertauscht … Eine Bombe. Von einer Bombe war nie die Rede. Na schön. Überlassen Sie ihn mir.
 
 sal-hello = Der Laden ist zu. Für eine Rasur kommen Sie Montag wieder.

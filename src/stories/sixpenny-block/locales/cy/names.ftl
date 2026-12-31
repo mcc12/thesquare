@@ -15,6 +15,8 @@ person-joe = Joe
 person-emil = Emil
 
 item-diary = Tudalen o ddyddiadur Mrs Pruitt
+item-receipt = Derbynneb gwystlo Lou
+person-otto = Otto
 
 place-street = Stryd
 place-newsstand = Stondin bapurau

@@ -209,6 +209,40 @@ describe('the Sixpenny Block', () => {
     expect(loop.outcome!.won).toBe(true);
   });
 
+  it('can be won by stopping the swap, with Lou\u2019s receipt to turn Doyle', () => {
+    const level = loadLevelOrThrow(level1, { rules });
+    const { loop, world, step, talkTo, say } = play(level, studied(level), 4);
+    const waitUntil = (clock: string) => {
+      while (world.clock !== clock) step();
+    };
+    waitUntil('23:06');
+    say(talkTo('otto'), 'say-ask-receipt');
+    waitUntil('23:10');
+    say(talkTo('eddie'), 'say-warn-eddie');
+    say(talkTo('doyle'), 'say-show-receipt-doyle');
+    while (!loop.outcome) step();
+
+    expect([world.facts.get('bomb.planted'), world.facts.get('bomb.stopped')]).toEqual([false, true]);
+    expect(world.facts.get('lou.caught')).toBe(true);
+    expect(loop.outcome!.won).toBe(true);
+  });
+
+  it('can be won with Vivian clearing the room', () => {
+    const level = loadLevelOrThrow(level1, { rules });
+    const { loop, world, step, talkTo, say } = play(level, studied(level), 4);
+    const pruitt = talkTo('pruitt');
+    say(pruitt, 'say-listen');
+    while (world.facts.get('bomb.swapped') !== true) step();
+    say(pruitt, 'say-read-diary');
+    say(talkTo('doyle'), 'say-show-diary-doyle');
+    while (world.facts.get('vivian.place') !== 'speakeasy') step();
+    say(talkTo('vivian'), 'say-show-proof-vivian');
+    while (!loop.outcome) step();
+
+    expect([world.facts.get('crowd.safe'), world.facts.get('lou.caught')]).toEqual([true, true]);
+    expect(loop.outcome!.won).toBe(true);
+  });
+
   it('gets a detective who warns Sal without proof barred', () => {
     const level = loadLevelOrThrow(level1, { rules });
     const { world, step, talkTo, say } = play(level, studied(level), 4);
@@ -339,7 +373,7 @@ describe('the Sixpenny Block', () => {
     expect(notebook.knows('lou-bomb')).toBe(true);
   });
 
-  it('lets a detective who saw the swap warn Eddie, so he stays with his truck and Lou waits', () => {
+  it('lets a detective who saw the swap warn Eddie, so he stays with his truck and there is no swap', () => {
     const level = loadLevelOrThrow(level1, { rules });
     const notebook = new Notebook(level.time.ticksPerMinute);
     const recorder = new NotebookRecorder(notebook, level);
@@ -359,11 +393,10 @@ describe('the Sixpenny Block', () => {
     const warn = conversation.choices().find((option) => option.text === 'say-warn-eddie')!;
     conversation.choose(warn);
     world.input({ type: 'walk-to', target: world.detective!.grid.spot('diner-counter')! });
-    const planted = () => world.events.log.find((event) => event.type === 'bomb-planted');
-    runTo(world, '23:30', () => planted() !== undefined);
+    runTo(world, '23:30');
 
     expect(conversation.line).toBe('eddie-warned');
-    expect(tickToClock(level.time, planted()!.tick) > '23:14').toBe(true);
+    expect([world.facts.get('bomb.planted'), world.facts.get('bomb.stopped')]).toEqual([false, true]);
   });
 
   it('offers only what the detective knows, and passes the time an option costs with Eddie held there', () => {

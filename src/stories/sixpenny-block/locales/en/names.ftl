@@ -15,6 +15,8 @@ person-joe = Joe
 person-emil = Emil
 
 item-diary = Mrs. Pruitt’s diary page
+item-receipt = Lou’s pawn receipt
+person-otto = Otto
 
 place-street = Street
 place-newsstand = Newsstand

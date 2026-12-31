@@ -15,6 +15,8 @@ person-joe = Joe
 person-emil = Emil
 
 item-diary = Mrs. Pruitts Tagebuchseite
+item-receipt = Lous Pfandhausquittung
+person-otto = Otto
 
 place-street = Straße
 place-newsstand = Zeitungskiosk

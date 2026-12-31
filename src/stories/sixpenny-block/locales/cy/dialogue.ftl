@@ -28,6 +28,14 @@ say-alarm-clock = Peth od i ddyn ffôn brynu cloc larwm.
 lou-clock-answer = Mae’n rhaid i ddyn ddeffro, on’d oes? Meindiwch eich busnes.
 
 say-show-diary-doyle = Darllenwch hwn. O ddyddiadur y weddw.
+say-show-receipt-doyle = Prynodd Lou gloc larwm heno. Dyma’r stwbyn.
+say-show-receipt-sal = Prynodd y dyn ’na gloc larwm heno. Dim offer, dim ond cloc.
+say-ask-receipt = Bydd angen copi o dderbynneb Lou arna i.
+otto-hello = Gwystlo neu brynu? Rydyn ni ar agor yn hwyr, a dwi’m yn holi.
+otto-receipt = Un cloc larwm, dwy gloch, talwyd ag arian parod. Peidiwch â dweud lle cawsoch chi hwn.
+vivian-hello = Os am lofnod, bydd rhaid aros tan ddiwedd y set.
+say-show-proof-vivian = Mae ’na fom o dan y llawr ’ma. Edrychwch.
+vivian-believes = O, Dduw. Iawn. Maen nhw’n gwrando arna i. Gwyliwch.
 doyle-turned = Mi wnaeth o gyfnewid casgen… Bom. Ddwedodd neb ddim byd am fom. Iawn. Gadewch o i mi.
 
 sal-hello = Mae’r siop wedi cau. Os ’dach chi isio siafio, dewch yn ôl ddydd Llun.

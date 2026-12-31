@@ -61,6 +61,7 @@ export const level1 = defineLevel({
     'bomb.swapped': false,
     'bomb.exploded': false,
     'bomb.stopped': false,
+    'clock.sold': false,
     'crowd.safe': false,
     'lou.caught': false,
     'lou.suspicion': 0,
@@ -73,7 +74,10 @@ export const level1 = defineLevel({
     'sal.convinced': false,
     'pruitt.listened': false,
   },
-  items: [{ id: 'diary', name: 'item-diary' }],
+  items: [
+    { id: 'diary', name: 'item-diary' },
+    { id: 'receipt', name: 'item-receipt' },
+  ],
   npcs: cast,
   conversations: dialogue,
   triggers: [
@@ -84,6 +88,24 @@ export const level1 = defineLevel({
       then: [
         { type: 'set-fact', key: 'bomb.planted', value: true },
         { type: 'emit', event: 'bomb-timer', afterMinutes: 42 },
+      ],
+    },
+    {
+      id: 'clock-sold',
+      when: { type: 'clock-bought' },
+      then: [{ type: 'set-fact', key: 'clock.sold', value: true }],
+    },
+    // With Eddie guarding it, the barrels go in as they left the brewery, and Lou gives up.
+    {
+      id: 'swap-stopped',
+      when: { type: 'barrels-in' },
+      if: [factIs('bomb.planted', false)],
+      then: [
+        { type: 'set-fact', key: 'bomb.stopped', value: true },
+        { type: 'npc-cancel-task', npc: 'lou', task: 'swap' },
+        { type: 'npc-cancel-task', npc: 'lou', task: 'back-stair' },
+        // Time enough to see to Lou before the night is over.
+        { type: 'emit', event: 'bomb-stopped', afterMinutes: 10 },
       ],
     },
     {
