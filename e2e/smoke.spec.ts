@@ -71,7 +71,7 @@ test('switches through German and Welsh and remembers the choice', async ({ page
 
   await switchLanguage();
   await expect(html).toHaveAttribute('lang', 'de');
-  await expect(page.locator('canvas')).toHaveAttribute('aria-label', /Würfel/);
+  await expect(page.locator('canvas')).toHaveAttribute('aria-label', /Häuserblock/);
   await waitForFrames(page);
   await saveScreenshot(page, testInfo, 'de');
 

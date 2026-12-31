@@ -4,6 +4,7 @@ import { createRuleRegistry, loadLevel, loadLevelOrThrow } from '../../engine/lo
 import { cellAt } from '../../engine/nav/map';
 import { NavGrid } from '../../engine/nav/path';
 import { cellKey, reachableFrom, walkableCells } from '../../engine/nav/reach';
+import { buildBlockModel, isFlat } from '../../engine/render/blockModel';
 import { World } from '../../engine/sim/world';
 import { level1 } from './level1';
 import { manifest } from './manifest';
@@ -70,5 +71,26 @@ describe('the Sixpenny Block', () => {
     expect(detective.pose).toMatchObject({ level: -1, climbing: null });
     expect(world.facts.get('detective.place')).toBe('speakeasy');
     expect([visited[0], visited.at(-1)]).toEqual(['street', 'speakeasy']);
+  });
+
+  it('draws a floor under every walkable cell, roofs and a ladder over the diner wall', () => {
+    const map = loadLevelOrThrow(level1, { rules }).map!;
+    const model = buildBlockModel(map);
+    const surfaces = model.pieces.filter((piece) => isFlat(piece.box));
+    const floored = (x: number, y: number, z: number): boolean =>
+      surfaces.some(({ box }) => Math.abs(box.min.y - y) < 1e-6 && box.min.x <= x && x <= box.max.x && box.min.z <= z && z <= box.max.z);
+    const bare = walkableCells(map).filter(
+      (cell) => !floored(cell.column + 0.5, cell.level * map.storeyHeight + 0.02, cell.row + 0.5),
+    );
+    const roofAt = (building: string) =>
+      new Set(surfaces.filter((piece) => piece.material === 'roof' && piece.buildings.includes(building)).map((piece) => piece.box.min.y));
+    const [ladder] = model.ladders;
+
+    expect(bare.map(cellKey)).toEqual([]);
+    expect([...roofAt('barbershop')]).toEqual([7.02]);
+    expect([...roofAt('tenement')]).toEqual([14.02]);
+    expect(model.ladders).toHaveLength(1);
+    expect(Math.max(...ladder.path.map((point) => point.y))).toBeCloseTo(3.5 + 0.8);
+    expect(model.lamps.length).toBeGreaterThanOrEqual(6);
   });
 });

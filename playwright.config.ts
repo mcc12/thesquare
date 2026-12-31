@@ -7,9 +7,12 @@ export default defineConfig({
   outputDir: 'test-results',
   reporter: 'list',
   forbidOnly: !!process.env.CI,
+  // Without a GPU the block is drawn in software, at a few frames a second.
+  timeout: 90_000,
   use: {
     baseURL: `http://localhost:${port}`,
     locale: 'en-GB',
+    launchOptions: { args: ['--enable-gpu', '--ignore-gpu-blocklist'] },
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },

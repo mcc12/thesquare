@@ -4,7 +4,7 @@
 ## $input is "mouse" or "touch": how the player last pointed at the screen.
 
 app-title = The Square
-canvas-label = { app-title }: ciwb sy'n troi. { $input ->
+canvas-label = { app-title }: bloc dinas liw nos. { $input ->
         [touch] Llusgwch i gylchdroi, pinsiwch i chwyddo.
        *[mouse] Llusgwch i gylchdroi, sgroliwch i chwyddo.
     }

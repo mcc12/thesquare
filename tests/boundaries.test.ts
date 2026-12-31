@@ -91,7 +91,7 @@ describe('source rule helpers', () => {
 
 describe('architecture boundaries', () => {
   it('scans the real source tree', () => {
-    expect(sourceFiles.map((file) => file.path)).toContain('engine/render/placeholderScene.ts');
+    expect(sourceFiles.map((file) => file.path)).toContain('engine/render/blockScene.ts');
   });
 
   it('never lets the engine import from stories', () => {

@@ -4,7 +4,7 @@
 ## $input is "mouse" or "touch": how the player last pointed at the screen.
 
 app-title = The Square
-canvas-label = { app-title }: ein sich drehender Würfel. { $input ->
+canvas-label = { app-title }: ein Häuserblock bei Nacht. { $input ->
         [touch] Ziehen zum Drehen, mit zwei Fingern zoomen.
        *[mouse] Ziehen zum Drehen, Scrollen zum Zoomen.
     }

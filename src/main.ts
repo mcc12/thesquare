@@ -1,13 +1,18 @@
 import { Application } from 'pixi.js';
 
 import { InputKindTracker } from './engine/input/inputKind';
+import { createRuleRegistry, loadLevelOrThrow } from './engine/loader/load';
 import { browserStore, loadSettings, saveSettings } from './engine/persist/settings';
-import { createPlaceholderScene } from './engine/render/placeholderScene';
+import { createBlockScene } from './engine/render/blockScene';
+import { FixedClock } from './engine/sim/clock';
+import { LoopController } from './engine/sim/loop';
 import { loadUiFonts } from './engine/ui/fonts';
 import { engineMessages } from './engine/ui/i18n/engineMessages';
 import { detectLanguage, nextLanguage } from './engine/ui/i18n/languages';
 import { Localizer } from './engine/ui/i18n/localizer';
 import { createPlaceholderHud } from './engine/ui/placeholderHud';
+import { level1 } from './stories/sixpenny-block/level1';
+import { manifest } from './stories/sixpenny-block/manifest';
 
 import './style.css';
 
@@ -34,13 +39,26 @@ await Promise.all([
     background: '#090b14',
     preference: 'webgl',
     resizeTo: window,
-    resolution: window.devicePixelRatio,
+    // Very dense phone screens would draw far more pixels than anyone can see.
+    resolution: Math.min(window.devicePixelRatio, 2),
   }),
 ]);
 
 host.prepend(app.canvas);
 
-createPlaceholderScene(app);
+// The story menu comes later (milestone 6); for now the game opens on the first Sixpenny level.
+const rules = createRuleRegistry(manifest);
+const loop = new LoopController(loadLevelOrThrow(level1, { rules }), rules);
+const clock = new FixedClock({
+  step: () => {
+    if (loop.step()) loop.reset();
+  },
+});
+const scene = await createBlockScene(app, loop.level.map!);
+app.ticker.add((ticker) => {
+  clock.advance(ticker.deltaMS);
+  scene.update(loop.world, clock.alpha, ticker);
+});
 createPlaceholderHud(app, localizer, input);
 
 function applyLanguage(): void {
