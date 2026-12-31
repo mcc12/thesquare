@@ -41,7 +41,19 @@ export function createNotebookScreen(
           : [];
         const notes = sections.flatMap(({ title, lines }) => [
           ...(title ? [textItem(title, { bold: true, color: theme.accent })] : []),
-          ...lines.map(({ meta, text }) => noteItem(meta, text)),
+          ...lines.map((line) =>
+            noteItem({
+              ...line,
+              onPin: () => {
+                notebook.pin(line.id, !line.pinned);
+                handle.refresh();
+              },
+              onStrike: () => {
+                notebook.strike(line.id, !line.struck);
+                handle.refresh();
+              },
+            }),
+          ),
         ]);
         return {
           title: localizer.format('notebook'),

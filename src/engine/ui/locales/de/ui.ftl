@@ -39,6 +39,7 @@ close = Schließen
 notebook-empty = Noch nichts notiert.
 notebook-carrying = Dabei
 notebook-conclusions = Schlussfolgerungen
+notebook-pinned = Angeheftet
 notebook-clues = Hinweise
 notebook-clue = Hinweis
 notebook-loops = { $count ->

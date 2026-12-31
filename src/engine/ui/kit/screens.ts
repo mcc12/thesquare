@@ -171,7 +171,7 @@ export function createScreens(app: Application, insets: () => Insets): Screens {
       event.preventDefault();
       return;
     }
-    // Long text such as the notebook has nothing to focus, so it scrolls by the page.
+    // Long text such as the notebook can also be scrolled by the page.
     const { scroll } = screen;
     const pages: Record<string, number> = {
       PageUp: scroll.offset - scroll.height,

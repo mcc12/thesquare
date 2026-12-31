@@ -14,6 +14,9 @@ test('the notebook lists what was observed by time and by person', async ({ page
 
   await pressButton(page, 'notebook', isMobile);
   await saveScreenshot(page, testInfo, 'notebook-by-time');
+  await pressButton(page, 'pin-1', isMobile);
+  await pressButton(page, 'strike-1', isMobile);
+  await saveScreenshot(page, testInfo, 'notebook-marked');
   await pressButton(page, 'By person', isMobile);
   await saveScreenshot(page, testInfo, 'notebook-by-person');
   await pressButton(page, 'Close', isMobile);

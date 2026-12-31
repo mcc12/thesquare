@@ -5,9 +5,13 @@ import type { Localizer } from './i18n/localizer';
 export type NotebookView = 'time' | 'person';
 
 export interface NotebookLine {
+  /** The entry's ID, for pinning and crossing off. */
+  readonly id: number;
   /** When it was observed and in which loops. */
   readonly meta: string;
   readonly text: string;
+  readonly pinned: boolean;
+  readonly struck: boolean;
 }
 
 export interface NotebookSection {
@@ -15,7 +19,10 @@ export interface NotebookSection {
   readonly lines: readonly NotebookLine[];
 }
 
-/** The notebook as it reads in the current language. Conclusions come first, as they matter most. */
+/**
+ * The notebook as it reads in the current language. Pinned notes come first, then conclusions, as
+ * they matter most.
+ */
 export function notebookSections(
   notebook: Notebook,
   localizer: Localizer,
@@ -32,14 +39,14 @@ export function notebookSections(
     return start === end ? start : `${start}–${end}`;
   };
 
-  const line = (entry: NotebookEntry): NotebookLine => {
+  const words = (entry: NotebookEntry, as: NotebookView): { meta: string; text: string } => {
     const meta = [clock(entry), loops(entry)];
     switch (entry.kind) {
       case 'sighting':
         return {
           meta: meta.join(' · '),
           text:
-            view === 'person'
+            as === 'person'
               ? place(entry.place)
               : localizer.format('notebook-sighting', { person: person(entry.who), place: place(entry.place) }),
         };
@@ -47,11 +54,11 @@ export function notebookSections(
         const args = { person: person(entry.who), place: place(entry.place), line: localizer.format(entry.line) };
         return {
           meta: meta.join(' · '),
-          text: localizer.format(view === 'person' ? 'notebook-heard-there' : 'notebook-heard', args),
+          text: localizer.format(as === 'person' ? 'notebook-heard-there' : 'notebook-heard', args),
         };
       }
       case 'clue':
-        if (view === 'time') meta.splice(1, 0, localizer.format('notebook-clue'));
+        if (as === 'time') meta.splice(1, 0, localizer.format('notebook-clue'));
         return { meta: meta.join(' · '), text: localizer.format(entry.text) };
       case 'deduction':
         // Worked out rather than seen, so it has no time of its own.
@@ -59,23 +66,34 @@ export function notebookSections(
     }
   };
 
+  const section = (title: string | undefined, entries: readonly NotebookEntry[], as = view): NotebookSection[] => {
+    const lines = entries.map((entry) => ({ id: entry.id, ...words(entry, as), pinned: entry.pinned, struck: entry.struck }));
+    return lines.length ? [{ title, lines }] : [];
+  };
+  const unpinned = (entries: readonly NotebookEntry[]) => entries.filter((entry) => !entry.pinned);
   const timeline = notebook.timeline();
-  const section = (title: string | undefined, entries: readonly NotebookEntry[]): NotebookSection[] =>
-    entries.length ? [{ title, lines: entries.map(line) }] : [];
+  // Out of their groups, pinned notes are worded in full.
+  const pinned = section(
+    localizer.format('notebook-pinned'),
+    timeline.filter((entry) => entry.pinned),
+    'time',
+  );
+  const rest = unpinned(timeline);
   const conclusions = section(
     localizer.format('notebook-conclusions'),
-    timeline.filter((entry) => entry.kind === 'deduction'),
+    rest.filter((entry) => entry.kind === 'deduction'),
   );
 
   if (view === 'time') {
-    return [...conclusions, ...section(undefined, timeline.filter((entry) => entry.kind !== 'deduction'))];
+    return [...pinned, ...conclusions, ...section(undefined, rest.filter((entry) => entry.kind !== 'deduction'))];
   }
   return [
+    ...pinned,
     ...conclusions,
-    ...notebook.people().flatMap((who) => section(person(who), notebook.timeline(who))),
+    ...notebook.people().flatMap((who) => section(person(who), unpinned(notebook.timeline(who)))),
     ...section(
       localizer.format('notebook-clues'),
-      timeline.filter((entry) => entry.kind === 'clue'),
+      rest.filter((entry) => entry.kind === 'clue'),
     ),
   ];
 }

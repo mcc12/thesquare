@@ -39,6 +39,7 @@ close = Cau
 notebook-empty = Dim byd wedi'i nodi eto.
 notebook-carrying = Yn eich meddiant
 notebook-conclusions = Casgliadau
+notebook-pinned = Wedi’u pinio
 notebook-clues = Cliwiau
 notebook-clue = Cliw
 notebook-loops = { $count ->

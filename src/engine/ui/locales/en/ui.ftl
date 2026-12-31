@@ -37,6 +37,7 @@ close = Close
 notebook-empty = Nothing noted yet.
 notebook-carrying = Carrying
 notebook-conclusions = Conclusions
+notebook-pinned = Pinned
 notebook-clues = Clues
 notebook-clue = Clue
 notebook-loops = { $count ->

@@ -1,4 +1,4 @@
-import { Container, Graphics, Rectangle, Text, type FederatedPointerEvent } from 'pixi.js';
+import { CanvasTextMetrics, Container, Graphics, Rectangle, Text, type FederatedPointerEvent } from 'pixi.js';
 
 import { TapTracker } from '../../input/gestures';
 import { uiFont } from '../fonts';
@@ -25,38 +25,68 @@ export interface TextOptions {
   readonly color?: number;
   readonly bold?: boolean;
   readonly align?: 'left' | 'center';
+  /** Crossed through, for left-aligned text. */
+  readonly struck?: boolean;
 }
 
 /** Wrapped text, so longer languages just take more lines. */
-export function textItem(content: string, { size = 16, color = theme.ink, bold = false, align = 'left' }: TextOptions = {}): Item {
+export function textItem(
+  content: string,
+  { size = 16, color = theme.ink, bold = false, align = 'left', struck = false }: TextOptions = {},
+): Item {
   const view = new Container();
   const text = new Text({
     text: content,
     style: { fontFamily: uiFont, fontSize: size, fill: color, fontWeight: bold ? '700' : '400', wordWrap: true, breakWords: true, align },
   });
   view.addChild(text);
+  const strikes = struck ? view.addChild(new Graphics()) : null;
   return {
     view,
     layout(width) {
       text.style.wordWrapWidth = width;
       text.x = align === 'center' ? Math.round((width - text.width) / 2) : 0;
+      if (strikes) {
+        const { lineWidths, lineHeight } = CanvasTextMetrics.measureText(content, text.style);
+        strikes.clear();
+        lineWidths.forEach((line, index) => strikes.rect(0, Math.round((index + 0.5) * lineHeight), line, 1.5).fill(color));
+      }
       return Math.ceil(text.height);
     },
   };
 }
 
-/** A small muted line, such as a time, above the text it belongs to. */
-export function noteItem(meta: string, content: string): Item {
+export interface NoteOptions {
+  readonly id: number;
+  /** A small muted line, such as a time, above the text. */
+  readonly meta: string;
+  readonly text: string;
+  readonly pinned: boolean;
+  readonly struck: boolean;
+  readonly onPin: () => void;
+  readonly onStrike: () => void;
+}
+
+/** A note with buttons beside it to pin it or cross it off. */
+export function noteItem({ id, meta, text, pinned, struck, onPin, onStrike }: NoteOptions): Item {
   const view = new Container();
-  const parts = [textItem(meta, { size: 13, color: theme.muted }), textItem(content)];
-  view.addChild(...parts.map((part) => part.view));
+  const parts = [textItem(meta, { size: 13, color: theme.muted }), textItem(text, { struck, color: struck ? theme.muted : theme.ink })];
+  const pin = buttonItem({ label: pinned ? '★' : '☆', name: `pin-${id}`, selected: pinned, onTap: onPin });
+  const strike = buttonItem({ label: '✕', name: `strike-${id}`, selected: struck, onTap: onStrike });
+  view.addChild(...parts.map((part) => part.view), pin.view, strike.view);
   return {
     view,
     layout(width) {
-      const [head, body] = parts.map((part) => part.layout(width));
+      const side = minTouchTarget + theme.gap;
+      const [head, body] = parts.map((part) => part.layout(width - side * 2));
       parts[1].view.y = head + 2;
-      return head + 2 + body;
+      pin.layout(minTouchTarget);
+      strike.layout(minTouchTarget);
+      pin.view.x = width - side - minTouchTarget;
+      strike.view.x = width - minTouchTarget;
+      return Math.max(minTouchTarget, head + 2 + body);
     },
+    focusables: () => [pin, strike],
   };
 }
 

@@ -27,7 +27,7 @@ function filled(): Notebook {
 
 describe('notebookSections', () => {
   it('lists conclusions, then everything else in the order it happens', () => {
-    expect(notebookSections(filled(), localizer, time, 'time')).toEqual([
+    expect(notebookSections(filled(), localizer, time, 'time')).toMatchObject([
       { title: 'Conclusions', lines: [{ meta: 'Loop 1', text: 'So.' }] },
       {
         title: undefined,
@@ -44,8 +44,21 @@ describe('notebookSections', () => {
     const sections = notebookSections(filled(), localizer, time, 'person');
 
     expect(sections.map((section) => section.title)).toEqual(['Conclusions', 'Lou', 'Eddie', 'Clues']);
-    expect(sections[1].lines).toEqual([{ meta: '23:18 · Loop 1', text: 'Alley: “It’s in.”' }]);
-    expect(sections[2].lines).toEqual([{ meta: '23:09–23:10 · Loops 1, 2', text: 'Alley' }]);
+    expect(sections[1].lines).toMatchObject([{ meta: '23:18 · Loop 1', text: 'Alley: “It’s in.”' }]);
+    expect(sections[2].lines).toMatchObject([{ meta: '23:09–23:10 · Loops 1, 2', text: 'Alley' }]);
+  });
+
+  it('moves pinned notes to the top, worded in full, and keeps crossed-off ones in place', () => {
+    const notebook = filled();
+    const [conclusion, heard] = notebookSections(notebook, localizer, time, 'person').flatMap((section) => section.lines);
+    notebook.pin(heard.id, true);
+    notebook.strike(conclusion.id, true);
+
+    const sections = notebookSections(notebook, localizer, time, 'person');
+
+    expect(sections.map((section) => section.title)).toEqual(['Pinned', 'Conclusions', 'Eddie', 'Clues']);
+    expect(sections[0].lines).toMatchObject([{ id: heard.id, text: 'Lou (Alley): “It’s in.”', pinned: true }]);
+    expect(sections[1].lines).toMatchObject([{ id: conclusion.id, struck: true }]);
   });
 
   it('is empty when nothing is noted', () => {
