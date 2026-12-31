@@ -49,6 +49,18 @@ export interface NpcState {
   readonly queued: readonly string[];
 }
 
+/** What an NPC is doing and has waiting, and why, for the debug overlay. */
+export interface NpcReport {
+  readonly place: string | null;
+  readonly active: {
+    readonly task: string;
+    readonly step: number;
+    readonly steps: readonly StepDefinition[];
+    readonly cause: string;
+  } | null;
+  readonly queued: readonly { readonly task: string; readonly cause: string }[];
+}
+
 interface Trip {
   readonly from: string;
   readonly to: string;
@@ -230,6 +242,15 @@ export class NpcSystem<C extends NpcRuleContext> implements NpcCommands {
       task: npc.active?.id ?? null,
       step: npc.active?.step ?? null,
       queued: npc.queue.map((run) => run.id),
+    };
+  }
+
+  report(npcId: string): NpcReport {
+    const { place, active, queue } = this.npc(npcId);
+    return {
+      place,
+      active: active && { task: active.id, step: active.step, steps: active.definition.steps, cause: active.cause },
+      queued: queue.map(({ id, cause }) => ({ task: id, cause })),
     };
   }
 

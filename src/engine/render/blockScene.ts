@@ -31,6 +31,8 @@ export interface BlockScene {
   heading(): Direction;
   /** Where an NPC's head is on screen, or null if they are not being drawn. */
   headOf(npc: string): { x: number; y: number } | null;
+  /** Where a spot in metres is on screen, or null if it is behind the camera. */
+  toScreen(point: { x: number; y: number; z: number }): { x: number; y: number } | null;
 }
 
 /**
@@ -86,6 +88,7 @@ export async function createBlockScene(
     z: (start.row + 0.5) * map.cellSize,
   });
   const grid = new NavGrid(map);
+  const toScreen = ({ x, y, z }: { x: number; y: number; z: number }) => view.worldToScreen(new Vector3(x, y, z), new Point());
 
   return {
     view,
@@ -101,8 +104,9 @@ export async function createBlockScene(
       const figure = npcs.get(npc)?.model;
       if (!figure?.visible) return null;
       const { x, y, z } = figure.position;
-      return view.worldToScreen(new Vector3(x, y + headHeight - blockSizes.lift, z), new Point());
+      return toScreen({ x, y: y + headHeight - blockSizes.lift, z });
     },
+    toScreen,
     update(world, alpha, ticker) {
       const detective = world.detective;
       if (!detective) {

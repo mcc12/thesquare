@@ -19,6 +19,10 @@ drag with one finger to look around, pinch to zoom, and tap the title to switch
 language. To try it on a phone on the same network, run `npm run dev -- --host`
 and open the Network address it prints.
 
+The development server also has a debug view, opened with the <kbd>`</kbd> key or
+the **debug** button: the clock with pause and speed controls, what each NPC is
+doing and why, and the paths they are walking. Production builds leave it out.
+
 ## Commands
 
 - `npm run dev` starts the development server.

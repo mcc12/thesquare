@@ -74,11 +74,15 @@ attachControls(app, scene.view, keys, (screen) => {
   const target = scene.walkTargetAt(screen);
   if (target) loop.world.input({ type: 'walk-to', target });
 });
+// Development builds only; the production bundle leaves it out.
+const debugModule = import.meta.env.DEV ? await import('./engine/debug/overlay') : null;
+let debug: ReturnType<NonNullable<typeof debugModule>['createDebugOverlay']> | undefined;
 app.ticker.add((ticker) => {
   const intent = keys.intent(scene.heading(), loop.world);
   if (intent) loop.world.input(intent);
-  clock.advance(ticker.deltaMS);
+  clock.advance(ticker.deltaMS * (debug?.speed ?? 1));
   scene.update(loop.world, clock.alpha, ticker);
+  debug?.update();
   const { events, elapsed } = loop.world;
   captions.show(
     recentLines(events.log, detectiveId, elapsed, captionTicks).flatMap(({ from, line }) => {
@@ -88,6 +92,8 @@ app.ticker.add((ticker) => {
   );
 });
 createPlaceholderHud(app, localizer, input);
+// Added last, so it sits above everything else.
+debug = debugModule?.createDebugOverlay({ app, loop, clock, toScreen: scene.toScreen });
 if (import.meta.env.MODE === 'e2e') installTestHook(loop, scene.heading);
 
 function applyLanguage(): void {
