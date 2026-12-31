@@ -88,7 +88,7 @@ src/
 - **NPC controller.** Runs any NPC from its data (section 6). Criminals are NPCs with extra rules, not special classes.
 - **Event system.** One typed, deterministic, ordered queue for everything that happens. Level data declares triggers as *when this event, if these conditions, apply these effects*. Events drive schedules, reactions, clues, dialogue and the end of the loop.
 
-The created detective is saved once and shared by all stories. Notebook and progress are saved per story and level. A tiny second test level proves nothing is tied to Level 1.
+Each save slot holds one detective, their notebook and their progress (section 8). Notebook and progress are kept per story and level. A tiny second test level proves nothing is tied to Level 1.
 
 ### 4.2 Carry-over between levels
 

@@ -6,6 +6,8 @@ import { WalkKeys } from './engine/input/walkKeys';
 import { createRuleRegistry, loadLevelOrThrow } from './engine/loader/load';
 import { Notebook } from './engine/notebook/notebook';
 import { NotebookRecorder } from './engine/notebook/recorder';
+import { defaultProfile } from './engine/persist/profile';
+import { readSlot, writeSlot, type SaveGame } from './engine/persist/saves';
 import { browserStore, loadSettings, saveSettings } from './engine/persist/settings';
 import { recentLines } from './engine/npc/lines';
 import { createBlockScene } from './engine/render/blockScene';
@@ -71,16 +73,32 @@ const loop = new LoopController(loadLevelOrThrow(level1, { rules }), rules);
 // Observations within a game minute of each other, in any loop, are the same note.
 const notebook = new Notebook(loop.level.time.ticksPerMinute);
 const recorder = new NotebookRecorder(notebook, loop.level);
-const stepGame = () => {
+let detective = defaultProfile();
+// Carries on from the last reset. The title screen (milestone 4 step 7) will offer this and saved games.
+const resume = readSlot(store, 'auto');
+if (resume && resume !== 'unreadable' && resume.story === manifest.id && resume.level === loop.level.id) {
+  detective = resume.detective;
+  notebook.load(resume.notebook);
+  loop.reset(resume.loop);
+}
+const currentGame = (): SaveGame => ({
+  story: manifest.id,
+  level: loop.level.id,
+  loop: loop.loopNumber,
+  flags: loop.level.flags,
+  detective,
+  notebook: notebook.toJSON(),
+});
+/** Runs one tick, records it, and starts the next loop once this one ends. */
+const stepGame = (): void => {
   const outcome = loop.step();
   recorder.record(loop.world, loop.loopNumber);
-  return outcome;
+  if (outcome) {
+    loop.reset();
+    writeSlot(store, 'auto', currentGame());
+  }
 };
-const clock = new FixedClock({
-  step: () => {
-    if (stepGame()) loop.reset();
-  },
-});
+const clock = new FixedClock({ step: stepGame });
 const scene = await createBlockScene(app, loop.level.map!, loop.level.npcs);
 const captions = createCaptions(app);
 const keys = new WalkKeys();
@@ -122,7 +140,7 @@ window.addEventListener('keydown', (event) => {
 });
 // Added last, so it sits above everything else.
 debug = debugModule?.createDebugOverlay({ app, loop, clock, toScreen: scene.toScreen });
-if (import.meta.env.MODE === 'e2e') installTestHook(loop, stepGame, scene.heading, app.stage);
+if (import.meta.env.MODE === 'e2e') installTestHook({ loop, notebook, step: stepGame, heading: scene.heading, stage: app.stage });
 
 function applyLanguage(): void {
   document.documentElement.lang = localizer.language;

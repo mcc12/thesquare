@@ -1,7 +1,8 @@
 import type { Container } from 'pixi.js';
 
+import type { Notebook } from './engine/notebook/notebook';
 import type { Direction } from './engine/sim/detective';
-import type { LoopController, LoopOutcome } from './engine/sim/loop';
+import type { LoopController } from './engine/sim/loop';
 
 /** What the browser tests can read. Only builds made with `--mode e2e` have it. */
 export interface TestHook {
@@ -20,6 +21,12 @@ export interface TestHook {
   skipTo(clock: string): void;
   /** The centre of the showing button with this label, in page pixels, so tests can tap the canvas. */
   buttonCentre(label: string): { x: number; y: number } | null;
+  /** Which loop this is, starting at 1. */
+  loopNumber(): number;
+  /** Runs the loop to its end, so the next one starts. */
+  finishLoop(): void;
+  /** How many entries the notebook holds. */
+  notes(): number;
 }
 
 declare global {
@@ -28,12 +35,16 @@ declare global {
   }
 }
 
-export function installTestHook(
-  loop: LoopController,
-  step: () => LoopOutcome | null,
-  heading: () => Direction,
-  stage: Container,
-): void {
+export interface TestHookOptions {
+  readonly loop: LoopController;
+  readonly notebook: Notebook;
+  /** Runs one tick as the game does, starting the next loop when one ends. */
+  readonly step: () => void;
+  readonly heading: () => Direction;
+  readonly stage: Container;
+}
+
+export function installTestHook({ loop, notebook, step, heading, stage }: TestHookOptions): void {
   window.testHook = {
     buttonCentre(label) {
       const find = (node: Container): Container | null => {
@@ -71,9 +82,17 @@ export function installTestHook(
       loop.world.input({ type: 'walk-to', target });
     },
     skipTo(clock) {
+      const start = loop.loopNumber;
       while (loop.world.clock !== clock) {
-        if (step()) throw new Error(`The loop ended before ${clock}`);
+        step();
+        if (loop.loopNumber !== start) throw new Error(`The loop ended before ${clock}`);
       }
     },
+    loopNumber: () => loop.loopNumber,
+    finishLoop() {
+      const start = loop.loopNumber;
+      while (loop.loopNumber === start) step();
+    },
+    notes: () => notebook.entries.length,
   };
 }

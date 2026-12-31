@@ -61,13 +61,18 @@ function addLoop(entry: NotebookEntry, loop: number): void {
  * ticks two observations must be to count as the same.
  */
 export class Notebook {
-  private items: NotebookEntry[];
-  private nextId: number;
+  private items: NotebookEntry[] = [];
+  private nextId = 1;
 
   constructor(
     private readonly gap: Tick,
     data: NotebookData = { entries: [] },
   ) {
+    this.load(data);
+  }
+
+  /** Replaces everything with the contents of a saved notebook. */
+  load(data: NotebookData): void {
     this.items = data.entries.map(copy);
     this.nextId = this.items.reduce((max, entry) => Math.max(max, entry.id + 1), 1);
   }

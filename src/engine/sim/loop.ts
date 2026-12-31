@@ -78,11 +78,11 @@ export class LoopController {
     return this.result;
   }
 
-  /** Starts the next loop from level data. */
-  reset(): void {
+  /** Starts a new loop from level data: the next one, or `number` when loading a save. */
+  reset(number = this.count + 1): void {
     this.resolution = null;
     this.result = null;
-    this.count++;
+    this.count = number;
     this.current = this.build();
   }
 

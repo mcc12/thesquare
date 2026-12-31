@@ -128,7 +128,7 @@ Eddie, Doyle and Lou walk the block on their own timetables, notice things and r
 
 1. [x] **Canvas UI kit:** panel, button, wrapped and scrolling text that fits German lengths. Touch targets of at least 44 CSS pixels, layouts for portrait and landscape, and phone safe areas. Input on UI never reaches the world. Evaluated `@pixi/ui` and `@pixi/layout` (wrote our own), with a first pause menu using it.
 2. [x] **Notebook model:** what the detective sees, hears and learns, with the time and loop, recorded from perception outside world state. Level data grants clues with a `learn` effect and defines deductions. Headless tests.
-3. [ ] **Saves:** versioned save data (detective, notebook, progress) in manual slots plus an automatic save at each reset. Headless tests.
+3. [x] **Saves:** versioned save data (detective, notebook, progress) in manual slots plus an automatic save at each reset, which the game carries on from. Headless tests. Loading manual slots comes with the pause menu (step 5).
 4. [ ] **Watch and reset:** pocket-watch clock, the reset at the end of a loop with "wind the watch", and a wait control that skips ahead without changing outcomes.
 5. [ ] **Pause menu and notebook screen:** both stop time; language control and save slots; the notebook listed by time and person.
 6. [ ] **Dialogue:** interaction prompts, data-defined conversations that stop time, options unlocked by notebook knowledge, and their effects and game-time costs.
