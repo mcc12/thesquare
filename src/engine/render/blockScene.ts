@@ -1,6 +1,5 @@
-import { Box as Bounds, Container3D, DirectionalLight, Geometry3D, Material3D, Mesh3D, Model3D, PointLight, Vector3, View3D } from '@pixi/3d';
+import { Box as Bounds, Container3D, DirectionalLight, Geometry3D, Material3D, Mesh3D, Model3D, PointLight, View3D } from '@pixi/3d';
 import type { AnimationState, Scene3DSource } from '@pixi/3d';
-import { OrbitCamera } from '@pixi/3d/extras';
 import { Assets, type Application, type Ticker } from 'pixi.js';
 
 import type { BlockMap } from '../nav/map';
@@ -9,6 +8,7 @@ import { walkSpeed, type Direction } from '../sim/detective';
 import type { World } from '../sim/world';
 import { blockSizes, buildBlockModel, isFlat, meshArrays, type BlockMaterial, type BlockModel, type BlockPiece } from './blockModel';
 import { figurePose } from './figurePose';
+import { createFollowCamera } from './followCamera';
 import { pickBlock, walkTargetAt } from './pick';
 
 type MaterialOptions = NonNullable<ConstructorParameters<typeof Material3D>[0]>;
@@ -51,7 +51,7 @@ export interface BlockScene {
 
 /**
  * The block in grey-box under a moonlit sky (technical spec section 10), with the detective
- * walking it. The camera orbits and follows the detective for now; milestone 2 gives it limits.
+ * walking it and the camera following them.
  */
 export async function createBlockScene(app: Application, map: BlockMap): Promise<BlockScene> {
   const model = buildBlockModel(map);
@@ -146,23 +146,12 @@ export async function createBlockScene(app: Application, map: BlockMap): Promise
   }
   let walking = 0;
 
-  const camera = view.camera;
-  camera.near = 0.3;
-  camera.far = 300;
   const start = map.start.marker;
-  const focus = new Vector3((start.column + 0.5) * map.cellSize, start.level * map.storeyHeight + 1.2, (start.row + 0.5) * map.cellSize);
-  camera.position.set(focus.x, focus.y + 22, focus.z + 18);
-  const orbit = new OrbitCamera({
-    view,
-    target: focus,
-    enableDamping: true,
-    enablePan: false,
-    minDistance: 3,
-    maxDistance: 40,
-    maxPolarAngle: Math.PI / 2 - 0.08,
-    autoUpdate: false,
+  const camera = createFollowCamera(view, {
+    x: (start.column + 0.5) * map.cellSize,
+    y: start.level * map.storeyHeight,
+    z: (start.row + 0.5) * map.cellSize,
   });
-  const delta = new Vector3();
   const grid = new NavGrid(map);
   const hidden = (piece: BlockPiece): boolean => !groups.get(groupKey(piece.buildings, piece.level))?.visible;
 
@@ -175,9 +164,7 @@ export async function createBlockScene(app: Application, map: BlockMap): Promise
       const hit = pickBlock(model.pieces, origin, direction, hidden);
       return hit && walkTargetAt(grid, hit, direction);
     },
-    heading() {
-      return { x: orbit.target.x - camera.position.x, z: orbit.target.z - camera.position.z };
-    },
+    heading: camera.heading,
     update(world, alpha, ticker) {
       const detective = world.detective;
       if (detective) {
@@ -197,12 +184,9 @@ export async function createBlockScene(app: Application, map: BlockMap): Promise
           if (walking === 1) idle.stop();
         }
 
-        delta.set(placed.x - focus.x, placed.y + 1.2 - focus.y, placed.z - focus.z);
-        focus.add(delta);
-        orbit.target.add(delta);
-        camera.position.add(delta);
+        camera.follow(placed);
       }
-      orbit.update(ticker);
+      camera.update(ticker);
     },
   };
 }

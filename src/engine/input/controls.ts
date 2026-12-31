@@ -33,6 +33,9 @@ export function attachControls(
   });
   window.addEventListener('pointercancel', (event) => taps.cancel(event.pointerId));
 
+  // Pixi hears the wheel passively, so without this a trackpad pinch would zoom the page too.
+  app.canvas.addEventListener('wheel', (event) => event.preventDefault(), { passive: false });
+
   window.addEventListener('keydown', (event) => {
     if (!isWalkKey(event.code) || event.ctrlKey || event.metaKey || event.altKey) return;
     event.preventDefault();

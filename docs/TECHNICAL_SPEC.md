@@ -244,7 +244,7 @@ These hold for every story, so authors can predict what NPCs do.
   - Walking in a direction moves one axis at a time against the cells, so they slide along walls and never squeeze past a corner. Walking into a stair takes it; ladders and hatches are taken only by routes, and later by interactions.
   - The engine keeps the fact `detective.place` as the area they stand in, unchanged in doorways and on links, and emits `detective-arrived` (`place`, `from`) when it changes. Levels may not set this fact, and no NPC may be called `detective`.
   - The simulation uses only arithmetic and square roots for movement, and facing is a direction rather than an angle, so results don't depend on a browser's trig functions.
-- Orbit camera with limited pitch and zoom, following the detective. The starter's free orbit will be replaced or constrained.
+- Orbit camera following the detective (`engine/render/followCamera.ts`). Pitch stays between about 14° and 69° from straight down and distance between 6 and 40 m, with no panning. It starts south of the detective, looking north.
 - Buildings between camera and detective fade or cut away. Interiors show when entered.
 - WASD and the arrow keys walk relative to camera yaw and cancel any click path. Click an object or NPC to walk over and interact. Gamepad is out of scope for the prototype.
   - Keys are read by physical position, so QWERTZ and other layouts work unchanged.
