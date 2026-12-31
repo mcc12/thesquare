@@ -187,19 +187,19 @@ export const dialogue: readonly ConversationDefinition[] = [
           },
           giveDiary({
             text: 'say-read-diary',
-            when: [factIs('pruitt.listened', true), factIs('bomb.planted', true), noDiary],
+            when: [factIs('pruitt.listened', true), factIs('bomb.swapped', true), noDiary],
             minutes: 2,
           }),
           {
             text: 'say-diary-early',
-            when: [factIs('pruitt.listened', true), factIs('bomb.planted', false)],
+            when: [factIs('pruitt.listened', true), factIs('bomb.swapped', false)],
             next: 'early',
           },
           // Knowing what is in it, from an earlier loop, saves the listening.
           giveDiary({
             text: 'say-know-diary',
             needs: ['diary-swap'],
-            when: [factIs('pruitt.listened', false), factIs('bomb.planted', true), noDiary],
+            when: [factIs('pruitt.listened', false), factIs('bomb.swapped', true), noDiary],
             minutes: 1,
           }),
         ],
@@ -207,8 +207,8 @@ export const dialogue: readonly ConversationDefinition[] = [
       listened: {
         line: 'pruitt-listened',
         options: [
-          giveDiary({ text: 'say-read-diary', when: [factIs('bomb.planted', true), noDiary], minutes: 2 }),
-          { text: 'say-diary-early', when: [factIs('bomb.planted', false)], next: 'early' },
+          giveDiary({ text: 'say-read-diary', when: [factIs('bomb.swapped', true), noDiary], minutes: 2 }),
+          { text: 'say-diary-early', when: [factIs('bomb.swapped', false)], next: 'early' },
         ],
       },
       early: { line: 'pruitt-early' },

@@ -8,6 +8,7 @@ eddie-guarding = That private eye says someone’s been at my truck. I hope { $t
     } wrong.
 doyle-stock = Just the stock, right?
 lou-stock = Just the stock. Keep your eyes on the street.
+lou-stair = Evening, Sal. Just checking your pipes.
 doyle-envelope = Evening. The usual.
 doyle-move-along = Move along, friend. Nothing to see back here.
 lou-call = It's in. Tell him his friends close early tonight.

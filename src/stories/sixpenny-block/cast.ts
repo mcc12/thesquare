@@ -140,10 +140,40 @@ export const cast: readonly LevelNpc[] = [
         [
           { do: 'go', to: 'truck' },
           { do: 'wait', minutes: 1 },
-          { do: 'effects', effects: [{ type: 'emit', event: 'bomb-planted' }] },
+          {
+            do: 'effects',
+            effects: [
+              { type: 'set-fact', key: 'bomb.swapped', value: true },
+              { type: 'emit', event: 'bomb-planted' },
+            ],
+          },
           { do: 'say', line: 'lou-stock' },
         ],
         { preconditions: [{ type: 'fact', key: 'eddie.place', notEquals: 'alley' }], onInterrupt: 'restart' },
+      ),
+      // His fallback once he knows he has been seen: carry it down the back stair himself.
+      'back-stair': task(
+        [
+          { do: 'go', to: 'speakeasy-store' },
+          { do: 'wait', minutes: 1 },
+          {
+            do: 'effects',
+            effects: [
+              { type: 'npc-cancel-task', npc: 'lou', task: 'swap' },
+              { type: 'emit', event: 'bomb-planted' },
+            ],
+          },
+          { do: 'say', line: 'lou-stair' },
+          { do: 'go', to: 'newsstand' },
+        ],
+        {
+          priority: reaction,
+          preconditions: [
+            { type: 'fact', key: 'bomb.planted', equals: false },
+            { type: 'fact', key: 'lou.suspicion', atLeast: 1 },
+          ],
+          onInterrupt: 'restart',
+        },
       ),
       // He makes himself scarce when he thinks he is being watched.
       'lie-low': task(
@@ -166,6 +196,7 @@ export const cast: readonly LevelNpc[] = [
     schedule: [
       { task: 'buy-clock', at: '23:02' },
       { task: 'swap', after: { event: { type: 'clock-bought' }, minutes: 7 } },
+      { task: 'back-stair', at: '23:34' },
       { task: 'loiter', after: { event: { type: 'bomb-planted' }, minutes: 1 } },
       { task: 'call', after: { event: { type: 'bomb-planted' }, minutes: 10 } },
     ],

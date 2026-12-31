@@ -263,6 +263,15 @@ describe('the Sixpenny Block', () => {
     expect(tickToClock(world.level.time, planted()!.tick) > '23:14').toBe(true);
   });
 
+  it('has Lou carry the bomb down the back stair if watching him puts off the swap', () => {
+    const world = sentTo('truck-side', '23:09');
+    runTo(world, '23:45');
+
+    expect(world.facts.get('bomb.planted')).toBe(true);
+    expect(world.facts.get('bomb.swapped')).toBe(false);
+    expect(world.events.log.filter((event) => event.type === 'task-failed' && event.payload.npc === 'lou')).toEqual([]);
+  });
+
   it('stops waiting when Doyle speaks to the detective', () => {
     const loop = new LoopController(loadLevelOrThrow(level1, { rules }), rules);
     const waiting = new Waiting(loop, () => void loop.step());

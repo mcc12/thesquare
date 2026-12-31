@@ -58,6 +58,7 @@ export const level1 = defineLevel({
   travel: { defaultMinutes: 2 },
   facts: {
     'bomb.planted': false,
+    'bomb.swapped': false,
     'bomb.exploded': false,
     'bomb.stopped': false,
     'crowd.safe': false,

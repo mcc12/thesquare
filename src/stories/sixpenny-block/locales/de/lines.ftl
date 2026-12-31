@@ -10,6 +10,7 @@ eddie-guarding = { $pronouns ->
     }
 doyle-stock = Nur die Ware, ja?
 lou-stock = Nur die Ware. Behalt die Straße im Auge.
+lou-stair = ’n Abend, Sal. Ich seh nur nach den Rohren.
 doyle-envelope = ’n Abend. Wie immer.
 doyle-move-along = Weitergehen, Freundchen. Hier hinten gibt’s nichts zu sehen.
 lou-call = Es ist drin. Sag ihm, seine Freunde machen heute früh Schluss.
