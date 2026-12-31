@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tests",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "models": "node scripts/models/figure.ts"
   },
   "dependencies": {
     "@fluent/bundle": "0.19.1",
@@ -20,6 +21,7 @@
   },
   "devDependencies": {
     "@fluent/syntax": "0.19.0",
+    "@gltf-transform/core": "4.5.1",
     "@playwright/test": "1.66.1",
     "@types/node": "^24.19.5",
     "typescript": "^5.9.3",

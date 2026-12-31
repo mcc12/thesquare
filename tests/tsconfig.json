@@ -3,5 +3,5 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["./**/*.ts", "../vitest.config.ts", "../playwright.config.ts", "../e2e/**/*.ts"]
+  "include": ["./**/*.ts", "../vitest.config.ts", "../playwright.config.ts", "../e2e/**/*.ts", "../scripts/**/*.ts", "../spikes/**/*.ts"]
 }
