@@ -43,6 +43,32 @@ export const level1 = defineLevel({
     { id: 'vivian-room' },
   ],
   travel: { defaultMinutes: 2 },
-  facts: { 'bomb.stopped': false, 'lou.caught': false },
+  facts: { 'bomb.stopped': false, 'lou.caught': false, 'lou.suspicion': 0 },
   npcs: cast,
+  // How the crime pushes back (story notes, "When the criminals push back").
+  triggers: [
+    {
+      id: 'doyle-moves-loiterer',
+      while: [
+        { type: 'fact', key: 'doyle.task', equals: 'watch' },
+        { type: 'fact', key: 'detective.place', equals: 'alley' },
+        { type: 'sees', by: 'doyle', who: 'detective' },
+      ],
+      forMinutes: 0.5,
+      then: [{ type: 'npc-add-task', npc: 'doyle', task: 'move-along' }],
+    },
+    {
+      id: 'lou-spots-watcher',
+      while: [
+        { type: 'fact', key: 'lou.task', equals: 'swap' },
+        { type: 'fact', key: 'lou.place', equals: 'alley' },
+        { type: 'sees', by: 'lou', who: 'detective' },
+      ],
+      forMinutes: 0.2,
+      then: [
+        { type: 'add-to-fact', key: 'lou.suspicion', amount: 1 },
+        { type: 'npc-add-task', npc: 'lou', task: 'lie-low' },
+      ],
+    },
+  ],
 });

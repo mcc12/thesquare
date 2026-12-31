@@ -48,6 +48,7 @@ export class World {
       time: level.time,
       travel: travelTime(level.travel),
       grid,
+      others: (id) => (id === detectiveId ? this.detective : undefined),
       contextFor,
     });
     if (grid) {
@@ -73,7 +74,7 @@ export class World {
 
   /**
    * Runs one tick: the player's intents and the detective's walk, then events due, NPCs, what
-   * everyone now sees, and the events all that caused.
+   * everyone now sees, any `while` triggers, and the events all that caused.
    */
   step(): void {
     const tick = this.ticks;
@@ -81,6 +82,7 @@ export class World {
     this.events.process(tick);
     this.npcs.update(tick);
     this.perception?.update();
+    this.triggers.update(tick);
     this.events.process(tick);
     this.ticks = tick + 1;
     this.events.advance(this.ticks);
@@ -104,6 +106,7 @@ export class World {
       event,
       emit: (type, payload, delay) => void this.events.emit(type, payload, delay),
       npcs: this.npcs,
+      senses: { sees: (by, who) => this.perception?.sees(by, who) ?? false },
     };
   }
 

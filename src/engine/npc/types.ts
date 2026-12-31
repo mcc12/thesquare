@@ -8,6 +8,8 @@ import type { Tick } from '../sim/time';
  */
 export type StepDefinition =
   | { readonly do: 'go'; readonly to: string }
+  /** Walks up to someone, following them if they move. Fails if they leave the block. */
+  | { readonly do: 'approach'; readonly who: string; readonly timeoutMinutes?: number }
   /** Comes onto the block at a spot. Nothing happens if already on it. */
   | { readonly do: 'enter'; readonly at: string }
   /** Leaves the block from wherever they are. */
@@ -84,8 +86,15 @@ export interface NpcCommands {
   cancelTask(npc: string, task: string, cause: string): boolean;
 }
 
+/** What rules may ask of perception. */
+export interface Senses {
+  /** Whether `by` can see `who` now. */
+  sees(by: string, who: string): boolean;
+}
+
 export interface NpcRuleContext extends RuleContext {
   readonly npcs: NpcCommands;
+  readonly senses: Senses;
 }
 
 /** Travel time between two places, in game minutes. */

@@ -115,6 +115,39 @@ describe('the Sixpenny Block', () => {
     expect(heard).toEqual(expect.arrayContaining(['lou doyle-stock', 'doyle lou-stock']));
   });
 
+  /** Steps the world to `time` on the clock, or until `done`. */
+  const runTo = (world: World, time: string, done: () => boolean = () => false): void => {
+    while (world.clock !== time && !done()) world.step();
+  };
+  /** The block with the detective setting off for `marker` at `time`. */
+  const sentTo = (marker: string, time: string): World => {
+    const world = new World(loadLevelOrThrow(level1, { rules }), rules);
+    runTo(world, time);
+    world.input({ type: 'walk-to', target: world.detective!.grid.spot(marker)! });
+    return world;
+  };
+
+  it('has Doyle move along a detective who loiters in the alley, but not past the swap', () => {
+    const world = sentTo('alley-hatch', '23:08');
+    runTo(world, '23:37');
+    const moved = world.events.log.filter((event) => event.type === 'heard' && event.payload.line === 'doyle-move-along');
+
+    expect(moved.map((event) => event.payload.by)).toContain('detective');
+    expect(tickToClock(world.level.time, moved.at(-1)!.tick) <= '23:20').toBe(true);
+    expect(world.npcs.state('doyle').task).toBe('envelope');
+  });
+
+  it('has Lou lie low while watched, then swap the barrel later', () => {
+    const world = sentTo('truck-side', '23:09');
+    runTo(world, '23:20', () => world.facts.get('lou.suspicion') !== 0);
+    world.input({ type: 'walk-to', target: world.detective!.grid.spot('diner-counter')! });
+    const planted = () => world.events.log.find((event) => event.type === 'bomb-planted');
+    runTo(world, '23:40', () => planted() !== undefined);
+
+    expect(world.events.log.filter((event) => event.type === 'task-started' && event.payload.task === 'lie-low')).toHaveLength(1);
+    expect(tickToClock(world.level.time, planted()!.tick) > '23:14').toBe(true);
+  });
+
   it('has every line the cast says in all three languages', () => {
     const lines = loadLevelOrThrow(level1, { rules }).npcs.flatMap((npc) =>
       Object.values(npc.tasks).flatMap((task) => task.steps.flatMap((step) => (step.do === 'say' ? [step.line] : []))),

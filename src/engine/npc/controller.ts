@@ -4,6 +4,7 @@ import type { NavGrid, NavPoint } from '../nav/path';
 import type { FactStore } from '../sim/facts';
 import { clockToTick, minutesToTicks, ticksPerSecond, type Tick, type TimeScale } from '../sim/time';
 import { Walker } from '../sim/walker';
+import type { Body } from './perception';
 import { Reservations } from './reservations';
 import type {
   NpcCommands,
@@ -25,6 +26,8 @@ export interface NpcSystemOptions<C extends NpcRuleContext> {
   readonly travel: TravelTime;
   /** With a grid, NPCs walk the map instead of taking timed trips, and `travel` is not used. */
   readonly grid?: NavGrid;
+  /** Where anyone who isn't an NPC is, such as the detective, so they can be approached. */
+  readonly others?: (id: string) => Body | undefined;
   /** Walking pace in metres per real second. */
   readonly speed?: number;
   /** Builds the context for conditions and effects run on an NPC's behalf. */
@@ -33,6 +36,8 @@ export interface NpcSystemOptions<C extends NpcRuleContext> {
 
 /** Walking pace of NPCs in metres per real second: a little slower than the detective, so they can be followed. */
 export const npcWalkSpeed = 2;
+/** How close an `approach` step gets before stopping, in metres. */
+export const approachRange = 1.5;
 
 /** A read-only view of one NPC, for debugging and tests. */
 export interface NpcState {
@@ -58,6 +63,8 @@ interface StepProgress {
   trip?: Trip;
   /** Whether a `go` step has set off on the map. */
   walking?: boolean;
+  /** Where an `approach` step last routed to. */
+  aim?: NavPoint;
   /** Whether a `use` step holds its target. */
   using?: boolean;
 }
@@ -433,6 +440,13 @@ export class NpcSystem<C extends NpcRuleContext> implements NpcCommands {
           return { failed: 'off-block' };
         }
         return npc.walker ? this.walkTo(npc, npc.walker, step.to, progress) : this.go(npc, step.to, progress);
+      case 'approach': {
+        if (npc.offBlock) {
+          return { failed: 'off-block' };
+        }
+        const result = this.approach(npc, step.who, progress);
+        return result === 'waiting' ? blocked(step.timeoutMinutes, 'timeout') : result;
+      }
       case 'enter':
         this.enter(npc, step.at);
         return 'done';
@@ -505,6 +519,48 @@ export class NpcSystem<C extends NpcRuleContext> implements NpcCommands {
     }
     this.walk(npc);
     return walker.walking ? 'waiting' : 'done';
+  }
+
+  /** Walks toward someone, routing afresh whenever they move, until close enough to talk. */
+  private approach(npc: Npc, who: string, progress: StepProgress): StepResult {
+    const walker = npc.walker;
+    const target = this.npcs.has(who) ? this.npcs.get(who)!.walker : this.options.others?.(who);
+    if (!walker) {
+      return { failed: 'no-way' };
+    }
+    if (!target) {
+      return { failed: 'gone' };
+    }
+    const grid = this.options.grid!;
+    const spot = target.position;
+    const reached = () => {
+      const { position, pose } = walker;
+      return (
+        pose.climbing === null &&
+        position.level === spot.level &&
+        (spot.x - position.x) ** 2 + (spot.z - position.z) ** 2 <= approachRange ** 2 &&
+        grid.canSee(position, spot)
+      );
+    };
+    if (!reached()) {
+      const { aim } = progress;
+      if (!aim || aim.level !== spot.level || (aim.x - spot.x) ** 2 + (aim.z - spot.z) ** 2 > 0.25 || !walker.walking) {
+        if (!walker.routeTo(spot)) {
+          return { failed: 'no-way' };
+        }
+        if (!aim && target.place !== walker.place) {
+          this.emit('npc-departed', { npc: npc.id, from: walker.place, to: target.place });
+        }
+        progress.aim = spot;
+      }
+      this.walk(npc);
+    }
+    if (!reached()) {
+      return 'waiting';
+    }
+    walker.stop();
+    walker.face(spot);
+    return 'done';
   }
 
   private walk(npc: Npc): void {

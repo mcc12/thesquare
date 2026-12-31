@@ -68,6 +68,28 @@ describe('TriggerSystem', () => {
     expect(system.fired.map((firing) => firing.trigger)).toEqual(['plant', 'notice', 'blast']);
   });
 
+  it('fires a `while` trigger once its conditions have held long enough, and again after a break', () => {
+    const { facts, system } = triggerHarness(
+      [
+        {
+          id: 'loitering',
+          while: [{ type: 'fact', key: 'lurking', equals: true }],
+          forMinutes: 3,
+          then: [{ type: 'add-to-fact', key: 'warnings', amount: 1 }],
+        },
+      ],
+      { lurking: true },
+    );
+    const lurking = [1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1];
+    const warnings = lurking.map((value, tick) => {
+      facts.set('lurking', value === 1);
+      system.update(tick);
+      return facts.get('warnings') ?? 0;
+    });
+
+    expect(warnings).toEqual([0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2]);
+  });
+
   it('refuses two triggers with the same ID', () => {
     const trigger = { id: 'x', when: { type: 'a' }, then: [] };
     expect(() => triggerHarness([trigger, trigger])).toThrow(/defined twice/);

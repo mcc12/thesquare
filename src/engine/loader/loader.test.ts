@@ -179,7 +179,7 @@ describe('validateLevel', () => {
       'facts.crowd: must be text, a finite number, true, false or null',
       'npcs.grocer.tasks.open.priority: must be a number',
       'npcs.grocer.tasks.open.steps[1].minutes: must be from 0 to ∞',
-      'npcs.grocer.tasks.open.steps[2].do: must be "go", "enter", "exit", "wait", "wait-until", "use", "reserve", "release", "say" or "effects"',
+      'npcs.grocer.tasks.open.steps[2].do: must be "go", "approach", "enter", "exit", "wait", "wait-until", "use", "reserve", "release", "say" or "effects"',
       'npcs.grocer.tasks.open.steps[3]: must be an object',
       'npcs.grocer.tasks.open.onFail: cannot fall back to the same task',
       'npcs.grocer.schedule[0].task: grocer has no task "close"',

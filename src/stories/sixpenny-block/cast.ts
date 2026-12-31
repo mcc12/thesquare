@@ -1,9 +1,10 @@
 import type { LevelNpc } from '../../engine/loader/types';
 import type { TaskDefinition } from '../../engine/npc/types';
 
-/** Routine and errands, as in technical spec section 6.2. */
+/** Routine, errands and reactions, as in technical spec section 6.2. */
 const routine = 10;
 const errand = 30;
+const reaction = 60;
 
 const task = (steps: TaskDefinition['steps'], extra: Partial<TaskDefinition> = {}): TaskDefinition => ({
   priority: errand,
@@ -56,16 +57,28 @@ export const cast: readonly LevelNpc[] = [
         { do: 'enter', at: 'street-east' },
         { do: 'go', to: 'fire-box' },
       ]),
-      // He watches from the mouth of the alley, and steps up to the truck when Lou arrives.
-      watch: task([
-        { do: 'go', to: 'alley-mouth' },
-        { do: 'wait-until', condition: { type: 'fact', key: 'lou.place', equals: 'alley' }, timeoutMinutes: 5 },
-        { do: 'go', to: 'truck-side' },
-        { do: 'say', line: 'doyle-stock', to: 'lou' },
-        // Long enough to get Lou's answer.
-        { do: 'wait', minutes: 1 },
-        { do: 'go', to: 'alley-mouth' },
-      ]),
+      // He watches from the mouth of the alley, and steps up to the truck when Lou arrives. The
+      // deadline stops a long interruption keeping him there past the swap.
+      watch: task(
+        [
+          { do: 'go', to: 'alley-mouth' },
+          { do: 'wait-until', condition: { type: 'fact', key: 'lou.place', equals: 'alley' }, timeoutMinutes: 5 },
+          { do: 'go', to: 'truck-side' },
+          { do: 'say', line: 'doyle-stock', to: 'lou' },
+          // Long enough to get Lou's answer.
+          { do: 'wait', minutes: 1 },
+          { do: 'go', to: 'alley-mouth' },
+        ],
+        { deadline: '23:20' },
+      ),
+      'move-along': task(
+        [
+          { do: 'approach', who: 'detective', timeoutMinutes: 1 },
+          { do: 'say', line: 'doyle-move-along', to: 'detective' },
+          { do: 'wait', minutes: 0.5 },
+        ],
+        { priority: reaction, onInterrupt: 'abandon' },
+      ),
       envelope: task([
         { do: 'go', to: 'barbershop-stair' },
         { do: 'wait', minutes: 1 },
@@ -90,7 +103,7 @@ export const cast: readonly LevelNpc[] = [
         { do: 'wait', minutes: 2 },
         { do: 'effects', effects: [{ type: 'emit', event: 'clock-bought' }] },
       ]),
-      // He waits for Eddie to leave the truck.
+      // He waits for Eddie to leave the truck. Interrupted, he walks back and starts again.
       swap: task(
         [
           { do: 'go', to: 'truck' },
@@ -98,7 +111,15 @@ export const cast: readonly LevelNpc[] = [
           { do: 'effects', effects: [{ type: 'emit', event: 'bomb-planted' }] },
           { do: 'say', line: 'lou-stock' },
         ],
-        { preconditions: [{ type: 'fact', key: 'eddie.place', notEquals: 'alley' }] },
+        { preconditions: [{ type: 'fact', key: 'eddie.place', notEquals: 'alley' }], onInterrupt: 'restart' },
+      ),
+      // He makes himself scarce when he thinks he is being watched.
+      'lie-low': task(
+        [
+          { do: 'go', to: 'newsstand-post' },
+          { do: 'wait', minutes: 2 },
+        ],
+        { priority: reaction, onInterrupt: 'abandon' },
       ),
       loiter: task([{ do: 'go', to: 'newsstand' }], { priority: routine }),
       call: task([

@@ -115,6 +115,29 @@ describe('NPCs walking the map', () => {
     ]);
   });
 
+  it('walks up to someone who moves, and gives up after the timeout', () => {
+    let visitor = { position: grid.spot('desk')!, place: 'hall' };
+    const greet = (timeoutMinutes: number): TaskDefinition => ({
+      priority: 30,
+      steps: [{ do: 'approach', who: 'detective', timeoutMinutes }],
+    });
+    const { system, runTo, timeline } = npcHarness(
+      [clerk({ errand: greet(60), chase: greet(3) }, { errand: '23:00', chase: '23:30' })],
+      { grid, others: () => visitor },
+    );
+    const body = system.body('clerk')!;
+
+    runTo(5);
+    visitor = { position: grid.spot('gate')!, place: 'yard' };
+    runTo(20);
+    expect(Math.abs(body.pose.x - visitor.position.x)).toBeLessThanOrEqual(1.5);
+    expect(timeline(['task-done'])).toHaveLength(1);
+
+    visitor = { position: grid.spot('desk')!, place: 'hall' };
+    runTo(40);
+    expect(timeline(['task-failed'])).toEqual(['33 task-failed npc=clerk task=chase reason=timeout']);
+  });
+
   it('fails a walk with no way there', () => {
     const { runTo, timeline } = npcHarness([clerk({ errand: walk('shed') })], { grid });
     runTo(0);

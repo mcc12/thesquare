@@ -8,6 +8,7 @@ import { Random } from '../sim/random';
 import { createTimeScale, type Tick } from '../sim/time';
 import { NpcSystem } from './controller';
 import { defineNpcRules } from './npcRules';
+import type { Body } from './perception';
 import type { NpcDefinition, NpcRuleContext, TravelTime } from './types';
 
 export interface NpcHarnessOptions {
@@ -17,6 +18,10 @@ export interface NpcHarnessOptions {
   readonly travel?: TravelTime;
   /** With a map, NPCs walk it, at 0.2 m a tick. */
   readonly grid?: NavGrid;
+  /** Defaults to nobody seeing anyone. */
+  readonly sees?: (by: string, who: string) => boolean;
+  /** Where the detective is, if the NPCs may approach them. */
+  readonly others?: (id: string) => Body | undefined;
 }
 
 /**
@@ -38,6 +43,7 @@ export function npcHarness(npcs: readonly NpcDefinition[], options: NpcHarnessOp
     event,
     emit: (type, payload, delay) => void events.emit(type, payload, delay),
     npcs: system,
+    senses: { sees: options.sees ?? (() => false) },
   });
   const system: NpcSystem<NpcRuleContext> = new NpcSystem({
     npcs,
@@ -47,6 +53,7 @@ export function npcHarness(npcs: readonly NpcDefinition[], options: NpcHarnessOp
     time,
     travel: options.travel ?? (() => 2),
     grid: options.grid,
+    others: options.others,
     contextFor,
   });
   const triggers = new TriggerSystem(options.triggers ?? [], events, rules, contextFor);
@@ -56,6 +63,7 @@ export function npcHarness(npcs: readonly NpcDefinition[], options: NpcHarnessOp
     for (; next <= last; next++) {
       events.process(next);
       system.update(next);
+      triggers.update(next);
       events.process(next);
     }
   };

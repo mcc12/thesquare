@@ -12,10 +12,12 @@ import {
   type Fields,
   type Validator,
 } from '../events/rules';
+import { detectiveId } from '../sim/detective';
 import { hats, type StepKind } from './types';
 
 const stepFields: Readonly<Record<StepKind, readonly string[]>> = {
   go: ['to'],
+  approach: ['who', 'timeoutMinutes'],
   enter: ['at'],
   exit: [],
   wait: ['minutes'],
@@ -59,6 +61,12 @@ function validateStep(step: Fields, check: Validator): void {
   switch (kind) {
     case 'go':
       expectSpot(step, check, 'to');
+      break;
+    case 'approach':
+      if (step.who !== detectiveId) {
+        expectText(step, check, 'who', { kind: 'npc' });
+      }
+      expectNumber(step, check, 'timeoutMinutes', timeout);
       break;
     case 'enter':
       expectSpot(step, check, 'at');

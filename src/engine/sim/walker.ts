@@ -184,6 +184,11 @@ export class Walker {
     this.plan = along ? { kind: 'walk', direction: along } : idle;
   }
 
+  /** Turns to face a spot. */
+  face(point: NavPoint): void {
+    this.heading = unit(point.x - this.point.x, point.z - this.point.z) ?? this.heading;
+  }
+
   /** Stops walking. Anyone on a link finishes it. */
   stop(): void {
     this.plan = idle;

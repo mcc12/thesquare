@@ -118,7 +118,7 @@ Eddie, Doyle and Lou walk the block on their own timetables, notice things and r
 3. [x] **The cast's timetables:** Eddie, Doyle and Lou in Level 1, following the undisturbed timeline, with reservations for the phone booth. A baseline test checks where each one is at each time in the story file.
 4. [x] **Figures:** each NPC is drawn, told apart by colour and hat, smoothed between ticks. Captions show what they say, from the story's `en`, `de` and `cy` files. For now, people inside a building the detective isn't in are not drawn (see spec section 13), except in glazed ones such as the phone booth.
 5. [x] **Perception:** NPCs see each other and the detective along lines of sight on their floor, and hear noises in their area and the ones next to it. Headless tests.
-6. [ ] **Reactions:** rules that queue tasks on what an NPC perceives, with a suspicion value for criminals. Doyle moves on a detective loitering in the alley at the swap, and Lou delays if he sees he is watched.
+6. [x] **Reactions:** rules that queue tasks on what an NPC perceives, with a suspicion value for criminals. Doyle moves on a detective loitering in the alley at the swap, and Lou delays if he sees he is watched.
 7. [ ] **Debug overlay** (in PixiJS, development builds only): the clock, pause and speed controls, each NPC's task, queue and why, and their paths.
 8. [ ] **Browser tests:** the cast moves in the browser, and being seen interrupts one of them, who then goes back to their day.
 
@@ -154,7 +154,7 @@ Eddie, Doyle and Lou walk the block on their own timetables, notice things and r
 
 ## Milestone 6: Content and polish
 
-- [ ] Remaining solution methods (with a headless test each), criminal contingencies and character threads
+- [ ] Remaining solution methods (with a headless test each), criminal contingencies and character threads. These include Lou carrying the bomb down the back stair at 11:35 when he has been spotted; until then, watching him can put off the swap indefinitely.
 - [ ] All background residents, with their schedules, items and red herrings
 - [ ] Notebook filtering, pinning and crossing off
 - [ ] Performance test with about 20 characters, on desktop and a real mid-range phone

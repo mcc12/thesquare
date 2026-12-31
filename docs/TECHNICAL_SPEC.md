@@ -215,6 +215,9 @@ These hold for every story, so authors can predict what NPCs do.
 - Interruption, failure and completion release reservations. A resumed task claims its reservations again, and fails with `lost-reservation` if someone else took one.
 - Cancelling a task also skips its remaining schedule entries for the loop. Rules can still add it again.
 - Every change of active task is recorded with its cause: a schedule entry, a trigger, a fallback, or the detective.
+- `approach` walks up to another NPC or the detective, following them if they move, and is done once they are on the same floor, within 1.5 m and in sight. It fails with `gone` if they are off the block, or `timeout` if the step has a limit and it runs out.
+- A reaction is a trigger that queues a higher-priority task. It is written either as `when` (an event happens) or as `while` (conditions hold, such as "sees the detective in the alley"), with an optional `forMinutes` that they must hold first. A `while` trigger fires once, then re-arms when its conditions stop holding.
+- Each tick, the world moves the detective, then the NPCs, then updates what everyone perceives, and only then checks `while` triggers.
 
 ## 7. World and interaction model
 
@@ -230,6 +233,7 @@ These hold for every story, so authors can predict what NPCs do.
   - Someone sees another person on the same floor within 15 m with no wall or solid object between them. There is no field of view: people see all around. `saw` (`by`, `who`) and `lost-sight` (`by`, `who`) mark each change.
   - A spoken line is heard by those within 8 m in the speaker's area or one next to it, and a `noise` (`area`, `sound`) by everyone in that area or one next to it. Each emits `heard` (`by`, with `from` and `line`, or `sound`).
   - Areas are next to each other when joined by open floor, a door, a window, a stair, ladder or hatch (`engine/nav/adjacency.ts`). A plain wall separates them.
+  - The `sees` condition (`by`, `who`) asks whether one person can see another now, so reactions can depend on being watched.
 
 ## 8. The notebook
 
