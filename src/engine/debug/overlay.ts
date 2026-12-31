@@ -136,9 +136,9 @@ export function createDebugOverlay({ app, loop, clock, toScreen }: DebugOverlayO
     triggers.position.set(pad, y);
     y += triggers.height + pad;
     back.clear().roundRect(0, 0, width, y, 8).fill({ color: 0x0b0d16, alpha: 0.82 });
-    // Shrunk to fit short screens, such as a phone on its side.
-    const top = margin + target + 6;
-    panel.scale.set(Math.min(1, (app.screen.height - top - margin) / y));
+    // Below the pause button and above the debug toggle, shrunk to fit short screens such as a phone on its side.
+    const top = margin + target + 40;
+    panel.scale.set(Math.min(1, (app.screen.height - top - margin * 2 - target) / y));
     panel.position.set(app.screen.width - width * panel.scale.x - margin, top);
   }
 
@@ -149,7 +149,7 @@ export function createDebugOverlay({ app, loop, clock, toScreen }: DebugOverlayO
     update() {
       paths.clear();
       paths.visible = tags.visible = panel.visible;
-      toggle.root.position.set(app.screen.width - target - 12 - margin, margin);
+      toggle.root.position.set(app.screen.width - target - 12 - margin, app.screen.height - target - margin);
       if (!panel.visible) return;
       drawPaths();
       drawPanel();

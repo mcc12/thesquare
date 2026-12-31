@@ -19,6 +19,15 @@ export async function openGame(page: Page): Promise<void> {
   await waitForFrames(page);
 }
 
+/** Clicks or taps a button drawn on the canvas, found by its label. */
+export async function pressButton(page: Page, label: string, isMobile: boolean): Promise<void> {
+  await expect.poll(() => page.evaluate((name) => window.testHook!.buttonCentre(name), label)).not.toBeNull();
+  const position = (await page.evaluate((name) => window.testHook!.buttonCentre(name), label))!;
+  const canvas = page.locator('canvas');
+  await (isMobile ? canvas.tap({ position }) : canvas.click({ position }));
+  await waitForFrames(page);
+}
+
 export async function waitForFrames(page: Page): Promise<void> {
   await page.evaluate(
     () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),

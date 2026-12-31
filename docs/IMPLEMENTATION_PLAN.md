@@ -126,7 +126,7 @@ Eddie, Doyle and Lou walk the block on their own timetables, notice things and r
 
 ## Milestone 4: Loop, notebook and dialogue
 
-1. [ ] **Canvas UI kit:** panel, button, wrapped and scrolling text that fits German lengths. Touch targets of at least 44 CSS pixels, layouts for portrait and landscape, and phone safe areas. Input on UI never reaches the world. Evaluate `@pixi/ui` and `@pixi/layout` first.
+1. [x] **Canvas UI kit:** panel, button, wrapped and scrolling text that fits German lengths. Touch targets of at least 44 CSS pixels, layouts for portrait and landscape, and phone safe areas. Input on UI never reaches the world. Evaluated `@pixi/ui` and `@pixi/layout` (wrote our own), with a first pause menu using it.
 2. [ ] **Saves:** versioned save data (detective, notebook, progress) in manual slots plus an automatic save at each reset. Headless tests.
 3. [ ] **Notebook model:** what the detective sees and hears, with the time and loop, recorded from perception outside world state. Headless tests.
 4. [ ] **Watch and reset:** pocket-watch clock, the reset at the end of a loop with "wind the watch", and a wait control that skips ahead without changing outcomes.

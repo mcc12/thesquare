@@ -9,11 +9,17 @@ canvas-label = { app-title }: ein Häuserblock bei Nacht. { $input ->
        *[mouse] Klicken oder Pfeiltasten zum Gehen, Ziehen zum Umsehen, Scrollen zum Zoomen.
     }
 
+## Pause menu
+
+pause-title = Pause
+pause-language = Sprache
+resume = Weiter
+
 ## Placeholder scene
 
 # The name of this language, in this language.
 language-name = Deutsch
 controls-hint = { $input ->
-        [touch] Antippen zum Gehen · Ziehen zum Umsehen · Mit zwei Fingern zoomen · Titel antippen: { language-name }
-       *[mouse] Klicken zum Gehen · WASD oder Pfeiltasten · Ziehen zum Umsehen · Scrollen zum Zoomen · L: { language-name }
+        [touch] Antippen zum Gehen · Ziehen zum Umsehen · Mit zwei Fingern zoomen · Pause oben rechts
+       *[mouse] Klicken zum Gehen · WASD oder Pfeiltasten · Ziehen zum Umsehen · Scrollen zum Zoomen · Esc: Pause
     }

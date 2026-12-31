@@ -34,7 +34,7 @@ Design pillars, in priority order:
 - **Desktop and mobile browsers.** The game is responsive: every feature works with mouse and keyboard and with touch alone, in portrait and landscape. The starter currently requests WebGL; WebGPU can be evaluated later.
 - Target 60 fps on integrated graphics and at least 30 fps on a mid-range phone, with about 20 characters on screen.
 - **Purely canvas.** One PixiJS canvas holds everything: the 3D scene and all 2D elements (HUD, menus, notebook, dialogue, captions, prompts, debug overlay). No HTML or CSS UI; the page only hosts the canvas. CSS is used only to size the canvas and register fonts with `@font-face`.
-  - Text wrapping, scrolling, buttons, focus and layout are handled in PixiJS. Evaluate `@pixi/ui` and `@pixi/layout` before writing our own.
+  - Text wrapping, scrolling, buttons, focus and layout are handled in PixiJS by our own small kit (`src/engine/ui/kit`). `@pixi/layout` (which adds the yoga flexbox engine) and `@pixi/ui` (its own tween library and interaction model) were weighed in milestone 4 and judged more than these few screens need. CSS is also used to read the phone's safe-area insets.
   - UI must handle resizing, high-DPI screens, both orientations and phone safe areas (notches, home bars), and load fonts before drawing text.
   - Touch targets are at least 44 CSS pixels. Every keyboard shortcut has an on-screen equivalent, and prompts name the player's input ("Click" or "Tap").
   - The browser gives no accessibility for canvas content, so text size, contrast and keyboard navigation are our job.

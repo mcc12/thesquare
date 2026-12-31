@@ -19,3 +19,11 @@ canvas {
   height: 100%;
   touch-action: none;
 }
+
+/* Invisible; its padding tells the script where notches and home bars are. */
+.safe-area-probe {
+  position: fixed;
+  visibility: hidden;
+  pointer-events: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}

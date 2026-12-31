@@ -5,12 +5,14 @@ import { isWalkKey, type WalkKeys } from './walkKeys';
 
 /**
  * Listens for the player's taps and walking keys. Presses are taken from the 3D view alone, so
- * the HUD drawn over it swallows its own taps. `onTap` gets the screen position of each tap.
+ * the HUD and screens drawn over it swallow their own taps, and keys are ignored while `blocked`.
+ * `onTap` gets the screen position of each tap.
  */
 export function attachControls(
   app: Application,
   view: Container,
   keys: WalkKeys,
+  blocked: () => boolean,
   onTap: (screen: { x: number; y: number }) => void,
 ): void {
   const taps = new TapTracker();
@@ -29,7 +31,7 @@ export function attachControls(
   window.addEventListener('pointerup', (event) => {
     locate(event);
     const tapped = taps.up(event.pointerId, screen.x, screen.y);
-    if (tapped) onTap(tapped);
+    if (tapped && !blocked()) onTap(tapped);
   });
   window.addEventListener('pointercancel', (event) => taps.cancel(event.pointerId));
 
@@ -37,7 +39,7 @@ export function attachControls(
   app.canvas.addEventListener('wheel', (event) => event.preventDefault(), { passive: false });
 
   window.addEventListener('keydown', (event) => {
-    if (!isWalkKey(event.code) || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (blocked() || !isWalkKey(event.code) || event.ctrlKey || event.metaKey || event.altKey) return;
     event.preventDefault();
     keys.press(event.code);
   });

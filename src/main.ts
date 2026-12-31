@@ -14,8 +14,12 @@ import { secondsToTicks } from './engine/sim/time';
 import { createCaptions } from './engine/ui/captions';
 import { loadUiFonts } from './engine/ui/fonts';
 import { engineMessages } from './engine/ui/i18n/engineMessages';
-import { detectLanguage, languages, nextLanguage } from './engine/ui/i18n/languages';
+import { detectLanguage, languages } from './engine/ui/i18n/languages';
 import { Localizer } from './engine/ui/i18n/localizer';
+import { createCornerButton, pauseIcon } from './engine/ui/kit/cornerButton';
+import { createSafeAreaReader } from './engine/ui/kit/safeArea';
+import { createScreens, type Screens } from './engine/ui/kit/screens';
+import { openPauseMenu } from './engine/ui/pauseMenu';
 import { createPlaceholderHud } from './engine/ui/placeholderHud';
 import { level1 } from './stories/sixpenny-block/level1';
 import { manifest } from './stories/sixpenny-block/manifest';
@@ -70,7 +74,9 @@ const clock = new FixedClock({
 const scene = await createBlockScene(app, loop.level.map!, loop.level.npcs);
 const captions = createCaptions(app);
 const keys = new WalkKeys();
-attachControls(app, scene.view, keys, (screen) => {
+const insets = createSafeAreaReader();
+let screens: Screens | undefined;
+attachControls(app, scene.view, keys, () => screens?.isOpen ?? false, (screen) => {
   const target = scene.walkTargetAt(screen);
   if (target) loop.world.input({ type: 'walk-to', target });
 });
@@ -80,7 +86,8 @@ let debug: ReturnType<NonNullable<typeof debugModule>['createDebugOverlay']> | u
 app.ticker.add((ticker) => {
   const intent = keys.intent(scene.heading(), loop.world);
   if (intent) loop.world.input(intent);
-  clock.advance(ticker.deltaMS * (debug?.speed ?? 1));
+  // Time stands still behind a menu or conversation.
+  if (!screens?.isOpen) clock.advance(ticker.deltaMS * (debug?.speed ?? 1));
   scene.update(loop.world, clock.alpha, ticker);
   debug?.update();
   const { events, elapsed } = loop.world;
@@ -91,10 +98,21 @@ app.ticker.add((ticker) => {
     }),
   );
 });
-createPlaceholderHud(app, localizer, input);
+createPlaceholderHud(app, localizer, input, insets);
+screens = createScreens(app, insets);
+const pauseButton = createCornerButton(app, insets, 'pause', pauseIcon, () => openPauseMenu(screens!, localizer));
+screens.onChange((open) => {
+  pauseButton.visible = !open;
+  if (open) keys.clear();
+});
+localizer.onChange(() => screens.refresh());
+// Added after the screen stack, so its Escape has already been handled there.
+window.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !event.repeat && !event.defaultPrevented && !screens.isOpen) openPauseMenu(screens, localizer);
+});
 // Added last, so it sits above everything else.
 debug = debugModule?.createDebugOverlay({ app, loop, clock, toScreen: scene.toScreen });
-if (import.meta.env.MODE === 'e2e') installTestHook(loop, scene.heading);
+if (import.meta.env.MODE === 'e2e') installTestHook(loop, scene.heading, app.stage);
 
 function applyLanguage(): void {
   document.documentElement.lang = localizer.language;
@@ -109,10 +127,3 @@ localizer.onChange((language) => {
   applyLanguage();
 });
 input.onChange(applyLanguage);
-
-// Temporary until the settings menu exists (milestone 6).
-window.addEventListener('keydown', (event) => {
-  if (event.key.toLowerCase() === 'l' && !event.repeat) {
-    localizer.setLanguage(nextLanguage(localizer.language));
-  }
-});

@@ -7,11 +7,17 @@ canvas-label = { app-title }: a city block at night. { $input ->
        *[mouse] Click or use the arrow keys to walk, drag to look around, scroll to zoom.
     }
 
+## Pause menu
+
+pause-title = Paused
+pause-language = Language
+resume = Resume
+
 ## Placeholder scene
 
 # The name of this language, in this language.
 language-name = English
 controls-hint = { $input ->
-        [touch] Tap to walk · Drag to look around · Pinch to zoom · Tap the title: { language-name }
-       *[mouse] Click to walk · WASD or arrows · Drag to look around · Scroll to zoom · L: { language-name }
+        [touch] Tap to walk · Drag to look around · Pinch to zoom · Pause at the top right
+       *[mouse] Click to walk · WASD or arrows · Drag to look around · Scroll to zoom · Esc to pause
     }

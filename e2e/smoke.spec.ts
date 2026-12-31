@@ -1,19 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-import { placeholderHudLayout } from '../src/engine/ui/placeholderLayout';
-import { openGame, saveScreenshot, waitForFrames, watchErrors } from './support';
-
-/** Clicks or taps just inside the title, which sits one margin in from the top-left corner. */
-async function pressTitle(page: Page, isMobile: boolean): Promise<void> {
-  const { width = 0, height = 0 } = page.viewportSize() ?? {};
-  const { margin } = placeholderHudLayout(width, height);
-  const position = { x: margin + 12, y: margin + 12 };
-  if (isMobile) {
-    await page.locator('canvas').tap({ position });
-  } else {
-    await page.locator('canvas').click({ position });
-  }
-}
+import { openGame, pressButton, saveScreenshot, waitForFrames, watchErrors } from './support';
 
 test('draws everything on the canvas with no console errors', async ({ page, isMobile }, testInfo) => {
   const errors = watchErrors(page);
@@ -32,29 +19,60 @@ test('draws everything on the canvas with no console errors', async ({ page, isM
   expect(errors).toEqual([]);
 });
 
-test('switches through German and Welsh and remembers the choice', async ({ page, isMobile }, testInfo) => {
+test('switches through German and Welsh from the pause menu and remembers the choice', async ({ page, isMobile }, testInfo) => {
   const errors = watchErrors(page);
   const html = page.locator('html');
-  const switchLanguage = isMobile ? () => pressTitle(page, true) : () => page.keyboard.press('l');
   await openGame(page);
 
-  await switchLanguage();
+  await pressButton(page, 'pause', isMobile);
+  await pressButton(page, 'Deutsch', isMobile);
   await expect(html).toHaveAttribute('lang', 'de');
   await expect(page.locator('canvas')).toHaveAttribute('aria-label', /Häuserblock/);
-  await waitForFrames(page);
-  await saveScreenshot(page, testInfo, 'de');
+  await saveScreenshot(page, testInfo, 'de-pause');
 
-  await switchLanguage();
+  await pressButton(page, 'Cymraeg', isMobile);
   await expect(html).toHaveAttribute('lang', 'cy');
-  await waitForFrames(page);
+  await saveScreenshot(page, testInfo, 'cy-pause');
+  await pressButton(page, 'Parhau', isMobile);
   await saveScreenshot(page, testInfo, 'cy');
 
   await page.reload();
   await expect(html).toHaveAttribute('lang', 'cy');
   await waitForFrames(page);
 
-  await pressTitle(page, isMobile);
+  await pressButton(page, 'pause', isMobile);
+  await pressButton(page, 'English', isMobile);
   await expect(html).toHaveAttribute('lang', 'en');
+
+  // The menu works from the keyboard too: Tab to the second language and press it.
+  if (!isMobile) {
+    for (const key of ['Tab', 'Tab', 'Enter']) await page.keyboard.press(key);
+    await expect(html).toHaveAttribute('lang', 'de');
+  }
+  expect(errors).toEqual([]);
+});
+
+test('time stands still and the detective stays put behind the pause menu', async ({ page, isMobile }) => {
+  const errors = watchErrors(page);
+  await openGame(page);
+  const clock = () => page.evaluate(() => window.testHook!.clock());
+  const detective = () => page.evaluate(() => window.testHook!.detective()!);
+
+  await pressButton(page, 'pause', isMobile);
+  const paused = { clock: await clock(), detective: await detective() };
+  // Beside the panel, where the scene would take a tap if the menu weren't open.
+  const { height = 0 } = page.viewportSize() ?? {};
+  await (isMobile ? page.locator('canvas').tap({ position: { x: 4, y: height - 4 } }) : page.locator('canvas').click({ position: { x: 4, y: height - 4 } }));
+  if (!isMobile) await page.keyboard.down('w');
+  // Longer than a game minute, which is ten seconds of real time.
+  await page.waitForTimeout(11_000);
+  if (!isMobile) await page.keyboard.up('w');
+
+  expect(await clock()).toBe(paused.clock);
+  expect(await detective()).toEqual(paused.detective);
+
+  await (isMobile ? pressButton(page, 'Resume', true) : page.keyboard.press('Escape'));
+  await expect.poll(clock, { timeout: 30_000 }).not.toBe(paused.clock);
   expect(errors).toEqual([]);
 });
 

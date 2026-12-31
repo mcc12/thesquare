@@ -65,12 +65,17 @@ export class Localizer {
 
   /** Formats a message. A missing message falls back to English, then to its ID. */
   format(id: string, args?: MessageArgs): string {
-    for (const language of new Set([this.current, fallbackLanguage])) {
+    return this.formatIn(this.current, id, args);
+  }
+
+  /** Formats a message in a given language, such as each language's own name. */
+  formatIn(preferred: Language, id: string, args?: MessageArgs): string {
+    for (const language of new Set([preferred, fallbackLanguage])) {
       const bundle = this.bundles[language];
       const pattern = bundle.getMessage(id)?.value;
       if (pattern) {
-        if (language !== this.current) {
-          this.onError(new Error(`Missing message "${id}" in ${this.current}`));
+        if (language !== preferred) {
+          this.onError(new Error(`Missing message "${id}" in ${preferred}`));
         }
         const errors: Error[] = [];
         const text = bundle.formatPattern(pattern, args, errors);

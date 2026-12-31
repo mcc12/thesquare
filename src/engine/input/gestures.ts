@@ -1,5 +1,6 @@
 /** How far a pointer may wander and still count as a tap, in CSS pixels. */
-const tapSlop = { mouse: 6, touch: 12 };
+export const tapSlop = { mouse: 6, touch: 12 };
+export const slopFor = (pointerType: string): number => (pointerType === 'mouse' ? tapSlop.mouse : tapSlop.touch);
 
 interface Press {
   readonly x: number;
@@ -18,7 +19,7 @@ export class TapTracker {
   down(id: number, x: number, y: number, pointerType: string): void {
     const alone = this.presses.size === 0;
     for (const press of this.presses.values()) press.tap = false;
-    this.presses.set(id, { x, y, slop: pointerType === 'mouse' ? tapSlop.mouse : tapSlop.touch, tap: alone });
+    this.presses.set(id, { x, y, slop: slopFor(pointerType), tap: alone });
   }
 
   move(id: number, x: number, y: number): void {

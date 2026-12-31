@@ -19,7 +19,3 @@ export function detectLanguage(preferences: readonly string[]): Language {
   }
   return fallbackLanguage;
 }
-
-export function nextLanguage(language: Language): Language {
-  return languages[(languages.indexOf(language) + 1) % languages.length];
-}
